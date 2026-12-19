@@ -146,7 +146,8 @@ class GuardTests(unittest.TestCase):
         call=lambda s,p:self.fail("should not call")
         a=run_api(self.root,self.s,plan,call,deadline=time.monotonic()-1)
         self.assertEqual(a["state"],"paused")
-        with patch("eaqs_db.stage.disk",return_value=19_000_000_000):
+        # 停线固定为 20 GB，不随本机 config/local.toml 变（GitHub 上的自动验证把停线设成 1 GB）
+        with patch("eaqs_db.paths.stop_gb",return_value=20),patch("eaqs_db.stage.disk",return_value=19_000_000_000):
             b=run_api(self.root,self.s,plan,call)
             self.assertEqual(b["state"],"paused")
             self.assertIn("20 GB",b["detail"])
