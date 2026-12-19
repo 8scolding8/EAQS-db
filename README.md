@@ -13,10 +13,10 @@
 ```
 eaqs setup     # 当前 Python 符合 requirements.lock 就直接用；不符合就在包里建 .venv 按锁定版本安装
 eaqs doctor    # 自检，最后一行应是 EAQS OK
-eaqs test      # 全部测试：采集 133 项、取数 53 项
+eaqs test      # 全部测试：采集、取数、运维三组，最后一行应是 EAQS OK
 ```
 
-PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `eaqs.py setup`，之后启动器会记住这个解释器。
+PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `eaqs.py setup`，之后启动器会记住这个解释器（记在 `runtime/python.txt`）。整个文件夹拷到另一台机器时，记下的解释器在那台机器上不存在，启动器会自动跳过它；在新机器上重跑一次 `setup` 即可。
 
 ## 常用命令
 
@@ -38,7 +38,7 @@ eaqs  eaqs.cmd  eaqs.py   启动器和唯一入口
 eaqs_db/                  采集、入库、校验、数据目录（路径都由 eaqs_db/paths.py 算）
 eaqs_api/                 只读取数和 MCP
 ops/                      准备环境、自检、测试
-tests/                    全部测试（engine 采集、api 取数）
+tests/                    全部测试（engine 采集、api 取数、ops 运维）
 tools/                    采集合同生成器
 docs/                     说明
 config/eaqs.toml          配置：只有相对路径和开关

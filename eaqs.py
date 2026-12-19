@@ -20,7 +20,7 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 准备和自检
   setup [--check]        按 requirements.lock 准备 Python 环境
   doctor [--online]      自检包结构、依赖、配置、数据、写锁、磁盘、令牌
-  test [engine|api]      运行全部测试
+  test [engine|api|ops]  运行全部测试（采集、取数、运维三组）
 
 数据
   update [--morning]     每日更新（晚档；--morning 为晨档）

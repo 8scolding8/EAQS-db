@@ -19,7 +19,8 @@ REQUIRED = ["eaqs.py", "eaqs", "eaqs.cmd", "requirements.lock", "config/eaqs.tom
             "eaqs_db/dictionary.json", "eaqs_db/fields.csv", "eaqs_db/field_overrides.csv",
             "eaqs_db/market_sessions.csv", "eaqs_db/db_dashboard.html",
             "eaqs_api/__init__.py", "eaqs_api/_mcp.py", "eaqs_api/serve.py",
-            "ops/doctor.py", "ops/setup.py", "ops/testrun.py", "tests/engine/run.py", "tests/api/run.py"]
+            "ops/protocol.py", "ops/doctor.py", "ops/setup.py", "ops/testrun.py",
+            "tests/engine/run.py", "tests/api/run.py", "tests/ops/run.py"]
 DATA = ["raw/tushare", "catalog/tables.parquet", "catalog/fields.parquet",
         "_manifest/manifest.parquet", "_log/checks.json", "_status/status.json"]
 TOKEN = re.compile(r"(?<![0-9A-Za-z])[0-9A-Za-z]{32,}(?![0-9A-Za-z])")

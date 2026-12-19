@@ -1,14 +1,16 @@
 #!/bin/sh
 # EAQS-db 启动器（Linux、macOS）：./eaqs <命令>
-# 选解释器的顺序：环境变量 EAQS_PYTHON → 包里的 .venv → setup 记下的解释器 → python3
+# 选解释器的顺序：环境变量 EAQS_PYTHON → 包里的 .venv → setup 记下的解释器（那个文件还在才用）→ python3
+# 整个文件夹拷到别的机器时，runtime/python.txt 里记的路径可能已经不存在，这时自动往下找。
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+py=
 if [ -n "${EAQS_PYTHON:-}" ]; then
   py=$EAQS_PYTHON
 elif [ -x "$here/.venv/bin/python" ]; then
   py=$here/.venv/bin/python
 elif [ -s "$here/runtime/python.txt" ]; then
   py=$(head -n 1 "$here/runtime/python.txt")
-else
-  py=python3
+  [ -x "$py" ] || py=
 fi
+[ -n "$py" ] || py=python3
 exec "$py" -I -B -X utf8 "$here/eaqs.py" "$@"
