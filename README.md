@@ -5,6 +5,7 @@
 整个文件夹就是部署包：拷走或从 GitHub 克隆后，`setup`、`doctor` 两条命令通过就能用。程序里不写绝对路径，文件夹可以改名、放到任何位置。
 
 > 自带的 `data/` 是一周试跑数据，只用于展示数据库格式和看板。数据来自 tushare 等来源，版权归来源方。
+> 本仓库没有附开源许可证：公开可见，不等于授权使用。
 
 ## 快速开始
 
@@ -52,6 +53,24 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
 | `eaqs failover close <数据集>` | 恢复：先确认 tushare 已补回这段日子（没补回会给出补取命令），再出「备用源对 tushare」逐值对账表 |
 | `eaqs failover status` | 列出正在换源的数据集 |
 
+## 公开的一周库 data/ 和自动验证
+
+`data/` 不是手工拷的，由 `eaqs publish` 从本机工作库导出：
+
+- 只带可见范围为「公开」的数据集：tushare 的表，和 `sources/registry.toml` 里登记为 public 的数据集。本机登记表里的数据集（如用户给的文件）连名字都不进 `data/`；运行记录只带校验、数据目录和看板要用的部分，调用明细、额度库、改前备份、本机缓存都不带。
+- 在暂存目录里重新生成清单、数据目录、校验结果、状态和看板，再与工作库逐表核对，对不上就不发布（E602）。
+- 上限写死：总大小 1 GB、单个文件 50 MB；交易日历和 A 股日线的日期跨度不超过 `publish.max_span_days`（默认 31 天，最多 92 天）。超过就拒绝（E601），所以正式库进不了这个仓库。
+- 隐私扫描：本机路径、用户目录名、令牌、邮箱、IP 地址和不公开数据集的名字，命中一处就不发布（E600）。
+- 全部通过才替换 `data/`，旧的移到 `runtime/publish/` 下，不删。
+
+| 命令 | 用途 |
+|---|---|
+| `eaqs publish [--dry-run]` | 从本机工作库导出公开的一周库到 `data/`；`--dry-run` 只做到扫描为止，`data/` 不动 |
+| `eaqs recheck [--keep]` | 在复制品上从头重新生成清单、数据目录和校验结果，与库里存的逐字比 |
+| `eaqs scan` | 提交、推送前扫一遍要进仓库的全部文件（规则同上） |
+
+每次推送，GitHub 会在全新的 Ubuntu 和 Windows 机器上依次跑 `setup`、`doctor`、`test`、`recheck`（见 `.github/workflows/verify.yml`，不用任何密钥）。四步全绿说明：换一台机器、换一个系统，程序能从零装好、测试全过，`data/` 的校验结果与发布那台机器逐字相同。
+
 ## 目录
 
 ```
@@ -59,13 +78,14 @@ eaqs  eaqs.cmd  eaqs.py   启动器和唯一入口
 eaqs_db/                  采集、入库、校验、数据目录（路径都由 eaqs_db/paths.py 算）
 eaqs_api/                 只读取数和 MCP
 sources/                  来源登记表 registry.toml、tushare 权限表、文件型来源
-ops/                      准备环境、自检、测试
+ops/                      准备环境、自检、测试、发布、重新校验、隐私扫描
 tests/                    全部测试（engine 采集、api 取数、ops 运维）
 tools/                    采集合同生成器
 docs/                     说明
 config/eaqs.toml          配置：只有相对路径和开关
 requirements.lock         依赖的确切版本
-data/                     自带的一周库（公开）
+.github/workflows/        GitHub 上的自动验证
+data/                     自带的一周库（公开，由 eaqs publish 生成）
 
 以下只在本机，不进仓库：
 db/                       本机工作库

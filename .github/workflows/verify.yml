@@ -1,0 +1,68 @@
+# EAQS-db 自动验证（第二版计划 6.3 的二级证明）
+# 每次推送，在两台全新的机器（Ubuntu、Windows）上照着交接步骤走一遍：
+#   克隆 → setup（建 .venv，按 requirements.lock 装依赖）→ doctor（自检，用自带的一周库 data/）
+#   → test（采集、取数、运维三组测试，含 MCP 7 个工具的实连）→ recheck（从头重新校验，结果要与发布那台机器逐字相同）
+# 不用任何密钥，不向 tushare 取数（三级证明另做）。只读仓库内容。
+name: 自动验证
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            eaqs: ./eaqs
+            shell: bash
+          - os: windows-latest
+            eaqs: eaqs.cmd
+            shell: cmd
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - name: 关掉换行转换（数据文件按原样检出，清单里的摘要才对得上）
+        run: git config --global core.autocrlf false
+
+      - name: 克隆
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: 装 Python 3.13
+        id: py
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: 本机设置（这台机器的磁盘小，停线改成 1 GB）
+        shell: bash
+        run: printf '[disk]\nstop_gb = 1\n' > config/local.toml
+
+      - name: setup
+        env:
+          EAQS_PYTHON: ${{ steps.py.outputs.python-path }}
+        run: ${{ matrix.eaqs }} setup
+
+      - name: doctor
+        run: ${{ matrix.eaqs }} doctor
+
+      - name: test
+        run: ${{ matrix.eaqs }} test
+
+      - name: recheck
+        run: ${{ matrix.eaqs }} recheck

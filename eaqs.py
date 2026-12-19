@@ -38,8 +38,15 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 取数
   mcp                    启动只读 MCP 服务（默认 stdio）
 
+公开仓库（自带的一周库 data/）
+  publish [--dry-run]    从本机工作库导出公开数据集到 data/：重新生成目录和校验、核对、上限（1 GB）、隐私扫描
+  recheck [--keep]       在复制品上从头重新校验，与库里存的结果逐字比（全新机器上用它证明结果相同）
+  scan                   隐私扫描：要进仓库的文件里不许有本机路径、用户目录名、令牌、邮箱
+
 各命令的参数：eaqs <命令> --help
 """
+OPS = {"setup": "setup", "doctor": "doctor", "test": "testrun", "publish": "publish", "recheck": "recheck",
+       "scan": "privacy"}
 
 ENGINE = {"backfill", "update", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots",
           "ingest", "failover", "sources"}
@@ -51,15 +58,9 @@ def main(argv=None):
         print(USAGE)
         return 0
     command, rest = argv[0], argv[1:]
-    if command == "setup":
-        from ops.setup import main as run
-        return run(rest)
-    if command == "doctor":
-        from ops.doctor import main as run
-        return run(rest)
-    if command == "test":
-        from ops.testrun import main as run
-        return run(rest)
+    if command in OPS:
+        from importlib import import_module
+        return import_module("ops." + OPS[command]).main(rest)
     if command == "mcp":
         from eaqs_api.serve import main as run
         return run(rest)

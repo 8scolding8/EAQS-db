@@ -16,3 +16,6 @@ legacy_root = ""     # 旧原始库目录（只在全量下载时复用已有数
 
 [disk]
 stop_gb = 20         # 数据根所在磁盘可用空间低于这个数（GB）就停止写入
+
+[publish]
+max_span_days = 31   # eaqs publish 导出的公开库日期跨度上限（天），最多 92；总大小超过 1 GB 一律拒绝（写死）

@@ -103,6 +103,18 @@ class PathsTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     paths.stop_gb()
 
+    def test_publish_span_limit(self):
+        self.assertEqual(paths.max_span_days(), 31)
+        for value in ("1", "92"):
+            with self.subTest(value=value):
+                self.write("local.toml", f"[publish]\nmax_span_days = {value}\n")
+                self.assertEqual(paths.max_span_days(), int(value))
+        for value in ("0", "93", "31.5", "true", '"31"'):
+            with self.subTest(value=value):
+                self.write("local.toml", f"[publish]\nmax_span_days = {value}\n")
+                with self.assertRaises(ValueError):
+                    paths.max_span_days()
+
     def test_relative_for_messages(self):
         self.assertEqual(paths.relative(self.home / "db" / "x.parquet"), "db/x.parquet")
         self.assertEqual(paths.relative(self.home), ".")

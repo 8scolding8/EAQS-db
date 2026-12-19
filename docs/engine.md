@@ -145,3 +145,17 @@ eaqs failover status
 - **换源** `failover open`：只对有日期列的 tushare 表，备用源必须已登记、已入库且接缝日起有数据；`--reason` 和 `--approved-by` 必填，写成空白也拒绝。条件不满足时不换源，最后一行是 E208。状态写 `_log/failover.json`，每次开关追加到 `_log/failover-history.jsonl`。换源期间对外读数是「接缝日之前来源标记为 tushare 的行」加「接缝日起来源标记为备用源的行」，默认字段带 `_src`，取数结果、表说明、SQL 结果、状态页都带提示「tushare 自 X 起不可用，X 起为备用源 Y（临时）」。
 - **恢复** `failover close`：先查 tushare 是否已补回备用源覆盖的每一天；没补回就停下，最后一行给出补取命令（`EAQS NEXT: … update --apis <表> --start <日期>`）。补回后在 `_log/failover/` 写逐值对账表（CSV：主键、字段、tushare 值、备用源值、是否相同、差值；JSON：天数、行数、只在一边的行数、各字段相同与不同的个数和最大差），对外读数回到纯 tushare。备用源的数据留在 `standby/` 作留痕。
 - 故障码：E205 来源不纯，E206 登记表不合规，E207 入库失败，E208 换源命令没执行。
+
+## S3 发布公开的一周库、重新校验、隐私扫描
+
+```
+eaqs publish --dry-run     # 导出到 runtime/publish/stage-…，核对、上限、扫描都做，data/ 不动
+eaqs publish               # 全部通过后替换 data/，旧的移到 runtime/publish/previous-…
+eaqs recheck               # 当前数据根；查自带的一周库时把 EAQS_DB_DIR 设成 data/ 的绝对路径
+eaqs scan                  # 扫要进仓库的全部文件（git 已跟踪的和没被忽略的新文件）
+```
+
+- **publish**（`ops/publish.py`）：数据根（本机是 `db/`）不能是 `data/`。前置条件：写锁空闲（否则 E300）、登记表合规（E206）、没有换源和没跑完的更新或下载（E603）、有当前的校验记录（否则 `EAQS NEXT: … check`）、来源纯度为 0（E205）。按白名单复制：tushare 各表的数据文件和检查点（`_log/backfill/`、`_log/updates/`）、可见范围为 public 的非 tushare 数据集（数据文件、`files/` 留档、入库回执）、`_log/reports/`、`progress.json`、`state.json`；`revisions.parquet` 只留公开数据集的行；`runs.jsonl` 去掉不公开的编号，只涉及不公开数据集的记录整条不发布（没改的行原样保留）。在暂存目录里用 `refresh`、`status`、`render` 重新生成清单、数据目录、校验结果、状态和看板，状态里的「磁盘可用」清空（说的是发布那台机器），`file-facts.json`、`stat-cache.json` 不发布。核对（E602）：参考日期相同；`checks.json` 的公开部分逐表相同；`check-details.json`、数据目录两张表、清单与工作库里对应的行逐值相同；纯度为 0。上限（E601，写死）：总大小 1 GB、单个文件 50 MB、交易日历和 A 股日线的日期跨度不超过 `publish.max_span_days`（默认 31，最多 92）。隐私扫描（E600）后才替换 `data/`。摘要写 `runtime/publish/last.json`。
+- **recheck**（`ops/recheck.py`）：把数据根复制到 `runtime/recheck-…`（不带生成物、本机缓存、调用明细、备份），从头 `refresh`，与库里存的比：`checks.json`、`check-details.json` 逐字节相同，清单和数据目录逐值相同；对不上 E602，复制品留着。GitHub 上的自动验证在全新机器上对 `data/` 跑这一条。
+- **scan**（`ops/privacy.py`）：规则在运行时现算，代码里不写本机的名字。我们自己写的文件查盘符路径、家目录或挂载路径、常见本机目录、用户目录名、包根和数据根的绝对路径、令牌原文（只报个数，命中处的上下文也先把令牌换掉）、邮箱、IPv4（127.0.0.1、0.0.0.0 除外）；publish 另加不公开数据集的编号、名称、原文件名。来源数据（`raw/`、`standby/`、`files/` 下的 Parquet）只查本机才有的东西（令牌、用户目录名、本机绝对路径、不公开数据集的英文编号），邮箱只计数。读不了的文件算命中。测试里故意写的两处假路径在 `ops/privacy.py` 的 `ALLOW` 里列明。
+- 故障码：E600 隐私扫描命中，E601 超过发布上限，E602 与工作库或库里存的结果对不上，E603 发布的前置条件不满足。

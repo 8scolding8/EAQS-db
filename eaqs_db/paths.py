@@ -19,7 +19,9 @@ DEFAULTS = {
     "tushare": {"token_file": "secrets/tushare_token.txt"},
     "update": {"legacy_root": ""},
     "disk": {"stop_gb": 20},
+    "publish": {"max_span_days": 31},
 }
+MAX_SPAN_DAYS = 92  # publish.max_span_days 最多只能设到这么多天（第二版计划 6.1：正式库永不进公开仓库）
 
 
 def _read(path):
@@ -106,3 +108,11 @@ def stop_gb():
 def stop_bytes():
     """数据根所在磁盘的停线：可用空间低于它就停止写入。1 GB 按 10^9 字节算（与原程序一致）。"""
     return int(stop_gb() * 1_000_000_000)
+
+
+def max_span_days():
+    """eaqs publish 允许的日期跨度（天，按交易日历和 A 股日线算）。"""
+    value = setting("publish", "max_span_days")
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= MAX_SPAN_DAYS:
+        raise ValueError(f"config 的 publish.max_span_days 应是 1～{MAX_SPAN_DAYS} 的整数（天）")
+    return value

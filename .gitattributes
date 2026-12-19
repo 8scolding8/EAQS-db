@@ -8,3 +8,5 @@
 *.jpg binary
 *.xlsx binary
 *.docx binary
+# 自带的一周库 data/ 里所有文件（包括 json、txt）原样存取：在哪个系统上克隆都逐字节相同。
+/data/** -text
