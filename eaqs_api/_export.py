@@ -40,7 +40,10 @@ def export(table, codes=None, start=None, end=None, fields=None, fmt="parquet", 
     identity = _identity(path)
     with path.with_suffix(path.suffix + ".receipt").open("x", encoding="utf-8") as proof:
         json.dump(identity, proof)
-    return dict(filename=path.name, rows=count, bytes=identity["bytes"])
+    result = dict(filename=path.name, rows=count, bytes=identity["bytes"])
+    if query.notice:
+        result["notice"] = query.notice  # 换源期间导出的数据里接缝日起是备用源，每行带 _src
+    return result
 
 
 @public

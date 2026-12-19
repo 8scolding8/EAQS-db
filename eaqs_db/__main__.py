@@ -51,7 +51,27 @@ def parse(args=None):
     catalog.add_argument("--xlsx",type=Path,help="另存两页 Excel 目录，目标文件必须不存在")
     for name in ["check","manifest","status","dashboard","migrate-snapshots"]:
         sub.add_parser(name)
+    ingest=sub.add_parser("ingest",help="文件型来源入库（替代源、用户上传、备用源；按来源登记表）")
+    ingest.add_argument("datasets",nargs="?",help="数据集编号，逗号分隔，如 eastmoney.cn_bond_10y")
+    ingest.add_argument("--all",action="store_true",help="登记表里全部非 tushare 数据集")
+    ingest.add_argument("--from",dest="source_dir",type=Path,help="导入目录（原文件的上级目录）；不写就用数据根里的留档")
+    ingest.add_argument("--force",action="store_true",help="原文件和登记都没变也重写")
+    failover=sub.add_parser("failover",help="换源（必须有人批准）：open / close / status")
+    actions=failover.add_subparsers(dest="action",required=True)
+    opening=actions.add_parser("open",help="tushare 某张表自某日起临时改用备用源")
+    opening.add_argument("dataset")
+    opening.add_argument("--to",required=True,help="备用源的来源编号，如 tencent")
+    opening.add_argument("--from",dest="start",type=date,required=True,help="接缝日 YYYYMMDD：这天起用备用源")
+    opening.add_argument("--reason",required=True)
+    opening.add_argument("--approved-by",required=True)
+    closing=actions.add_parser("close",help="tushare 补齐后恢复纯 tushare，出逐值对账表")
+    closing.add_argument("dataset")
+    closing.add_argument("--approved-by")
+    actions.add_parser("status")
+    sub.add_parser("sources",help="核对来源登记表并列出非 tushare 数据集")
     a=p.parse_args(args)
+    if a.command=="ingest" and bool(a.datasets)==bool(a.all):
+        p.error("写数据集编号，或者写 --all（二选一）")
     if a.command in ("update","backfill"):
         if a.apis is not None:
             a.names=list(dict.fromkeys(k.strip() for k in a.apis.split(",")))
@@ -91,6 +111,23 @@ def main(args=None):
         raise SystemExit(str(e)) from None
     if root.resolve()!=root or root==root.parent:
         raise SystemExit("数据目录不能是卷根或重定向路径")
+    if a.command in ("update","backfill","ingest","failover","sources"):
+        # 登记闸门（第二版计划 3.2 第 2 条）：登记表不合规就停下，不更新、不入库、不换源
+        from sources import RegistryError,check as gate
+        try:
+            reg=gate(root=root)
+        except RegistryError as e:
+            print("来源登记表不合规（sources/registry.toml，以及数据根里的本机登记表 registry.local.toml）：")
+            for x in e.problems:
+                print("  - "+x)
+            print("EAQS HUMAN: E206 来源登记表不合规（见上），改好之前不更新、不入库、不换源",flush=True)
+            return 4
+    if a.command=="sources":
+        return sources_report(root,reg)
+    if a.command=="ingest":
+        return ingest_command(root,reg,a)
+    if a.command=="failover":
+        return failover_command(root,reg,a)
     if a.command=="catalog":
         from .dictionary import build,export_book
         if a.xlsx and (a.xlsx.suffix.lower()!=".xlsx" or a.xlsx.exists() or
@@ -175,6 +212,83 @@ def main(args=None):
             budget.close()
         print(run)
         return int(run["state"]!="done")
+
+
+def sources_report(root,reg):
+    """eaqs sources：登记表合规（闸门已过），列出非 tushare 数据集和入库状态。"""
+    from .files import load
+    from .failover import state
+    summary=reg.summary()
+    print(f"来源登记表合规：tushare {summary['tushare']} 张表（在用来源固定是 tushare），"
+          f"替代源 {summary['substitute']}，用户上传 {summary['upload']}，备用源 {summary['standby']}"
+          f"（其中 {len(reg.local)} 个登记在本机登记表）")
+    for ident,item in sorted(reg.datasets.items()):
+        receipt=load(root/"_log/ingest"/(ident+".json"))
+        done=f"已入库 {receipt['rows']} 行，{receipt.get('first_date') or '—'} 至 {receipt.get('last_date') or '—'}" if receipt else "未入库"
+        where="本机登记表" if ident in reg.local else "sources/registry.toml"
+        print(f"  {ident}  {item['role']}  {item['visibility']}  {item['name']}  {done}  （{where}）")
+    for api,switch in sorted(state(root).items()):
+        print(f"  换源中 {api}：{switch['notice']}")
+    print("EAQS OK 来源登记表合规",flush=True)
+    return 0
+
+
+def ingest_command(root,reg,a):
+    from .ingest import run
+    names=[k.strip() for k in (a.datasets or "").split(",") if k.strip()]
+    if a.all:
+        names=sorted(reg.datasets)
+    unknown=[k for k in names if reg.get(k) is None]
+    if unknown:
+        print("登记表里没有这些数据集："+"、".join(unknown)+"（tushare 的表用 update、backfill，不用 ingest）")
+        return 2
+    if a.source_dir is not None and not a.source_dir.is_dir():
+        print("导入目录不存在")
+        return 2
+    with Lock(root):
+        done,errors=run(root,reg,names,a.source_dir,force=a.force)
+    for r in done:
+        span=f"{r['first_date']} 至 {r['last_date']}" if r.get("first_date") else "无日期列"
+        print(f"  {r['dataset']}  {'已写入' if r['state']=='written' else '没有变化'}  {r['rows']} 行  {span}  {r['files']} 个分区")
+    for e in errors:
+        print(f"  {e['dataset']}  失败：{e['error']}")
+    if errors:
+        print(f"EAQS HUMAN: E207 {len(errors)} 个数据集入库失败（原文件或登记对不上，见上），其余已入库",flush=True)
+        return 4
+    print(f"EAQS OK 入库 {len(done)} 个数据集",flush=True)
+    return 0
+
+
+def failover_command(root,reg,a):
+    from .failover import FailoverError,close_switch,open_switch,refresh_all,state
+    launcher="eaqs.cmd" if os.name=="nt" else "./eaqs"
+    if a.action=="status":
+        current=state(root)
+        for api,switch in sorted(current.items()):
+            print(f"  {api}：{switch['notice']}；原因：{switch['reason']}；开始于 {switch['opened_utc']}")
+        print("EAQS OK "+(f"{len(current)} 张表在换源中" if current else "没有换源，全部 tushare 表读的都是 tushare"),flush=True)
+        return 0
+    try:
+        with Lock(root):
+            if a.action=="open":
+                out=open_switch(root,reg,a.dataset,a.to,a.start,a.reason,a.approved_by)
+                refresh_all(root)
+                print(f"  {out['notice']}；备用源从 {out['first']} 到 {out['last']} 共 {out['standby_days']} 天")
+                print(f"EAQS OK 已换源：{a.dataset} 自 {a.start} 起读 {out['standby']}（临时）",flush=True)
+            else:
+                out=close_switch(root,a.dataset,a.approved_by)
+                refresh_all(root)
+                print(f"  对账：{out['days']} 天，对上 {out['matched_keys']} 行，只有 tushare 有 {out['only_tushare']} 行，"
+                      f"只有备用源有 {out['only_standby']} 行；对账表 {out['csv']}")
+                print(f"EAQS OK 已恢复：{a.dataset} 读的都是 tushare",flush=True)
+    except FailoverError as e:
+        print("  "+str(e))
+        if e.next:
+            print(f"EAQS NEXT: {launcher} {e.next}",flush=True)
+            return 3
+        print("EAQS HUMAN: E208 换源命令没有执行（见上一行）",flush=True)
+        return 4
+    return 0
 
 
 if __name__=="__main__":

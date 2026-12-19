@@ -56,8 +56,10 @@ def list_tables(group=None, keyword=None, with_data=None, *, as_dataframe=False)
         if with_data is not None and bool(row["rows"]) != with_data:
             continue
         level = _level(checks, api)
-        hits.append(dict({k: row[k] for k in cols}, check=level, check_label=_LEVELS[level]))
-    frame = pd.DataFrame(hits, columns=cols + ["check", "check_label"]).astype({"rows": "Int64"})
+        # 来源如实标出：主源 tushare / 替代源 / 用户上传（S2 之前的目录没有这两列，就是 tushare）
+        hits.append(dict({k: row[k] for k in cols}, role=row.get("role", "主源"), source=row["source"],
+                         check=level, check_label=_LEVELS[level]))
+    frame = pd.DataFrame(hits, columns=cols + ["role", "source", "check", "check_label"]).astype({"rows": "Int64"})
     return as_frame_or_dict(frame, {"total_rows": len(hits), "truncated": False}, as_dataframe)
 
 
@@ -95,8 +97,15 @@ def data_status():
             reason = checks[api].get("reason") or row["availability"]
             problems.append(dict(api=api, check=level, reason=reason))
     run = _check_run(base)
+    purity = run.get("purity") or {}
     return dict(last_update_utc=(status.get("last_update") or {}).get("utc"),
                 last_check_utc=run.get("utc"),
                 last_check_source="_log/check-run.json" if run else "无校验运行记录",
                 generated_utc=status.get("generated_utc"),
-                summary=summary, problems=problems)
+                summary=summary, problems=problems,
+                # tushare 数据集混入其他来源的行数（应为 0）；没有校验记录时为 None
+                purity=dict(tushare_foreign_rows=purity.get("tushare_foreign_rows"),
+                            foreign_rows=purity.get("foreign_rows"),
+                            unregistered=purity.get("unregistered", [])),
+                failover=[dict(dataset=x.get("dataset"), notice=x.get("notice"))
+                          for x in status.get("failover", [])])

@@ -507,13 +507,17 @@ def check(root,end=None,*,logs=None,write=True,cache=None):
             reason="校验异常 "+type(err).__name__
             results[api]=dict(level="FAIL",reason=reason,issues=[dict(level="FAIL",rule="读取与校验",
                 period=end,reason=reason,field="",n=None)])
+    # S2：来源纯度、入库了的非 tushare 数据集、换源提醒（tushare 表的条目只在混入或换源时改）
+    from .source_checks import finish
+    pure=finish(root,results,end,cal,logs=log_root,cache=cache)
     if write:
         save(log_root/"_log/check-details.json",details)
         save(log_root/"_log/checks.json",results)
         # 校验时间单独记一条运行记录，checks.json 本身不带时间，换机器重跑可逐字比对。
         save(log_root/"_log/check-run.json",dict(utc=utc(),end=end,
              checks_sha256=sha(log_root/"_log/checks.json"),
-             counts=dict(sorted(Counter(x["level"] for x in results.values()).items()))))
+             counts=dict(sorted(Counter(x["level"] for x in results.values()).items())),
+             purity=pure))
     return results
 
 
@@ -526,18 +530,28 @@ def check_concurrent(root):
     mf=root/"_manifest/manifest.parquet"
     if not mf.is_file() or mf.resolve()!=mf.absolute() or (root/"_log").resolve()!=root/"_log":
         raise RuntimeError("写入中，尚无可信清单")
+    from sources import load as registry
+    from .layout import folder
+    from .source_checks import finish,ingested
+    reg=registry(root=root)
     raw=mf.read_bytes()
     fingerprint=hashlib.sha256(raw).hexdigest()
     expected=defaultdict(dict)
     for r in pq.ParquetFile(pa.BufferReader(raw)).read().to_pylist():
         api=r["api"]
         f=root/r["path"]
-        if api not in SPECS or f.parent!=root/"raw/tushare"/api or f.suffix!=".parquet" or f.resolve()!=f.absolute():
+        standby=r["path"].startswith("standby/")
+        try:
+            home=folder(root,api,standby)
+        except ValueError:
+            raise ValueError("清单路径不合法") from None
+        if ("." not in api and not standby and api not in SPECS) or f.parent!=home or f.suffix!=".parquet" or f.resolve()!=f.absolute():
             raise ValueError("清单路径不合法")
-        expected[api][f]=r["sha256"]
-    def verify(api):
-        files=set((root/"raw/tushare"/api).glob("*.parquet"))
-        if files!=set(expected[api]) or any(f.resolve()!=f.absolute() or sha(f)!=h for f,h in expected[api].items()):
+        expected[(api,standby)][f]=r["sha256"]
+    def verify(api,standby=False):
+        key=(api,standby)
+        files=set(folder(root,api,standby).glob("*.parquet"))
+        if files!=set(expected[key]) or any(f.resolve()!=f.absolute() or sha(f)!=h for f,h in expected[key].items()):
             raise RuntimeError("清单版本变化，未发布混合校验 "+api)
     base=Path(os.environ.get("EAQS_DB_TMP") or tempfile.gettempdir())
     if not base.is_absolute() or base.resolve()!=base or base.is_relative_to(root):
@@ -558,10 +572,17 @@ def check_concurrent(root):
         verify(api)
     for a in deps:
         verify(a)
+    # 非 tushare 数据集和备用源：校验前后都核对清单版本；纯度覆盖全部数据目录
+    others=ingested(root,reg)
+    for key in list(expected):
+        verify(*key)
+    pure=finish(root,results,end,markets.get("SSE",[]),reg=reg,datasets=others)
+    for key in list(expected):
+        verify(*key)
     if sha(mf)!=fingerprint:
         raise RuntimeError("清单版本变化，未发布混合校验")
     out=Path(tempfile.mkdtemp(dir=base,prefix="eaqs-check-"))/"checks-concurrent.json"
     save(out.with_name("check-details.json"),details)
-    save(out,dict(manifest=fingerprint,end=end,tables=results))
+    save(out,dict(manifest=fingerprint,end=end,tables=results,purity=pure))
     print(str(out))
     return results

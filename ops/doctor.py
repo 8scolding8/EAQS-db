@@ -18,6 +18,9 @@ REQUIRED = ["eaqs.py", "eaqs", "eaqs.cmd", "requirements.lock", "config/eaqs.tom
             "eaqs_db/__main__.py", "eaqs_db/paths.py", "eaqs_db/contracts.json", "eaqs_db/quality.json",
             "eaqs_db/dictionary.json", "eaqs_db/fields.csv", "eaqs_db/field_overrides.csv",
             "eaqs_db/market_sessions.csv", "eaqs_db/db_dashboard.html",
+            "eaqs_db/layout.py", "eaqs_db/source_checks.py", "eaqs_db/ingest.py", "eaqs_db/failover.py",
+            "sources/__init__.py", "sources/base.py", "sources/registry.toml",
+            "sources/tushare/__init__.py", "sources/tushare/permissions.csv", "sources/localfile/__init__.py",
             "eaqs_api/__init__.py", "eaqs_api/_mcp.py", "eaqs_api/serve.py",
             "ops/protocol.py", "ops/doctor.py", "ops/setup.py", "ops/testrun.py",
             "tests/engine/run.py", "tests/api/run.py", "tests/ops/run.py"]
@@ -118,8 +121,21 @@ def main(argv):
         return human("E401", f"数据根 {paths.relative(root)} 不完整，请重新拷贝，或检查 {where}")
     line("通过", f"配置可读；数据根 {paths.relative(root)}（{kind}，来自{where}）")
 
+    # 3b 来源登记表（第二版计划 3.2：tushare 能取的数据，在用来源只能是 tushare）
+    from sources import RegistryError, check as gate
+    try:
+        reg = gate(root=root)
+    except RegistryError as exc:
+        line("失败", "来源登记表不合规（sources/registry.toml，以及数据根里的本机登记表）：" + "；".join(exc.problems[:4])
+             + ("……" if len(exc.problems) > 4 else ""))
+        return human("E206", "来源登记表不合规，改好之前不更新、不入库、不换源（逐条原因见上一行）")
+    summary = reg.summary()
+    line("通过", f"来源登记表合规：tushare {summary['tushare']} 张表，替代源 {summary['substitute']}，"
+                 f"用户上传 {summary['upload']}，备用源 {summary['standby']}（其中 {len(reg.local)} 个登记在本机登记表）")
+
     import pyarrow.parquet as pq
     from eaqs_db.files import Lock, disk, load
+    from eaqs_db.layout import data_files
 
     # 4 写锁
     busy = False
@@ -150,7 +166,7 @@ def main(argv):
     # 6 数据与清单
     listed = {r["path"]: r for r in pq.read_table(root / "_manifest/manifest.parquet").to_pylist()}
     if not busy:
-        on_disk = {f.relative_to(root).as_posix(): f.stat().st_size for f in (root / "raw/tushare").glob("*/*.parquet")}
+        on_disk = {f.relative_to(root).as_posix(): f.stat().st_size for f, _, _ in data_files(root)}
         gone = sorted(set(listed) - set(on_disk))
         resized = sorted(x for x in set(listed) & set(on_disk) if listed[x]["bytes"] != on_disk[x])
         extra = sorted(set(on_disk) - set(listed))
@@ -172,6 +188,26 @@ def main(argv):
          + ("（失败的表用 status 查看，交给负责人判断）" if levels["FAIL"] else ""))
     if levels["FAIL"]:
         notes.append(f"{levels['FAIL']} 张表校验失败")
+
+    # 6b 来源纯度（最近一次校验的记录）和换源状态
+    from eaqs_db.overview import last_check
+    purity = last_check(root).get("purity")
+    if not purity:
+        line("失败", "没有当前的来源纯度校验记录（校验没跑过，或 checks.json 之后被改过）")
+        return next_step("check")
+    if purity["tushare_foreign_rows"] or purity["foreign_rows"] or purity["unregistered"] or purity["stray"]:
+        where = [*purity["tushare"], *purity["other"], *purity["unregistered"], *purity["stray"]]
+        line("失败", f"来源不纯：tushare 数据集混入其他来源的行 {purity['tushare_foreign_rows']} 行，"
+                     f"其他来源目录混入 {purity['foreign_rows']} 行，没登记的目录 {len(purity['unregistered'])} 个，"
+                     f"散放的文件 {len(purity['stray'])} 个，例如 {where[:3]}")
+        return human("E205", "来源不纯（见上一行），这些表停止对外发布；请负责人查清是谁写入的")
+    line("通过", f"来源纯度：tushare 数据集混入其他来源的行数 0（{purity['tushare_tables']} 张表，"
+                 f"{purity['tushare_files']} 个文件）；其他来源 0；没有未登记的目录")
+    switches = load(root / "_log/failover.json", {})
+    for api, switch in sorted(switches.items()):
+        line("提醒", f"换源中 {api}：{switch['notice']}")
+    if switches:
+        notes.append(f"{len(switches)} 张表在换源中")
 
     # 7 磁盘
     free = disk(root)

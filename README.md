@@ -31,12 +31,34 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
 
 自检类命令的最后一行只有三种：`EAQS OK …`（成功）、`EAQS NEXT: <一条命令>`（照做后重试）、`EAQS HUMAN: <故障码> <一句话>`（交给负责人）。
 
+## 来源：tushare 为准，可替换，不可混用
+
+| 角色 | 什么时候用 | 存在哪 | 编号写法 |
+|---|---|---|---|
+| 主源 tushare | 190 张表全部是 | `raw/tushare/<接口>/` | 接口名，如 `daily` |
+| 替代源 | tushare 取不到（没有这个数据，或账号没权限）才用，是该数据集唯一的在用来源 | `raw/<来源>/<名称>/` | `来源.名称`，如 `eastmoney.cn_bond_10y` |
+| 用户上传 | 用户给的文件，文件到哪天就到哪天 | `raw/user/<名称>/` | `user.名称`，如 `user.demo_index` |
+| 备用源 | tushare 有这个数据，平时不用；只在 tushare 出故障、有人批准时临时顶上 | `standby/<来源>/<名称>/` | `来源.接口名`，如 `tencent.daily` |
+
+- 非 tushare 的数据集都要登记。公开的登记在 `sources/registry.toml`（进仓库）；内部、受限的（如用户给的文件）登记在数据根里的本机登记表 `registry.local.toml`，写法相同，跟着数据走、不进仓库，那份里写成公开的会被拒。程序按数据根把两份合并后核对。tushare 能取的数据（2026-12-15 实测「能取」或「能调通，0 行」的 249 个接口，见 `sources/tushare/permissions.csv`）不许登记别的在用来源；替代源要写齐「tushare 为什么不行、实测证据、谁定的、下次复核日期」。登记不合规时，`doctor`、`update`、`backfill`、`ingest`、`failover` 一律停下（E206）。
+- 校验里有「来源纯度」一条：tushare 目录下出现来源标记不是 tushare 的行就判失败（E205）。
+- tushare 取不到时程序只会重试、晚些再取、第二天补，不会自己拿别的来源填。
+
+| 命令 | 用途 |
+|---|---|
+| `eaqs sources` | 核对登记表（两份合并），列出非 tushare 数据集和各自登记在哪一份 |
+| `eaqs ingest <数据集> --from <导入目录>` | 文件型来源入库：原文件留档到 `files/` 并记 SHA-256；`--all` 全部入库；不带 `--from` 就从留档重新入库 |
+| `eaqs failover open <数据集> --to <备用源> --from <日期> --reason … --approved-by <姓名>` | 换源：接缝日之前读 tushare，接缝日起读备用源；每行带 `_src`，取数结果和表说明带提示 |
+| `eaqs failover close <数据集>` | 恢复：先确认 tushare 已补回这段日子（没补回会给出补取命令），再出「备用源对 tushare」逐值对账表 |
+| `eaqs failover status` | 列出正在换源的数据集 |
+
 ## 目录
 
 ```
 eaqs  eaqs.cmd  eaqs.py   启动器和唯一入口
 eaqs_db/                  采集、入库、校验、数据目录（路径都由 eaqs_db/paths.py 算）
 eaqs_api/                 只读取数和 MCP
+sources/                  来源登记表 registry.toml、tushare 权限表、文件型来源
 ops/                      准备环境、自检、测试
 tests/                    全部测试（engine 采集、api 取数、ops 运维）
 tools/                    采集合同生成器
@@ -65,5 +87,5 @@ db = "db"          # 用本机工作库，而不是自带的一周库
 
 ## 说明文档
 
-- [采集程序说明](docs/engine.md)：下载、更新、校验、数据目录
-- [取数说明](docs/api.md)：七个取数函数、只读 SQL、MCP 服务
+- [采集程序说明](docs/engine.md)：下载、更新、校验、数据目录、来源和换源
+- [取数说明](docs/api.md)：七个取数函数、只读 SQL、MCP 服务、非 tushare 数据集怎么取

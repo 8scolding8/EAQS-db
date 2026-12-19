@@ -123,3 +123,25 @@ eaqs update --morning
 - 默认等待写锁 1800 秒，可用 `--lock-timeout` 调整。等待时每分钟向标准错误输出进度。中断后按相同日期、名单和参数重跑。计划、已完成单位及发布前的分区记录均保留，已发布的分区用摘要核实，修订按发布批次去重。发现其他版本时拒绝覆盖。 续跑会清理本次发布目录内由程序生成的 UUID 临时分区，未改名的临时文件不参与读取。
 - 每次更新自动刷新清单、目录、校验、状态和看板。ISO 周首次更新和规则变更执行全量计算，其他更新按文件大小和清单摘要复用分区统计（本机用文件修改时间加速，缓存在 `_log/stat-cache.json`，不进清单、不对外发布），重新判断交易日、缺口及跨表关系。手动执行 `manifest`、`catalog`、`check` 可分别强制重算。
 - `_log/reports/` 中同名 JSON 和 TXT 记录日期、档次、接口调用、耗时、改动及跳过或失败原因。财报耗时为各表用时之和，含并行重叠。看板取最近一次更新的报告。程序采集状态和表质量分别报告，运行成功仍应查看质量告警。
+
+## S2 来源、入库和换源
+
+原则是「tushare 为准，可替换，不可混用」。以下命令都离线，不需要令牌。
+
+```
+eaqs sources
+eaqs ingest eastmoney.cn_bond_10y --from <导入目录>
+eaqs ingest --all --from <导入目录>
+eaqs failover open daily --to tencent --from 20261211 --reason "tushare 当天没出数" --approved-by <姓名>
+eaqs failover close daily --approved-by <姓名>
+eaqs failover status
+```
+
+- **登记表**：非 tushare 的数据集都要登记，编号是「来源.名称」。两份，写法相同，程序按数据根合并后一起核对：`sources/registry.toml`（进仓库）放各来源和可见范围为 public 的数据集；数据根里的本机登记表 `registry.local.toml`（跟着数据走，不进仓库）放 internal、restricted 的数据集，如用户给的文件，写成 public 的会被拒，已在仓库那份登记过的数据集和来源不能再登记。仓库那份要能单独通过核对（全新机器和公开的 `data/` 都没有本机登记表）。登记内容与写在哪一份无关，挪动不改登记摘要，入库不用重做。程序强制的规则写在 `sources/registry.toml` 开头：一个数据集只有一个在用来源；tushare 能取的接口（`sources/tushare/permissions.csv` 里 2026-12-15 实测「能取」或「能调通，0 行」的 249 个）不许登记别的在用来源，与 tushare 接口同名的只能登记为备用源；替代源要写齐 `why_not_tushare`、`evidence`、`decided_by`、`review_on`；备用源的字段、主键、日期列必须与它备的 tushare 接口一致。不合规时 `doctor`、`update`、`backfill`、`ingest`、`failover`、`sources` 都停下，最后一行是 `EAQS HUMAN: E206`。
+- **存放**：在用数据 `raw/<来源>/<名称>/<名称>_<年>.parquet`（无日期列的是 `<名称>.parquet`）；备用源 `standby/<来源>/<名称>/`；原文件留档 `files/<来源>/<名称>/`；入库回执 `_log/ingest/<编号>.json`（只写相对路径、行数、起止日、每个原文件的 SHA-256）。每行带 `_src`（`<来源>/<名称>`）和 `_fetched_utc`。
+- **入库** `ingest`：按登记把原文件整理成入库约定（日期列转成 8 位文本，月度 6 位，季度如 2026Q3；数值和单位不改；按 `drop_null` 去掉空值行），主键重复、日期带时刻、列与登记不符都拒绝（E207），不写任何东西。原文件和登记都没变时跳过（`unchanged`），`--force` 强制重写，结果逐字节相同。不带 `--from` 时从 `files/` 的留档重新入库。替换旧分区前先把旧的移到 `_log/backup/ingest/`。入库后自动刷新清单、目录、校验、状态和看板。
+- **数据目录**：非 tushare 数据集入库后才出现在 `catalog/tables.parquet`，排在 190 张 tushare 表后面。新增 12 列：`role`（主源、替代源、用户上传）、`visibility`（public、internal、restricted）、`source_id`、`tushare_api`、`description`、`origin`、`why_not_tushare`、`source_evidence`、`decided_by`、`review_on`、`original_files`、`failover_to`；`fields.parquet` 新增 `source_field`（原文件里的列名）。tushare 各行原有 28 列不变（换源期间 `seam` 写接缝日）。备用源不进数据目录。
+- **校验**：tushare 表多一条「来源纯度」，目录里出现来源标记不是 `tushare/<接口>` 的行就判失败（E205）。非 tushare 数据集查入库回执、列与登记一致、分区日期、日期格式、来源纯度、主键不重复（含跨分区）、行数与回执一致、原文件留档摘要、登记与入库一致，替代源再查最新日期是否落后。`_log/check-run.json` 的 `purity` 汇总各目录混入的行数、未登记的目录和散落文件，状态页常显示「tushare 数据集混入其他来源的行数」。
+- **换源** `failover open`：只对有日期列的 tushare 表，备用源必须已登记、已入库且接缝日起有数据；`--reason` 和 `--approved-by` 必填，写成空白也拒绝。条件不满足时不换源，最后一行是 E208。状态写 `_log/failover.json`，每次开关追加到 `_log/failover-history.jsonl`。换源期间对外读数是「接缝日之前来源标记为 tushare 的行」加「接缝日起来源标记为备用源的行」，默认字段带 `_src`，取数结果、表说明、SQL 结果、状态页都带提示「tushare 自 X 起不可用，X 起为备用源 Y（临时）」。
+- **恢复** `failover close`：先查 tushare 是否已补回备用源覆盖的每一天；没补回就停下，最后一行给出补取命令（`EAQS NEXT: … update --apis <表> --start <日期>`）。补回后在 `_log/failover/` 写逐值对账表（CSV：主键、字段、tushare 值、备用源值、是否相同、差值；JSON：天数、行数、只在一边的行数、各字段相同与不同的个数和最大差），对外读数回到纯 tushare。备用源的数据留在 `standby/` 作留痕。
+- 故障码：E205 来源不纯，E206 登记表不合规，E207 入库失败，E208 换源命令没执行。

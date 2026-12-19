@@ -117,8 +117,10 @@ class ReconcileTests(unittest.TestCase):
             active[item["api"]].append(item)
         for record in tables:
             name = record["api"]
-            self.assertRegex(name, r"^[A-Za-z0-9_]+$")
-            sql = f'SELECT count(*) AS n FROM tushare."{name}"'
+            # tushare 的表是接口名，SQL 写 tushare."接口名"；其他来源是「来源.名称」，SQL 写 "来源"."名称"
+            self.assertRegex(name, r"^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$")
+            schema, _, short = name.rpartition(".")
+            sql = f'SELECT count(*) AS n FROM "{schema or "tushare"}"."{short}"'
             with self.subTest(table=name):
                 if not active[name]:
                     with self.assertRaises(api.QueryError):

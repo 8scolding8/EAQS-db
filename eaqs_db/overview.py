@@ -9,13 +9,29 @@ import pyarrow.compute as pc
 
 from .catalog import SPECS
 from .client import utc
+from .layout import data_files
 from .store import partition_date
 from .files import disk, load, parquet, save, sha
 
-COLS=["path","api","bytes","rows","first_date","last_date","sha256"]
+# 前 7 列与 S1 相同；S2 起加 source（来源编号：tushare、eastmoney、user……），
+# 并列出非 tushare 数据集（raw/<来源>/<名称>/）和备用源（standby/<来源>/<名称>/）的文件。
+COLS=["path","api","bytes","rows","first_date","last_date","sha256","source"]
 # 清单只放可搬的内容。文件修改时间换一台机器、一次复制就会变，只作本机缓存，
 # 存在 _log/stat-cache.json（不对外发布）：{路径: [字节, 修改时间 ns, SHA-256]}。
 STAT_CACHE="_log/stat-cache.json"
+
+
+def date_columns(root):
+    """(数据集编号, 是否备用源) → 日期列：tushare 按合同，其他来源按登记表（含数据根里的本机登记表）。
+    登记表不合规时报错。"""
+    from sources import STANDBY,load as registry
+    cols={(api,False):partition_date(s) for api,s in SPECS.items()}
+    for ident,item in registry(root=root).datasets.items():
+        if item["role"]==STANDBY:
+            cols[(ident,True)]=partition_date(SPECS[item["backs"]])
+        else:
+            cols[(ident,False)]=item["date"]
+    return cols
 
 
 def manifest(root,refresh=True,*,reuse=False):
@@ -27,22 +43,27 @@ def manifest(root,refresh=True,*,reuse=False):
         stats=load(root/STAT_CACHE,{})
     records=[]
     seen={}
-    for f in sorted((root/"raw/tushare").glob("*/*.parquet")):
+    dates=None
+    for f,ident,standby in data_files(root):
         path=f.relative_to(root).as_posix()
         st=f.stat()
         rec=cached.get(path)
-        if (rec and rec["bytes"]==st.st_size and isinstance(rec["sha256"],str) and len(rec["sha256"])==64
-                and stats.get(path)==[st.st_size,st.st_mtime_ns,rec["sha256"]]):
+        if (rec and set(COLS)<=set(rec) and rec["bytes"]==st.st_size and isinstance(rec["sha256"],str)
+                and len(rec["sha256"])==64 and stats.get(path)==[st.st_size,st.st_mtime_ns,rec["sha256"]]):
             records.append({k:rec[k] for k in COLS})
             seen[path]=stats[path]
             continue
-        api=f.parent.name
-        date=partition_date(SPECS[api])
+        if dates is None:
+            dates=date_columns(root)
+        source=f.parent.parent.name
+        # 目录名不合规或没登记的也列出来（日期列不知道），由来源纯度校验判失败
+        api=ident or source+"/"+f.parent.name
+        date=dates.get((ident,standby))
         pf=pq.ParquetFile(f)
-        bounds=pc.min_max(pf.read(columns=[date])[date]).as_py() if date else {}
+        bounds=pc.min_max(pf.read(columns=[date])[date]).as_py() if date and date in pf.schema_arrow.names else {}
         digest=sha(f)
         records.append(dict(path=path,api=api,bytes=st.st_size,rows=pf.metadata.num_rows,
-                         first_date=bounds.get("min"),last_date=bounds.get("max"),sha256=digest))
+                         first_date=bounds.get("min"),last_date=bounds.get("max"),sha256=digest,source=source))
         seen[path]=[st.st_size,st.st_mtime_ns,digest]
     if refresh:
         parquet(target,pd.DataFrame(records,columns=COLS))
@@ -58,6 +79,17 @@ def table_updates(root):
         return {}
     rows=pq.read_table(f,columns=["api","updated_utc"]).to_pylist()
     return {r["api"]:r["updated_utc"] for r in rows}
+
+
+def other_tables(root):
+    """数据目录里非 tushare 的数据集（S2 起目录有 role 列；旧目录没有就返回空）。"""
+    f=root/"catalog/tables.parquet"
+    if not f.is_file():
+        return []
+    t=pq.read_table(f)
+    if "role" not in t.column_names:
+        return []
+    return [r for r in t.to_pylist() if r["role"]!="主源"]
 
 
 def last_check(root):
@@ -130,8 +162,9 @@ def status(root,*,end=None,active=None):
         cut=(dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=30)).isoformat()
         revisions=r[r.utc>=cut].groupby("api").size().to_dict()
     out=[]
+    failover=load(log/"failover.json",{})
     for api,s in SPECS.items():
-        ff=[r for r in files if r["api"]==api]
+        ff=[r for r in files if r["api"]==api and r["path"].startswith("raw/")]
         c=load(log/"backfill"/(api+".json"),{})
         u=list(c.get("units",{}).values())
         state=c.get("state","pending")
@@ -149,13 +182,29 @@ def status(root,*,end=None,active=None):
         if not ff and ck.get("level") not in ("FAIL","WARN","未下载"):
             ck={"level":"未下载","reason":""}
         level=ck.get("level","WARN")
+        switch=failover.get(api)
         out.append(dict(source="tushare",api=api,name=labels[api]["name"],group=labels[api]["group"],freq=s["freq"],mode=s["mode"],
                     first_date=first,last_date=last,
                     expected_last=ck["expected_last"] if "expected_last" in ck else expected(s,end,cal),
                     rows=sum(v["rows"] for v in ff),files=len(ff),bytes=sum(v["bytes"] for v in ff),
                     fields=len(s["fields"])+len(s["extra"])+2,updated_utc=updated,
                     check=level,check_detail=ck.get("reason","待校验"),revised_cells_30d=int(revisions.get(api,0)),
-                    primary="tushare/"+api,backup=[],seam=None,backfill=bf))
+                    primary="tushare/"+api,backup=[switch["standby"]] if switch else [],
+                    seam=switch["from"] if switch else None,backfill=bf,role="主源",visibility="public"))
+    # 非 tushare 的在用数据集：入库了的才在数据目录里（S2）
+    for row in other_tables(root):
+        api=row["api"]
+        ff=[r for r in files if r["api"]==api and r["path"].startswith("raw/")]
+        ck=checks.get(api,{})
+        out.append(dict(source=row["source_id"],api=api,name=row["name"],group=row["group"],freq=row["freq"],
+                    mode=row["mode"],first_date=row["first_date"],last_date=row["last_date"],
+                    expected_last=ck.get("expected_last"),rows=sum(v["rows"] for v in ff),files=len(ff),
+                    bytes=sum(v["bytes"] for v in ff),fields=row["fields"],updated_utc=row["updated_utc"],
+                    check=ck.get("level","WARN"),check_detail=ck.get("reason","待校验"),revised_cells_30d=0,
+                    primary=row["primary"],backup=[],seam=None,
+                    backfill=dict(state="done" if ff else "pending",units_total=0,units_done=0,units_failed=0,
+                                  detail="文件入库（eaqs ingest）"),
+                    role=row["role"],visibility=row["visibility"]))
     counts={k:sum(x["check"]==v for x in out) for k,v in zip(["ok","warn","fail","pending"],["OK","WARN","FAIL","未下载"])}
     selected=set(active.get("apis",list(SPECS)))
     done=[x for x in out if x["api"] in selected and x["backfill"]["state"]=="done"]
@@ -184,10 +233,15 @@ def status(root,*,end=None,active=None):
         except FileNotFoundError:
             continue
     checked=last_check(root)
+    purity=checked.get("purity") or {}
     obj=dict(generated_utc=now,data_root_bytes=total,disk_free_bytes=disk(root),last_update=last_update,
              last_check={k:checked.get(k) for k in ("utc","end")},
              last_backup=None,summary=dict(tables=len(out),rows=sum(t["rows"] for t in out),**counts),
-             backfill=bf,runs=recent_runs,tables=out)
+             backfill=bf,runs=recent_runs,tables=out,
+             # 看板常显示「tushare 数据集混入其他来源的行数」；没有校验记录时为 None（未判）
+             purity=dict(tushare_foreign_rows=purity.get("tushare_foreign_rows"),
+                         foreign_rows=purity.get("foreign_rows"),unregistered=purity.get("unregistered",[])),
+             failover=[dict(dataset=k,**v) for k,v in sorted(failover.items())])
     for _ in range(4):
         obj["data_root_bytes"]=total+len(json.dumps(obj,ensure_ascii=False,separators=(",",":")).encode("utf8"))
     save(target,obj)

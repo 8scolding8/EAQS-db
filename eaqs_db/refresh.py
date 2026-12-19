@@ -11,17 +11,20 @@ from .dictionary import build
 
 class Cache:
     def __init__(self,root,end):
+        from sources.base import LOCAL,REGISTRY
         self.target=root/"_log/file-facts.json"
         folder=Path(__file__).parent
-        version=hashlib.sha256("".join(sha(folder/f) for f in
-            ("contracts.json","quality.json","checks.py","dictionary.py","periods.py",
-             "market_sessions.csv")).encode()).hexdigest()
+        # 登记表（含数据根里的本机登记表）和来源校验改了也要全部重算（S2）
+        local=[root/LOCAL] if (root/LOCAL).is_file() else []
+        version=hashlib.sha256("".join(sha(f) for f in
+            [*(folder/f for f in ("contracts.json","quality.json","checks.py","dictionary.py","periods.py",
+             "market_sessions.csv","source_checks.py","layout.py")),REGISTRY,*local]).encode()).hexdigest()
         week=dt.date.fromisoformat(end).strftime("%G%V")
         prev=load(self.target,{})
         self.full=prev.get("week")!=week or prev.get("version")!=version
         self.previous={} if self.full else prev.get("files",{})
         self.data=dict(version=version,week=week,files={})
-        self.hits={"catalog":0,"quality":0}
+        self.hits={"catalog":0,"quality":0,"purity":0}
 
     def bind(self,rows):
         for r in rows:

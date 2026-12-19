@@ -1,5 +1,10 @@
-"""Offline catalog. Field order follows the physical contract, including lineage."""
+"""Offline catalog. Field order follows the physical contract, including lineage.
+
+S2 起：表目录在原 28 列后加 12 列（来源角色、可见范围、来源编号、对应 tushare 接口、数据说明、出处、
+为什么不用 tushare、实测依据、谁定的、下次复核、原文件及 SHA-256、换源中顶上的备用源），字段目录加「原字段名」；
+入库了的非 tushare 数据集（替代源、用户上传）排在 190 张 tushare 表后面。tushare 各行的原 28 列不变。"""
 import csv
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -9,7 +14,11 @@ import pyarrow.compute as pc
 
 from .catalog import SPECS
 from .files import load,parquet,atomic,sha
+from .layout import folder,src_tag
 from .store import partition_date
+
+SOURCE_COLUMNS=["role","visibility","source_id","tushare_api","description","origin","why_not_tushare",
+                "source_evidence","decided_by","review_on","original_files","failover_to"]
 
 HERE=Path(__file__).parent
 NOTES=load(HERE/"dictionary.json")
@@ -110,9 +119,112 @@ def scan(root,s,cache=None):
     return files,rows,size,first,last,stamp,populated
 
 
+def scan_files(root,files,names,col,cache=None):
+    """非 tushare 数据集的分区摘要：(行数, 字节, 首日, 末日, 最晚采集时间, 有值的列)。列名或列序与登记不符就报错。"""
+    rows=size=0
+    first=last=stamp=None
+    populated=set()
+    for f in files:
+        path=f.relative_to(root).as_posix()
+        fact=None
+        if cache:
+            try:
+                fact=cache.get(path,"catalog")
+            except KeyError:
+                fact=None
+        if fact is None:
+            if f.resolve()!=f.absolute():
+                raise ValueError("重定向的数据文件")
+            pf=pq.ParquetFile(f)
+            if pf.schema_arrow.names!=names:
+                raise ValueError(f.name+" 列与登记不一致，请先执行 check")
+            table=pf.read()
+            available=sorted(k for k in names if table[k].null_count<len(table))
+            lo=hi=fetched=None
+            if col and len(table):
+                lo,hi=pc.min_max(table[col]).as_py().values()
+            if len(table):
+                fetched=pc.max(table["_fetched_utc"]).as_py()
+            fact=[table.num_rows,f.stat().st_size,lo,hi,fetched,available]
+            if cache:
+                try:
+                    cache.put(path,"catalog",fact)
+                except KeyError:
+                    pass
+        n,b,lo,hi,st,cols=fact
+        rows+=n
+        size+=b
+        if lo:
+            first=min(first or lo,lo)
+            last=max(last or hi,hi)
+        if st:
+            stamp=max(stamp or st,st)
+        populated.update(cols)
+    return rows,size,first,last,stamp,populated
+
+
+def _from(source):
+    if source=="#sheet":
+        return "（xlsx 页名）"
+    if source.startswith("#") and source[1:].isdigit():
+        return f"（第 {int(source[1:])+1} 列）"
+    return source
+
+
+def other_entries(root,cache=None):
+    """入库了的非 tushare 数据集（替代源、用户上传）的目录行和字段行。没入库的不进目录（S2，我定）。"""
+    from sources import SUBSTITUTE,load as registry
+    reg=registry(root=root)
+    tables,fields=[],[]
+    for ident in reg.active():
+        item=reg.get(ident)
+        receipt=load(root/"_log/ingest"/(ident+".json"))
+        files=sorted(folder(root,ident).glob("*.parquet"))
+        if receipt is None and not files:
+            continue
+        names=[f["name"] for f in item["fields"]]+["_src","_fetched_utc"]
+        n,size,first,last,stamp,nonempty=scan_files(root,files,names,item["date"],cache)
+        state="有数据" if n else "未入库"
+        role=item["role"]
+        if role==SUBSTITUTE:
+            info=[f"替代源：{item['why_not_tushare']}。", item.get("note")]
+        else:
+            info=[f"用户上传：{item['origin']}。", item.get("tushare_note"), item.get("note")]
+        history=(first+" 至 "+last) if first and last else ("无日期列" if n and not item["date"] else state)
+        tables.append(dict(api=ident,name=item["name"],group=item["group"],availability=state,
+            source=reg.source_name(item["source"]),mode="file" if item["date"] else "snapshot",
+            key=" + ".join(item["key"]),date=item["date"] or "无",freq=item["freq"],
+            release="不适用（文件入库，不自动更新）",lag=None,hhmm=None,start=first,first_date=first,
+            last_date=last,history=history,rows=n if files else None,fields=len(names),
+            business_fields=len(item["fields"]),files=len(files),bytes=size if files else None,
+            updated_utc=stamp,checked_utc=(receipt or {}).get("utc"),primary=src_tag(ident),backup="无",
+            seam="无",evidence=("本机登记表 registry.local.toml" if ident in reg.local
+                               else "来源登记表 sources/registry.toml"),
+            note=" ".join(x for x in info if x),
+            role=role,visibility=item["visibility"],source_id=item["source"],tushare_api=item["tushare_api"],
+            description=item.get("description",""),origin=item["origin"],
+            why_not_tushare=item.get("why_not_tushare",""),source_evidence=item.get("evidence",""),
+            decided_by=item.get("decided_by",""),review_on=item.get("review_on") or "",
+            original_files=json.dumps((receipt or {}).get("files",[]),ensure_ascii=False,separators=(",",":")),
+            failover_to=""))
+        technical={"_src":"原始数据来源（来源/名称）",
+                   "_fetched_utc":("原文件记的采集时间" if item["fetched"]!="ingest"
+                                   else "这份原文件第一次入库的时间（UTC）")}
+        specs=[*item["fields"],*({"name":k,"type":"str","meaning":v,"unit":"—"} for k,v in technical.items())]
+        for ordinal,f in enumerate(specs,1):
+            tech=f["name"] in technical
+            fields.append(dict(api=ident,table=item["name"],ordinal=ordinal,field=f["name"],type=f["type"],
+                meaning=f["meaning"],unit=f["unit"],default="不适用",
+                all_null=("否" if f["name"] in nonempty else "是") if n else "未判",availability=state,
+                source="采集程序 ingest" if tech else "来源登记表",unit_source="技术列" if tech else "来源登记表",
+                source_field="" if tech else _from(f["from"])))
+    return tables,fields
+
+
 def build(root,cache=None):
     notes=field_notes()
     tables,fields=[],[]
+    failover=load(root/"_log/failover.json",{})
     for api,s in SPECS.items():
         meta=NOTES[api]
         files,n,size,first,last,stamp,nonempty=scan(root,s,cache)
@@ -156,14 +268,20 @@ def build(root,cache=None):
             history=first+" 至 "+last
         else:
             history=state if not n else "快照，无观测期" if s["mode"]=="snapshot" else "日期缺失"
+        # 换源期间（eaqs failover open 批准过）接缝日写进 seam，顶上的备用源写进 failover_to；平时 seam 仍是「无」
+        switch=failover.get(api)
         tables.append(dict(api=api,name=meta["name"],group=meta["group"],availability=state,
             source="Tushare Pro",mode=s["mode"],key=" + ".join(s["key"]),date=s["date"] or "无",
             freq=s["freq"],release=release,lag=meta["lag"],hhmm=meta["hhmm"],
             start=start,first_date=first,last_date=last,history=history,
             rows=n if files else None,fields=len(physical(s)),business_fields=len(s["fields"]),
             files=len(files),bytes=size if files else None,updated_utc=stamp,checked_utc=checked,
-            primary="tushare/"+api,backup=meta["backup"],seam="无",evidence=meta["evidence"],
-            note=" ".join(x for x in info if x)))
+            primary="tushare/"+api,backup=meta["backup"],seam=switch["from"] if switch else "无",
+            evidence=meta["evidence"],note=" ".join(x for x in info if x),
+            role="主源",visibility="public",source_id="tushare",tushare_api=api,
+            description=meta.get("description") or "",origin="Tushare Pro 接口 "+api,why_not_tushare="",
+            source_evidence="",decided_by="",review_on="",original_files="",
+            failover_to=switch["standby"] if switch else ""))
         for ordinal,(k,dtype) in enumerate(physical(s).items(),1):
             if k in s["fields"]:
                 entry=notes[api,k]
@@ -173,12 +291,17 @@ def build(root,cache=None):
             fields.append(dict(api=api,table=meta["name"],ordinal=ordinal,field=k,type=dtype,
                 meaning=entry["meaning"],unit=entry["unit"],default=entry["default"],
                 all_null=("否" if k in nonempty else "是") if n else "未判",availability=state,
-                source=entry["source"],unit_source=entry["unit_source"]))
+                source=entry["source"],unit_source=entry["unit_source"],
+                source_field=k if k in s["fields"] else ""))
+    more_tables,more_fields=other_entries(root,cache)
+    tables.extend(more_tables)
+    fields.extend(more_fields)
     directory=root/"catalog"
     if directory.absolute()!=directory.resolve():
         raise ValueError("目录被重定向")
     frame=pd.DataFrame(tables)
-    for k in ("rows","bytes","hhmm"):
+    # 非 tushare 行没有滞后交易日（lag 为空）；用可空整数，tushare 各行的值和类型（int64）不变
+    for k in ("rows","bytes","hhmm","lag"):
         frame[k]=frame[k].astype("Int64")
     parquet(directory/"tables.parquet",frame)
     parquet(directory/"fields.parquet",pd.DataFrame(fields))
@@ -186,13 +309,14 @@ def build(root,cache=None):
 
 
 def table_labels(root):
+    """数据集编号 → 中文名、分类、出数时间等。S2 起目录里还有入库了的非 tushare 数据集，tushare 的 190 张必须齐。"""
     path=root/"catalog/tables.parquet"
     if not path.is_file():
         return NOTES
     if path.absolute()!=path.resolve():
         raise ValueError("重定向的目录")
     frame=pd.read_parquet(path,columns=["api","name","group","release","lag","hhmm"])
-    if set(frame.api)!=set(SPECS) or frame.api.duplicated().any():
+    if not set(SPECS)<=set(frame.api) or frame.api.duplicated().any():
         raise ValueError("表目录缺项或重复")
     return frame.set_index("api").to_dict("index")
 
@@ -205,13 +329,17 @@ def export_book(root,path):
     book=Workbook()
     book.remove(book.active)
     labels=[
-        "接口名 中文名 分类 数据状态 来源 取法 主键 日期列 频率 出数时间（北京时间） 滞后交易日 时刻HHMM 登记起点 实际起点 最新日期 历史覆盖 行数 字段数 业务字段数 文件数 字节数 行采集时间UTC 最近检查点UTC 主源 备用源 接缝日 时间依据 说明",
-        "接口名 中文表名 序号 字段名 类型 中文含义 单位 官网默认显示 库里全空 数据状态 字段依据 单位依据"]
-    widths=[[26,33,34,22,17,15,44,19,12,39,13,14,16,16,16,29,16,11,14,11,16,32,32,30,66,14,39,84],
-            [25,32,9,30,11,57,21,16,12,22,43,42]]
+        "接口名 中文名 分类 数据状态 来源 取法 主键 日期列 频率 出数时间（北京时间） 滞后交易日 时刻HHMM 登记起点 实际起点 最新日期 历史覆盖 行数 字段数 业务字段数 文件数 字节数 行采集时间UTC 最近检查点UTC 主源 备用源 接缝日 时间依据 说明"
+        " 来源角色 可见范围 来源编号 对应tushare接口 数据说明 出处 不用tushare的原因 实测依据 谁定的 下次复核 原文件及SHA-256 换源中顶上的备用源",
+        "接口名 中文表名 序号 字段名 类型 中文含义 单位 官网默认显示 库里全空 数据状态 字段依据 单位依据 原字段名"]
+    widths=[[26,33,34,22,17,15,44,19,12,39,13,14,16,16,16,29,16,11,14,11,16,32,32,30,66,14,39,84,
+             12,12,12,18,40,40,40,40,24,14,60,24],
+            [25,32,9,30,11,57,21,16,12,22,43,42,24]]
     for index,(item,title) in enumerate([("tables","表"),("fields","字段")]):
         data=pq.ParquetFile(root/"catalog"/(item+".parquet")).read()
-        heads=labels[index].split()
+        # S2 之前建的目录没有后加的列，只导出它有的列
+        heads=labels[index].split()[:data.num_columns]
+        widths[index]=widths[index][:data.num_columns]
         assert len(heads)==data.num_columns==len(widths[index])
         sheet=book.create_sheet(title)
         sheet.sheet_view.showGridLines=False

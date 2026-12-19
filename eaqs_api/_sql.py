@@ -36,7 +36,9 @@ _TYPES = frozenset("""
     integer bigint smallint tinyint hugeint double float real varchar decimal numeric
     boolean date time timestamp int int32 int64 text string
 """.split())
-_DENIED = "仅允许单条 SELECT 或 WITH … SELECT，限已登记有文件的 tushare 表和受支持的表达式"
+_DENIED = ("仅允许单条 SELECT 或 WITH … SELECT，限已登记有文件的表（tushare 的写 tushare.接口名；其他来源写 来源.名称，"
+           "如 eastmoney.cn_bond_10y、user.demo_index）和受支持的表达式")
+_SCHEMA = re.compile(r"[a-z][a-z0-9]*")
 _TIMEOUT = "SQL 查询超时，已中断"
 
 
@@ -122,8 +124,11 @@ def _validate(tree):
         if kind == "BASE_TABLE":
             name = identifier(obj["table_name"]).lower()
             path = [p.lower() for p in obj["qualified_name"]["path"]]
-            if path == ["tushare", name]:
+            # 每个来源一个 schema：tushare.daily → daily；eastmoney.cn_bond_10y → eastmoney.cn_bond_10y
+            if len(path) == 2 and path[1] == name and path[0] == "tushare":
                 tables.add(name)
+            elif len(path) == 2 and path[1] == name and _SCHEMA.fullmatch(path[0]):
+                tables.add(path[0] + "." + name)
             elif path != [name] or name not in scope:
                 raise QueryError(_DENIED)
         if cls in {"FUNCTION", "WINDOW", "TYPE"} or "function_name" in obj:
@@ -173,24 +178,34 @@ def _parse(con, sql):
 
 def _load(con, tables, check):
     base = root()
-    con.execute("CREATE SCHEMA tushare")
+    schemas = set()
     updated = {}
+    notices = {}
     for table in tables:
         check()
+        schema, name = table.split(".") if "." in table else ("tushare", table)
+        if not _SCHEMA.fullmatch(schema):
+            raise QueryError(_DENIED)
         data = Query(base, table)
         if not data.paths:
             raise QueryError("只允许清单中有独立数据文件的表")
         updated[table] = data.spec["updated_utc"]
+        if data.notice:
+            notices[table] = data.notice
+        if schema not in schemas:
+            con.execute(f'CREATE SCHEMA "{schema}"')
+            schemas.add(schema)
         # A re-scannable Scanner over the exact manifest list limits Arrow
         # prefetch and hides technical fields. DuckDB's filesystem stays off.
-        source = ds.dataset([str(p) for p in data.paths], format="parquet")
-        scanner = source.scanner(columns=data.fields, batch_size=32768, batch_readahead=1,
-                                 fragment_readahead=1, use_threads=False)
-        columns = ", ".join(f'"{identifier(f)}"' for f in data.fields)
+        # 换源期间按接缝日和来源标记取两段（同 get_data），并带出 _src。
+        source = data.dataset(data.paths)
+        scanner = source.scanner(columns=data.fields, filter=data.source_filter(), batch_size=32768,
+                                 batch_readahead=1, fragment_readahead=1, use_threads=False)
+        columns = ", ".join(f'"{f}"' if f == "_src" else f'"{identifier(f)}"' for f in data.fields)
         private = "_arrow_" + uuid4().hex
         con.register(private, scanner)
-        con.execute(f'CREATE VIEW tushare."{identifier(table)}" AS SELECT {columns} FROM "{private}"')
-    return updated
+        con.execute(f'CREATE VIEW "{schema}"."{identifier(name)}" AS SELECT {columns} FROM "{private}"')
+    return updated, notices
 
 
 def _value(value):
@@ -228,7 +243,7 @@ def _read_prefix(cursor, columns, limit, check):
 
 def _execute(con, sql, limit, check):
     statement, tables = _parse(con, sql)
-    updated = _load(con, tables, check)
+    updated, notices = _load(con, tables, check)
     check()
     # Execute only the parsed statement. Relation methods can embed the original
     # SQL inside a second statement, changing how a trailing comment is parsed.
@@ -250,6 +265,8 @@ def _execute(con, sql, limit, check):
             raise QueryError("读取期间行数发生变化，请重新查询")
     result = dict(tables=tables, updated_utc=updated, columns=columns, rows=rows,
                   total_rows=count, truncated=bool(exceeded), limit=limit)
+    if notices:
+        result["notice"] = "；".join(f"{k}：{v}" for k, v in sorted(notices.items()))
     if exceeded:
         result["message"] = f"结果超出{exceeded}上限，未返回任何行。请缩小范围或减少字段。"
     check()

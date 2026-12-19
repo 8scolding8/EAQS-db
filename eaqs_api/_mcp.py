@@ -121,13 +121,13 @@ async def _call(fn, **params):
 @tool
 async def list_tables(group: str | None = None, keyword: str | None = None,
                       with_data: StrictBool | None = None) -> Result:
-    """按分类 group、名称子串 keyword、有无数据 with_data 筛选，返回表行、总数、覆盖和校验状态。上限为登记表总数，无行情行数限制。"""
+    """按分类 group、名称子串 keyword、有无数据 with_data 筛选，返回表行（含来源角色 role 和来源 source）、总数、覆盖和校验状态。上限为登记表总数，无行情行数限制。"""
     return await _call(api.list_tables, **locals())
 
 
 @tool
 async def describe_table(table: str) -> Result:
-    """table 为目录中的接口名，如 daily。返回主键、日期、字段定义、来源和校验问题。每次上限一张表，字段完整返回。"""
+    """table 为目录中的数据集编号：tushare 的表写接口名，如 daily；其他来源写成 来源.名称，如 eastmoney.cn_bond_10y。返回主键、日期、字段定义、来源（角色、出处、为什么不用 tushare）和校验问题，换源期间带 notice。每次上限一张表，字段完整返回。"""
     return await _call(api.describe_table, **locals())
 
 
@@ -135,7 +135,7 @@ async def describe_table(table: str) -> Result:
 async def get_data(table: str, codes: Strings = None, start: str | None = None,
                    end: str | None = None, fields: Strings = None, limit: StrictInt | None = None,
                    code_field: str | None = None) -> Result:
-    """按 table 表、codes 代码、code_field 代码列、start/end 八位日期闭区间、fields 字段取原表。按主键排序，返回列、行、总数。limit 默认 2000，上限 20000，超限返回总数和空行集。"""
+    """按 table 表（tushare 写接口名，其他来源写 来源.名称）、codes 代码、code_field 代码列、start/end 八位日期闭区间、fields 字段取原表。按主键排序，返回列、行、总数；换源期间每行带 _src 来源标记并附 notice。limit 默认 2000，上限 20000，超限返回总数和空行集。"""
     return await _call(api.get_data, **locals())
 
 
@@ -150,7 +150,7 @@ async def get_prices(codes: Strings, start: str | None = None, end: str | None =
 
 @tool
 async def data_status() -> Result:
-    """无参数。返回更新时间、校验时间（取自校验运行记录）、状态汇总和问题列表。上限为登记表数，完整返回。"""
+    """无参数。返回更新时间、校验时间（取自校验运行记录）、状态汇总、问题列表、来源纯度（tushare 数据集混入其他来源的行数）和换源提示。上限为登记表数，完整返回。"""
     return await _call(api.data_status)
 
 
@@ -158,13 +158,13 @@ async def data_status() -> Result:
 async def export(table: str, codes: Strings = None, start: str | None = None,
                  end: str | None = None, fields: Strings = None,
                  fmt: Literal["parquet", "csv"] = "parquet", code_field: str | None = None) -> Result:
-    """按 table、codes、code_field、start/end 八位日期闭区间和 fields 导出原表，fmt 为 parquet 或 csv。默认上限 500 万行，超限拒绝。仅写服务端外部导出目录，返回随机文件名、行数和字节数。"""
+    """按 table（写法同 get_data）、codes、code_field、start/end 八位日期闭区间和 fields 导出原表，fmt 为 parquet 或 csv。默认上限 500 万行，超限拒绝。仅写服务端外部导出目录，返回随机文件名、行数和字节数，换源期间附 notice。"""
     return await _call(api.export, **locals())
 
 
 @tool
 async def query(sql: str, limit: StrictInt | None = None) -> Result:
-    """sql 为单条只读 SELECT 或 WITH … SELECT，表名写 tushare.daily 等，禁止路径、表函数和写入。返回列、行、表名及总数。limit 默认 2000，上限 20000，超限仅报总数不返回数据行。"""
+    """sql 为单条只读 SELECT 或 WITH … SELECT。表名按来源分 schema：tushare 的表写 tushare.daily，其他来源写 来源.名称，如 eastmoney.cn_bond_10y、user.demo_index；禁止路径、表函数和写入。返回列、行、表名及总数，换源期间附 notice。limit 默认 2000，上限 20000，超限仅报总数不返回数据行。"""
     return await _call(api.query, **locals())
 
 

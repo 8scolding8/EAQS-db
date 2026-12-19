@@ -131,16 +131,33 @@ def identifier(value):
     return value
 
 
+def table_id(value):
+    """数据集编号：tushare 的表是接口名（daily）；其他来源写成「来源.名称」（eastmoney.cn_bond_10y）。"""
+    if type(value) is not str or not re.fullmatch(r"[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?", value):
+        raise QueryError("表名非法：tushare 的表用接口名，其他来源写成「来源.名称」")
+    return value
+
+
+def failover_notice(record):
+    """换源期间（数据目录的 failover_to、seam 两列有值）的提示；平时为 None。"""
+    standby = record.get("failover_to") or ""
+    seam = record.get("seam") or ""
+    if not standby or not re.fullmatch("[0-9]{8}", seam):
+        return None
+    day = f"{seam[:4]}-{seam[4:6]}-{seam[6:]}"
+    return f"tushare 自 {day} 起不可用，{day} 起为备用源 {standby}（临时）"
+
+
 def catalog(base):
     rows = pq.ParquetFile(source(base, "catalog/tables.parquet")).read().to_pylist()
-    index = {identifier(row["api"]): row for row in rows}
+    index = {table_id(row["api"]): row for row in rows}
     if len(index) != len(rows):
         raise QueryError("数据目录有重复表名")
     return index
 
 
 def definition(base, table):
-    record = catalog(base).get(identifier(table))
+    record = catalog(base).get(table_id(table))
     if record is None:
         raise QueryError("数据目录未登记此表")
     touched = _tables.get()
@@ -157,7 +174,11 @@ def definition(base, table):
     if (not fields or len(names) != len(fields) or not set(keys) <= names
             or (date and date not in names)):
         raise QueryError("数据目录的字段、主键或日期列不一致")
-    return dict(record, fields=fields, primary_key=keys, date_field=date)
+    out = dict(record, fields=fields, primary_key=keys, date_field=date)
+    notice = failover_notice(record)
+    if notice:
+        out["notice"] = notice
+    return out
 
 
 def as_frame_or_dict(frame, meta, as_dataframe):

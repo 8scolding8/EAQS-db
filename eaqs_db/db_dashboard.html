@@ -569,7 +569,7 @@ function renderOverview(){
     <div class="band">
       <div class="event row"><strong class="row ${state==='fail'?'hot':''}">${icon(stateIcon(state))}${u?.utc||u?.ok!=null?'最近更新'+resultName(u):'暂无更新'}</strong>${utc(u?.utc,'')}</div>
       <div class="meta">${u?`<span>调用 <b>${number(u.calls,'次')}</b></span><span>耗时 <b>${span(u.secs)}</b></span><span>修订 <b>${number(u.revised_cells,'格')}</b></span><span>失败 <b>${number(Array.isArray(u.fails)?u.fails.length:u.fails,'张')}</b></span>`:''}${link('runs','更新记录')}</div>
-    </div>${failures}${other}
+    </div>${failures}${other}${(Array.isArray(data.failover)?data.failover:[]).map(f=>`<div class="fault">${tag('warn','换源中')}${val(f.dataset)}：${val(f.notice)}</div>`).join('')}
   </div>
   <div class="metrics cut">
     <div class="metric total"><span class="row">全库 <strong>${number(s.tables)}</strong> 张</span><span class="sub">${number(s.rows,'行')}</span></div>
@@ -579,6 +579,7 @@ function renderOverview(){
     <span class="row">${icon('disk')}数据库占用 <b>${bytes(data.data_root_bytes)}</b></span>
     <span class="row">磁盘可用 <b>${bytes(data.disk_free_bytes)}</b></span>
     <span class="row backup">${icon('backup')}上次备份 ${data.last_backup==null?'<span class="flag">尚未配置</span>':utc(data.last_backup?.utc||data.last_backup)}</span>
+    <span class="row">tushare 数据集混入其他来源的行数 <b class="${data.purity?.tushare_foreign_rows?'hot':''}">${data.purity?.tushare_foreign_rows==null?'未判':number(data.purity.tushare_foreign_rows,'行')}</b></span>
   </div>
   <a id="mobile-meter" href="#downloads"><span class="row">${icon('download')}全量下载 · ${phases[phase]}</span><span class="row">${number(bf.apis_done)} / ${number(bf.apis_total,'张')} ${icon('arrow')}</span></a>`;
   const dlFail=items.filter(t=>phaseKey(t.backfill)==='failed');

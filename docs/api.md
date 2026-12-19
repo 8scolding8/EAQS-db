@@ -35,25 +35,31 @@ print(result["total_rows"], result["truncated"])
 
 | 工具 | 输入与返回 |
 |---|---|
-| list_tables | group 精确分类，keyword 在接口名和中文名中做字面子串匹配，with_data 为布尔值或空。按 api 排序，返回所有匹配登记表的频率、覆盖、可用性、行数和校验级别。没有行情行数上限。 |
-| describe_table | table 填 daily 这样的接口名，返回一张表的字段定义、单位、主键、日期列、实际来源和校验问题。不筛掉无文件的登记表。 |
+| list_tables | group 精确分类，keyword 在接口名和中文名中做字面子串匹配，with_data 为布尔值或空。按 api 排序，返回所有匹配登记表的频率、覆盖、可用性、行数、来源角色 role（主源、替代源、用户上传）、来源 source 和校验级别。没有行情行数上限。 |
+| describe_table | table 填数据集编号：tushare 的表写接口名（daily），其他来源写「来源.名称」（eastmoney.cn_bond_10y）。返回一张表的字段定义、单位、主键、日期列、来源（角色、出处、为什么不用 tushare、原文件列名）和校验问题，换源期间带 notice。不筛掉无文件的登记表。 |
 | get_data | table 必填，codes 和 fields 可为单字符串或列表。代码列 code_field 默认 ts_code，可按登记列改为 exchange 等。start、end 为 YYYYMMDD 闭区间，快照不支持观测日期。按完整主键排序返回业务列，技术列须显式指定。 |
 | get_prices | codes 必传，可为空值表示全部。start、end、fields、limit 同上。asset 默认 stock，也支持 fund。adjust 默认 none，hfq 为当日原价乘当日因子，qfq 再除锚点因子。按代码取最新有效正因子日作前复权锚定日，传 asof 时取不晚于它的最近有效日。计算在请求时完成，缺因子相关复权价为空，附因子、锚点和缺失计数。只调整 open、high、low、close、pre_close。 |
-| data_status | 无参数，返回更新时间、状态生成时间、按表统计的校验汇总及全部问题。last_check_utc 取最近一次校验的运行记录 `_log/check-run.json`（记录里的摘要须与当前 checks.json 一致，否则为空），last_check_source 明示来源。文件复制或恢复不改变它。 |
+| data_status | 无参数，返回更新时间、状态生成时间、按表统计的校验汇总及全部问题，以及来源纯度 purity（`tushare_foreign_rows` 为 tushare 数据集混入其他来源的行数）和换源提示 failover。last_check_utc 取最近一次校验的运行记录 `_log/check-run.json`（记录里的摘要须与当前 checks.json 一致，否则为空），last_check_source 明示来源。文件复制或恢复不改变它。 |
 | export | 接受与 get_data 相同的原表筛选和列选项，不接收 limit。fmt 默认 parquet，也可 csv。筛选结果不超过导出上限时按主键排序并写独立随机文件，附 .receipt。只返回 filename、rows、bytes，不返回目录。它导出原表，不执行任意 SQL。大结果会占用内存，可分年份导出。 |
-| query | sql 必传，limit 可选。只查有清单文件的 tushare.接口名。返回 tables、分表 updated_utc、columns、rows、total_rows、truncated、limit。SQL 顺序由调用者的 ORDER BY 确定，需稳定顺序时补齐主键。 |
+| query | sql 必传，limit 可选。只查有清单文件的登记表，每个来源一个 schema：tushare 的写 tushare.接口名，其他来源写 来源.名称（eastmoney.cn_bond_10y、user.demo_index）。返回 tables、分表 updated_utc、columns、rows、total_rows、truncated、limit，换源期间附 notice。SQL 顺序由调用者的 ORDER BY 确定，需稳定顺序时补齐主键。 |
 
 get_data、get_prices、query 的 limit 均为整数 1 至 20000，默认 2000。恰好等于上限返回全部。超过时 rows 为空，truncated 为真，total_rows 是实际结果总数，附缩小范围或导出原表的提示。空集的总数为 0，truncated 为假。SQL 中自带的 LIMIT 先决定结果集，再应用这个保护。SQL 中同名输出列需要 AS 指定不同名字。普通整数和浮点数保持数值，非有限值和空值为 null，日期按 ISO 文本、DECIMAL 按精确字符串返回。无需分页游标，没有跨调用缓存。库和配置应在一次查询期间保持不变，不提供跨进程事务快照。
 
 保留 DB-7a 中可选的 Python as_dataframe 参数，以及仅能由 Python 显式调用的 cleanup_exports。两者均未作为 MCP 能力开放。审计日志目录默认 `runtime/logs`；直接调用 Python 时可把 `EAQS_DB_API_LOG_DIR` 设成空字符串关闭日志。MCP 启动必须有可写的日志目录，默认七工具模式还须有导出目录（默认 `runtime/exports`）。每次调用写一行 eaqs_api.jsonl，记录工具、耗时、计数、拒绝标志、参数名称与经目录验证的表名。元数据查询或验证前拒绝的请求可能没有表名。SQL 文本只记长度与 SHA-256。没有保存筛选值、查询原文、结果数据或访问令牌。
 
+## 非 tushare 数据集和换源期间的读数
+
+- 数据集编号决定位置：`daily` 读 `raw/tushare/daily/`，`eastmoney.cn_bond_10y` 读 `raw/eastmoney/cn_bond_10y/`。数据目录的 `primary` 列必须与编号一致，不一致就拒绝整表；S2 以前的目录没有这一列，按编号算。
+- 平时只读在用来源：tushare 表只读 tushare 目录，备用源 `standby/` 不对外。数据目录里没有的数据集（包括备用源）一律拒绝。
+- 换源期间（数据目录的 `failover_to`、`seam` 有值，由 `eaqs failover open` 经人批准后写入）：同时读 tushare 和备用源的分区，只取「接缝日之前、来源标记是 `tushare/<接口>` 的行」和「接缝日起、来源标记是备用源的行」。默认字段末尾加 `_src`。get_data、get_prices、export、query、describe_table 的结果都带 `notice`：「tushare 自 X 起不可用，X 起为备用源 Y（临时）」。恢复后回到纯 tushare，不再带 `_src` 和 `notice`。
+
 ## SQL 隔离与资源
 
 每个请求新建独立 DuckDB 内存库，先收紧配置再解析输入。依据 [DuckDB 2.0 安全配置](https://duckdb.org/docs/2.0/operations_manual/securing_duckdb/overview) 和 [配置项](https://duckdb.org/docs/2.0/configuration/overview)，先将 allowed_paths 与 allowed_directories 均设为空列表，禁用 LocalFileSystem，再关闭 enable_external_access，最后打开 lock_configuration。启动查询前复读关键开关，allowed_configs 也必须为空。关闭持久化密钥、Python 替换扫描、扩展自动安装和自动加载，不允许社区或未签名扩展。temp_directory 为空，max_temp_directory_size 为 0，不落盘溢写。
 
-1. 用 DuckDB extract_statements 取得一条 SELECT 类型的语句，结合分词结果检查起始形式。用参数绑定传给 [json_serialize_sql](https://duckdb.org/docs/2.0/data/json/sql_to_and_from_json) 检查语法树，遍历 CTE、子查询、表达式、集合运算及关联两侧。只接受 tushare 下的登记表和当前作用域中的 CTE。拒绝路径、表函数、元数据表、任意动态 SQL 和未列入许可集合的函数或类型。术语写在字面值或注释中不会触发拒绝。具体表达式范围见 eaqs_api/_sql.py 中的 _FUNCTIONS、_CLASSES 和 _TYPES。
+1. 用 DuckDB extract_statements 取得一条 SELECT 类型的语句，结合分词结果检查起始形式。用参数绑定传给 [json_serialize_sql](https://duckdb.org/docs/2.0/data/json/sql_to_and_from_json) 检查语法树，遍历 CTE、子查询、表达式、集合运算及关联两侧。只接受「schema.表名」两段式的登记表（schema 是来源编号，tushare 的表在 tushare 下）和当前作用域中的 CTE。拒绝路径、表函数、元数据表、任意动态 SQL 和未列入许可集合的函数或类型。术语写在字面值或注释中不会触发拒绝。具体表达式范围见 eaqs_api/_sql.py 中的 _FUNCTIONS、_CLASSES 和 _TYPES。
 2. 文件名单只由 Python 依据 catalog/tables.parquet、catalog/fields.parquet 和 _manifest/manifest.parquet 生成。元数据、状态、清单和四条数据读取路径都通过 _core.source，要求根内普通文件、单链接、沿途没有重解析点。逐一读取所查表的所有分区 Parquet 页脚，比较实存行数与清单。一个分区异常会拒绝整表，即使它不在本次日期范围内。常规取数仍只扫描目标年份的数据页。页脚校验不能识别行数不变的内容篡改。无文件表可通过 list_tables 查看，query 拒绝。
-3. 用清单精确文件列表建立可重复扫描的 Arrow Dataset。Scanner 只投影业务列，排除 _src、_fetched_utc、_p_ 前缀列。每批最多 32,768 行，批和文件的预读均为 1，关闭 Scanner 的多线程读取。用本次连接内的随机私有名称注册 Scanner，在 tushare 模式下提供显式列名的视图。外部 SQL 无权引用私有名称，不能指定另一份文件。DuckDB 的原生文件入口始终关闭，Python 侧仍负有验证路径的责任。参见 [DuckDB SQL on Arrow](https://duckdb.org/docs/2.0/guides/python/sql_on_arrow) 和 [Arrow 21 Dataset.scanner](https://arrow.apache.org/docs/21.0/python/generated/pyarrow.dataset.Dataset.html#pyarrow.dataset.Dataset.scanner)。采用 Scanner 的代价是不能依赖 SQL 谓词下推，窄查询也可能扫描整表。
+3. 用清单精确文件列表建立可重复扫描的 Arrow Dataset。Scanner 只投影业务列，排除 _src、_fetched_utc、_p_ 前缀列（换源期间带出 _src，并按接缝日和来源标记过滤，见下文）。每批最多 32,768 行，批和文件的预读均为 1，关闭 Scanner 的多线程读取。用本次连接内的随机私有名称注册 Scanner，在 tushare 模式下提供显式列名的视图。外部 SQL 无权引用私有名称，不能指定另一份文件。DuckDB 的原生文件入口始终关闭，Python 侧仍负有验证路径的责任。参见 [DuckDB SQL on Arrow](https://duckdb.org/docs/2.0/guides/python/sql_on_arrow) 和 [Arrow 21 Dataset.scanner](https://arrow.apache.org/docs/21.0/python/generated/pyarrow.dataset.Dataset.html#pyarrow.dataset.Dataset.scanner)。采用 Scanner 的代价是不能依赖 SQL 谓词下推，窄查询也可能扫描整表。
 4. 用连接执行已解析的语句对象。最多取 limit + 1 行，每批不超过 128 行。超行数或提前触发 MCP 行内容字节预算时，abort 取消未取完的结果，用同一连接和相同的已解析语句对象注册关系，执行固定的 count(*) 取得准确总数。保留原查询内的 DISTINCT、LIMIT、OFFSET 及分组语义，不拼接调用者文本，也不在 Python 拉取尾部行。计数可能需要再扫描一次，仍受原截止时间约束。参见 [DuckDB 2.0 Python API](https://duckdb.org/docs/2.0/clients/python/reference/)。
 5. 这是受限的分析查询入口，未开放全部 DuckDB 语法。常见聚合、算术、投影、过滤、JOIN、普通 CTE、窗口、排序和 UNION 可用。拒绝递归 CTE、表函数和未许可的自定义函数。目录必须由受信任的采集端维护。没有对恶意本机进程在读取时并发置换文件的操作系统级隔离。升级 DuckDB 须重跑解析、安全与对账测试。
 

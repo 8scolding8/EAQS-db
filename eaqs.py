@@ -25,8 +25,15 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 数据
   update [--morning]     每日更新（晚档；--morning 为晨档）
   backfill ...           全量或分批下载
-  check                  校验并刷新状态
+  check                  校验并刷新状态（含来源纯度）
   manifest | catalog | status | dashboard | migrate-snapshots
+
+来源（tushare 为准，可替换，不可混用）
+  sources                核对来源登记表（sources/registry.toml 加数据根里的 registry.local.toml），
+                         列出非 tushare 数据集
+  ingest <数据集>|--all  文件型来源入库（替代源、用户上传、备用源）
+  failover open|close|status
+                         换源：tushare 出故障时经人批准临时改用备用源，恢复后出逐值对账表
 
 取数
   mcp                    启动只读 MCP 服务（默认 stdio）
@@ -34,7 +41,8 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 各命令的参数：eaqs <命令> --help
 """
 
-ENGINE = {"backfill", "update", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots"}
+ENGINE = {"backfill", "update", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots",
+          "ingest", "failover", "sources"}
 
 
 def main(argv=None):
