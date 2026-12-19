@@ -1,0 +1,20 @@
+# 本机才有的东西，不进仓库
+/db/
+/secrets/
+/runtime/
+/.venv/
+/config/local.toml
+
+# Python
+__pycache__/
+*.py[co]
+
+# 测试在 tests/api 下建的临时子目录（正常会自动清理）
+/tests/api/tmp*/
+/tests/api/mcp-test-*/
+/tests/api/exports/
+/tests/api/logs/
+
+# 自带一周库里只在本机产生的文件
+/data/_log/writer.lock
+/data/_log/stat-cache.json

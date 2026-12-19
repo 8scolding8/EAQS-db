@@ -1,0 +1,14 @@
+#!/bin/sh
+# EAQS-db 启动器（Linux、macOS）：./eaqs <命令>
+# 选解释器的顺序：环境变量 EAQS_PYTHON → 包里的 .venv → setup 记下的解释器 → python3
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -n "${EAQS_PYTHON:-}" ]; then
+  py=$EAQS_PYTHON
+elif [ -x "$here/.venv/bin/python" ]; then
+  py=$here/.venv/bin/python
+elif [ -s "$here/runtime/python.txt" ]; then
+  py=$(head -n 1 "$here/runtime/python.txt")
+else
+  py=python3
+fi
+exec "$py" -I -B -X utf8 "$here/eaqs.py" "$@"

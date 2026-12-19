@@ -1,0 +1,18 @@
+# EAQS-db 配置（进仓库）。路径一律相对于包根（eaqs.py 所在的文件夹），不写绝对路径。
+# 本机自己的设置写在 config/local.toml（不进仓库），同名项以它为准，例如：
+#   [paths]
+#   db = "db"        # 用本机的工作库，而不是自带的一周库
+# 环境变量可以临时覆盖：EAQS_DB_DIR（数据根）、TUSHARE_TOKEN（令牌），都须写绝对路径或原值。
+
+[paths]
+db = "data"          # 数据根。默认是自带的一周库 data/
+runtime = "runtime"  # 日志、导出、临时文件，可以随时删
+
+[tushare]
+token_file = "secrets/tushare_token.txt"   # 放令牌的文件；也可用环境变量 TUSHARE_TOKEN
+
+[update]
+legacy_root = ""     # 旧原始库目录（只在全量下载时复用已有数据才填），默认不用
+
+[disk]
+stop_gb = 20         # 数据根所在磁盘可用空间低于这个数（GB）就停止写入

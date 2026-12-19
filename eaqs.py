@@ -1,0 +1,67 @@
+"""EAQS-db 唯一入口：eaqs <命令> [参数]。
+
+Linux、macOS 用 ./eaqs，Windows 用 eaqs.cmd；也可以直接用 Python 运行本文件
+（第一次在 PATH 里没有合适 Python 的机器上，就用 Python 的完整路径运行 eaqs.py setup）。
+包根就是本文件所在的文件夹，整个文件夹可以改名、搬到任何位置。
+"""
+from pathlib import Path
+import sys
+
+if sys.version_info < (3, 11):
+    print(f"EAQS HUMAN: E400 需要 Python 3.13，当前是 {sys.version.split()[0]}")
+    sys.exit(4)
+
+HOME = Path(__file__).resolve().parent
+if str(HOME) not in sys.path:
+    sys.path.insert(0, str(HOME))
+
+USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows 用 eaqs.cmd）
+
+准备和自检
+  setup [--check]        按 requirements.lock 准备 Python 环境
+  doctor [--online]      自检包结构、依赖、配置、数据、写锁、磁盘、令牌
+  test [engine|api]      运行全部测试
+
+数据
+  update [--morning]     每日更新（晚档；--morning 为晨档）
+  backfill ...           全量或分批下载
+  check                  校验并刷新状态
+  manifest | catalog | status | dashboard | migrate-snapshots
+
+取数
+  mcp                    启动只读 MCP 服务（默认 stdio）
+
+各命令的参数：eaqs <命令> --help
+"""
+
+ENGINE = {"backfill", "update", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots"}
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        print(USAGE)
+        return 0
+    command, rest = argv[0], argv[1:]
+    if command == "setup":
+        from ops.setup import main as run
+        return run(rest)
+    if command == "doctor":
+        from ops.doctor import main as run
+        return run(rest)
+    if command == "test":
+        from ops.testrun import main as run
+        return run(rest)
+    if command == "mcp":
+        from eaqs_api.serve import main as run
+        return run(rest)
+    if command in ENGINE:
+        from eaqs_db.__main__ import main as run
+        return run(argv)
+    print(USAGE, file=sys.stderr)
+    print(f"不认识的命令：{command}", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
