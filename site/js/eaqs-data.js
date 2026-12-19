@@ -1,0 +1,275 @@
+/**
+ * EAQS-db 读数模块（第二版计划 4.5）。看板网页（浏览器）和对账测试（Node 18 以上）用的是同一份代码。
+ *
+ * 只读数据根（网页旁边的 data/）里的两类文件，全部用相对地址，不连任何外部地址：
+ *   _site/*.json   站点数据（eaqs site build 生成：总览、分类树、每张表的详情和样例）
+ *   *.parquet      数据文件（清单里登记的分区；读数库 hyparquet，zstd 解压用 fzstd，都在 ../vendor/）
+ *
+ * - 分段读（HTTP Range）：只取用到的列。服务器不支持分段（回 200）、分段请求出错或回来的长度不对时，
+ *   自动改为整文件读，结果不变（stats.mode 记下用的是哪种，stats.fallback 记下为什么改）。
+ * - 取数（query）：先按清单里每个文件的起止日挑文件，再用读数库的过滤条件（日期区间、代码）取行，
+ *   按日期、代码排序（同一天同一代码保持文件里的顺序）。
+ * - 上限：结果最多 20,000 行（多的截断并标明）；预计要读的文件超过 200 MB 不在浏览器里读，
+ *   返回 tooBig，由页面提示改用 Python 或 MCP。
+ * - 取值：文字是字符串，小数是 number，64 位整数是 BigInt（不丢精度），空值是 null。
+ */
+import { parquetMetadataAsync, parquetRead, cachedAsyncBuffer } from '../vendor/hyparquet/index.js'
+import { decompress } from '../vendor/fzstd/index.mjs'
+
+export const COMPRESSORS = Object.freeze({ ZSTD: input => decompress(input) })
+export const MAX_ROWS = 20000
+export const MAX_BYTES = 200 * 1024 * 1024
+
+/** 读数统计：mode 是 range（分段）或 whole（整文件），fallback 是改为整文件读的原因。 */
+export function newStats() {
+  return { mode: null, fallback: null, requests: 0, bytes: 0 }
+}
+
+function cancel(res) {
+  try { res.body?.cancel?.().catch?.(() => {}) } catch { /* 已经读完或不支持 */ }
+}
+
+/**
+ * HTTP 上的文件（读数库要的 AsyncBuffer：byteLength + slice）。
+ * byteLength 来自清单（不用再发 HEAD）。mode：auto（先分段，不行再整文件）或 whole（直接整文件）。
+ */
+export function httpFile(url, byteLength, { fetch = globalThis.fetch.bind(globalThis), mode = 'auto', stats = newStats() } = {}) {
+  if (!Number.isSafeInteger(byteLength) || byteLength < 0) throw new Error(`文件大小未知：${url}`)
+  let whole
+
+  function checked(buffer) {
+    stats.requests++
+    stats.bytes += buffer.byteLength
+    if (buffer.byteLength !== byteLength) {
+      throw new Error(`文件大小与清单不符：${url}（清单 ${byteLength} 字节，实际 ${buffer.byteLength} 字节）`)
+    }
+    return buffer
+  }
+
+  function wholeFile(reason, response) {
+    if (!whole) {
+      stats.mode = 'whole'
+      if (reason) stats.fallback = reason
+      whole = (response ? Promise.resolve(response) : fetch(url, { cache: 'no-cache' }))
+        .then(res => {
+          if (!res.ok) throw new Error(`读不到 ${url}：HTTP ${res.status}`)
+          return res.arrayBuffer()
+        })
+        .then(checked)
+    } else if (response) {
+      cancel(response)
+    }
+    return whole
+  }
+
+  return {
+    byteLength,
+    async slice(start, end) {
+      const stop = end ?? byteLength
+      if (whole || mode === 'whole') return (await wholeFile(null)).slice(start, stop)
+      let res
+      try {
+        res = await fetch(url, { headers: { Range: `bytes=${start}-${stop - 1}` }, cache: 'no-cache' })
+      } catch (err) {
+        return (await wholeFile(`分段请求出错（${err?.message ?? err}），改为整文件读`)).slice(start, stop)
+      }
+      if (res.status === 206) {
+        const buffer = await res.arrayBuffer()
+        stats.requests++
+        stats.bytes += buffer.byteLength
+        if (buffer.byteLength === stop - start) {
+          stats.mode ??= 'range'
+          return buffer
+        }
+        return (await wholeFile('分段读回来的长度不对，改为整文件读')).slice(start, stop)
+      }
+      if (res.status === 200) {
+        // 服务器不认 Range，回的就是整个文件：直接用它
+        return (await wholeFile('服务器不支持分段读（回 200），改为整文件读', res)).slice(start, stop)
+      }
+      cancel(res)
+      return (await wholeFile(`分段请求返回 HTTP ${res.status}，改为整文件读`)).slice(start, stop)
+    },
+  }
+}
+
+/** 64 位整数等转成适合显示、导出的文字。 */
+export function text(value) {
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'number') return Number.isNaN(value) ? 'NaN' : String(value)
+  if (value instanceof Date) return value.toISOString()
+  return String(value)
+}
+
+/** 导出 CSV（UTF-8 带 BOM，Excel 能直接打开）。 */
+export function toCSV(columns, rows) {
+  const cell = v => {
+    const s = text(v)
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  }
+  const lines = [columns.map(cell).join(',')]
+  for (const row of rows) lines.push(row.map(cell).join(','))
+  return '﻿' + lines.join('\r\n') + '\r\n'
+}
+
+/** 页面上的日期写法（2026-12-07、2026-12、2026Q3）→ 库里的写法（20261207、202612、2026Q3）。 */
+export function normalizeDate(kind, value) {
+  if (value === null || value === undefined || value === '') return null
+  const s = String(value).trim().toUpperCase().replace(/[-/.\s]/g, '')
+  if (kind === 'quarter') return /^\d{4}Q[1-4]$/.test(s) ? s : null
+  if (kind === 'month') return /^\d{6}$/.test(s) ? s : (/^\d{8}$/.test(s) ? s.slice(0, 6) : null)
+  return /^\d{8}$/.test(s) ? s : null
+}
+
+function compare(a, b) {
+  if (a === b) return 0
+  if (a === null || a === undefined) return 1
+  if (b === null || b === undefined) return -1
+  return a < b ? -1 : 1
+}
+
+function unique(list) {
+  return [...new Set(list.filter(Boolean))]
+}
+
+export class Database {
+  /**
+   * @param {string|URL} base 数据根的地址（网页里默认是 data/，相对于网页；Node 里要写完整地址）
+   * @param {{fetch?: typeof fetch, mode?: 'auto'|'whole'}} [options]
+   */
+  constructor(base = 'data/', { fetch, mode = 'auto' } = {}) {
+    const page = globalThis.location?.href
+    this.base = new URL(base, page)
+    if (!this.base.href.endsWith('/')) this.base = new URL(this.base.href + '/')
+    this.fetch = fetch ?? globalThis.fetch.bind(globalThis)
+    this.mode = mode
+    this.cache = new Map()
+  }
+
+  url(path) {
+    return new URL(path.split('/').map(encodeURIComponent).join('/'), this.base).href
+  }
+
+  json(path) {
+    if (!this.cache.has(path)) {
+      const p = this.fetch(this.url(path), { cache: 'no-cache' }).then(res => {
+        if (!res.ok) throw new Error(`读不到 ${path}：HTTP ${res.status}`)
+        return res.json()
+      })
+      p.catch(() => this.cache.delete(path))
+      this.cache.set(path, p)
+    }
+    return this.cache.get(path)
+  }
+
+  /** 总览、分类树、表列表、搜索用的字段。 */
+  index() { return this.json('_site/index.json') }
+
+  /** 一张表的详情（概览、字段、文件、检查、更新、形态）。 */
+  table(id) { return this.json(`_site/tables/${id}.json`) }
+
+  /** 一张表最新 10 行（没有数据的表返回 null）。 */
+  async sample(id) {
+    try {
+      return await this.json(`_site/samples/${id}.json`)
+    } catch {
+      return null
+    }
+  }
+
+  /** 数据根里的一个 Parquet 文件（path 是清单里的相对路径，bytes 是清单里的大小）。 */
+  open(path, bytes, stats = newStats()) {
+    return cachedAsyncBuffer(httpFile(this.url(path), bytes, { fetch: this.fetch, mode: this.mode, stats }))
+  }
+
+  /**
+   * 读一个文件的若干列（不拼行，给对账和图表用）。
+   * 返回 { rows, names, kinds, columns: {列名: 取值数组}, stats }。kinds 是每列的物理类型。
+   */
+  async readColumns(path, bytes, { columns, parsers } = {}) {
+    const stats = newStats()
+    const file = this.open(path, bytes, stats)
+    const metadata = await parquetMetadataAsync(file)
+    const leaves = metadata.schema.slice(1)
+    const names = leaves.map(e => e.name).filter(n => !columns || columns.includes(n))
+    const kinds = Object.fromEntries(leaves.filter(e => names.includes(e.name)).map(e => [e.name, kindOf(e)]))
+    const chunks = Object.fromEntries(names.map(n => [n, []]))
+    await parquetRead({
+      file, metadata, columns: names, compressors: COMPRESSORS, parsers,
+      onChunk: ({ columnName, columnData, rowStart }) => chunks[columnName].push([rowStart, columnData]),
+    })
+    const out = {}
+    for (const n of names) {
+      const parts = chunks[n].sort((a, b) => a[0] - b[0])
+      out[n] = parts.length === 1 ? parts[0][1] : parts.flatMap(([, d]) => Array.from(d))
+    }
+    return { rows: Number(metadata.num_rows), names, kinds, columns: out, stats }
+  }
+
+  /**
+   * 取数（试运行）：按日期区间、代码、字段取一张表的数据。
+   * @param {string} id 表编号
+   * @param {{start?: string, end?: string, codes?: string[], fields?: string[], limit?: number, maxBytes?: number, parsers?: object}} [q]
+   */
+  async query(id, { start, end, codes, fields, limit = MAX_ROWS, maxBytes = MAX_BYTES, parsers } = {}) {
+    const began = (globalThis.performance ?? Date).now()
+    const meta = await this.table(id)
+    const { date, code, date_kind: kind } = meta.shape
+    const from = date ? normalizeDate(kind, start) : null
+    const to = date ? normalizeDate(kind, end) : null
+    if ((start && date && !from) || (end && date && !to)) throw new Error('日期写法不对（日：2026-12-07；月：2026-12；季：2026Q3）')
+    let files = meta.files.filter(f => f.rows > 0)
+    if (date) {
+      files = files.filter(f => !f.first || !f.last || ((!from || f.last >= from) && (!to || f.first <= to)))
+    }
+    const bytes = files.reduce((s, f) => s + f.bytes, 0)
+    const base = { id, files: files.map(f => f.path), bytes, start: from, end: to }
+    if (bytes > maxBytes) return { ...base, tooBig: true, columns: [], rows: [], total: 0, truncated: false }
+    const conditions = []
+    if (date && from) conditions.push({ [date]: { $gte: from } })
+    if (date && to) conditions.push({ [date]: { $lte: to } })
+    const wanted = (codes ?? []).map(c => String(c).trim()).filter(Boolean)
+    if (code && wanted.length) conditions.push({ [code]: { $in: wanted } })
+    const filter = conditions.length ? { $and: conditions } : undefined
+    const all = meta.fields.map(f => f.field)
+    const columns = fields?.length ? unique([date, code, ...fields]).filter(c => all.includes(c)) : all
+    const stats = newStats()
+    let rows = []
+    for (const f of files) {
+      const file = this.open(f.path, f.bytes, stats)
+      const metadata = await parquetMetadataAsync(file)
+      const present = new Set(metadata.schema.slice(1).map(e => e.name))
+      await parquetRead({
+        file, metadata, columns: columns.filter(c => present.has(c)), filter, rowFormat: 'object',
+        compressors: COMPRESSORS, parsers,
+        onComplete: data => { for (const r of data) rows.push(columns.map(c => r[c] ?? null)) },
+      })
+    }
+    if (date) {
+      const di = columns.indexOf(date)
+      const ci = code ? columns.indexOf(code) : -1
+      rows = rows.map((r, i) => [r, i]).sort((a, b) =>
+        compare(a[0][di], b[0][di]) || (ci >= 0 ? compare(a[0][ci], b[0][ci]) : 0) || a[1] - b[1]).map(x => x[0])
+    }
+    const total = rows.length
+    const truncated = total > limit
+    if (truncated) rows = rows.slice(0, limit)
+    const ms = Math.round((globalThis.performance ?? Date).now() - began)
+    return { ...base, tooBig: false, columns, rows, total, truncated, mode: stats.mode, fallback: stats.fallback,
+      requests: stats.requests, read: stats.bytes, ms }
+  }
+}
+
+/** 列的物理类型：S 文字、I 64 位整数、T 时间、D 小数、i 32 位整数、F 单精度、B 布尔、X 其他。 */
+export function kindOf(element) {
+  const logical = element.logical_type?.type
+  switch (element.type) {
+    case 'BYTE_ARRAY': return 'S'
+    case 'INT64': return logical === 'TIMESTAMP' || element.converted_type?.startsWith('TIMESTAMP') ? 'T' : 'I'
+    case 'DOUBLE': return 'D'
+    case 'INT32': return 'i'
+    case 'FLOAT': return 'F'
+    case 'BOOLEAN': return 'B'
+    default: return 'X'
+  }
+}

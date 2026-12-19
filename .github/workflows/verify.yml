@@ -1,7 +1,8 @@
 # EAQS-db 自动验证（第二版计划 6.3 的二级证明）
 # 每次推送，在两台全新的机器（Ubuntu、Windows）上照着交接步骤走一遍：
 #   克隆 → setup（建 .venv，按 requirements.lock 装依赖）→ doctor（自检，用自带的一周库 data/）
-#   → test（采集、取数、运维三组测试，含 MCP 7 个工具的实连）→ recheck（从头重新校验，结果要与发布那台机器逐字相同）
+#   → test（采集、取数、运维、看板四组测试，含 MCP 7 个工具的实连；看板组用 Node 把全部 Parquet 经看板服务读一遍，
+#     与 Python 逐值对账）→ recheck（从头重新校验，结果要与发布那台机器逐字相同）
 # 不用任何密钥，不向 tushare 取数（三级证明另做）。只读仓库内容。
 name: 自动验证
 
@@ -49,6 +50,11 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: 装 Node（看板的读数模块是网页的 JavaScript，对账要用）
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
       - name: 本机设置（这台机器的磁盘小，停线改成 1 GB）
         shell: bash
         run: printf '[disk]\nstop_gb = 1\n' > config/local.toml
@@ -62,6 +68,8 @@ jobs:
         run: ${{ matrix.eaqs }} doctor
 
       - name: test
+        env:
+          EAQS_REQUIRE_NODE: "1"
         run: ${{ matrix.eaqs }} test
 
       - name: recheck

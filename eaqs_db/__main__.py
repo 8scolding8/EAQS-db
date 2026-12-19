@@ -51,6 +51,8 @@ def parse(args=None):
     catalog.add_argument("--xlsx",type=Path,help="另存两页 Excel 目录，目标文件必须不存在")
     for name in ["check","manifest","status","dashboard","migrate-snapshots"]:
         sub.add_parser(name)
+    site=sub.add_parser("site",help="生成看板网页要读的站点数据（数据根里的 _site/）")
+    site.add_argument("action",choices=["build"])
     ingest=sub.add_parser("ingest",help="文件型来源入库（替代源、用户上传、备用源；按来源登记表）")
     ingest.add_argument("datasets",nargs="?",help="数据集编号，逗号分隔，如 eastmoney.cn_bond_10y")
     ingest.add_argument("--all",action="store_true",help="登记表里全部非 tushare 数据集")
@@ -150,6 +152,9 @@ def main(args=None):
     if a.command=="dashboard":
         from .dashboard import render
         return render(root)
+    if a.command=="site":
+        from .site import main as site_main
+        return site_main(root)
     if a.command=="status":
         from .dashboard import render
         print(status(root)["summary"])

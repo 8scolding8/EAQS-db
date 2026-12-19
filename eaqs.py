@@ -35,7 +35,10 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
   failover open|close|status
                          换源：tushare 出故障时经人批准临时改用备用源，恢复后出逐值对账表
 
-取数
+看板和取数
+  site build             生成看板网页要读的站点数据（数据根里的 _site/；每次更新后自动重建）
+  serve [--open]         启动本机看板服务：只监听本机地址，提供 site/ 下的网页和数据文件的分段读
+                         （Windows 上可以双击包里的「启动看板.cmd」）
   mcp                    启动只读 MCP 服务（默认 stdio）
 
 公开仓库（自带的一周库 data/）
@@ -49,7 +52,7 @@ OPS = {"setup": "setup", "doctor": "doctor", "test": "testrun", "publish": "publ
        "scan": "privacy"}
 
 ENGINE = {"backfill", "update", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots",
-          "ingest", "failover", "sources"}
+          "ingest", "failover", "sources", "site"}
 
 
 def main(argv=None):
@@ -63,6 +66,9 @@ def main(argv=None):
         return import_module("ops." + OPS[command]).main(rest)
     if command == "mcp":
         from eaqs_api.serve import main as run
+        return run(rest)
+    if command == "serve":
+        from eaqs_api.web import main as run
         return run(rest)
     if command in ENGINE:
         from eaqs_db.__main__ import main as run

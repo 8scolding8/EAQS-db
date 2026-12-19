@@ -10,7 +10,8 @@
 
 文本按 UTF-8 读；Parquet 读出全部文本列的不同取值来扫；读不了的文件算命中（不认识的东西不放行）。
 
-来源数据（raw/、standby/、files/ 下的 Parquet，内容是 tushare 等来源给的）只扫本机才有的东西：
+来源数据（raw/、standby/、files/ 下的 Parquet，内容是 tushare 等来源给的；还有站点数据里的样例
+_site/samples/*.json，它是从这些 Parquet 摘的最新 10 行）只扫本机才有的东西：
 令牌、用户目录名、本机绝对路径、不公开数据集的英文编号；邮箱只计数。通用的路径样式（例如网址里的 /home/）
 和中文名称在来源数据里会误报，不扫；我们自己写的文件（目录、清单、日志、状态、看板、文档）全部规则都扫。
 """
@@ -27,6 +28,7 @@ IPV4 = re.compile(r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[
 IPV4_OK = {"127.0.0.1", "0.0.0.0"}  # 本机回环和「所有地址」是通用写法，不指向任何机器
 SKIP_BINARY = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2"}
 SOURCE_AREAS = ("raw", "standby", "files")  # 数据根里放来源数据的三处（第二版计划 3.1）
+SOURCE_TEXT = ("_site/samples/",)  # 站点数据里的样例：来源数据的摘录（eaqs_db/site.py），按来源数据扫
 ASCII_ID = re.compile(r"[A-Za-z0-9_.]+")
 
 
@@ -97,14 +99,15 @@ class Scanner:
                     self._hit(where, "IPv4 地址", m.group())
 
     def scan_file(self, path, where, *, source=None):
-        """source 不给时按位置判断：数据根相对路径以 raw/、standby/、files/ 开头的 Parquet 算来源数据。"""
+        """source 不给时按位置判断（where 是数据根里的相对路径）：raw/、standby/、files/ 下的 Parquet
+        和 _site/samples/ 下的样例算来源数据（is_source）。"""
         suffix = path.suffix.lower()
+        if source is None:
+            source = is_source(where)
         if suffix == ".parquet":
             import pyarrow as pa
             import pyarrow.compute as pc
             import pyarrow.parquet as pq
-            if source is None:
-                source = where.split("/")[0] in SOURCE_AREAS
             try:
                 table = pq.read_table(path)
             except Exception as exc:  # 读不了就不放行
@@ -130,7 +133,7 @@ class Scanner:
             self._hit(where, "无法按 UTF-8 读的文件")
             return
         self.files["text"] += 1
-        self.scan_text(where, text)
+        self.scan_text(where, text, source=source)
 
     def scan_tree(self, root, *, skip=()):
         root = Path(root)
@@ -144,6 +147,14 @@ class Scanner:
     def summary(self):
         return dict(hits=len(self.hits), by_rule=dict(Counter(h["rule"] for h in self.hits)),
                     files=dict(self.files), data_mail=sum(self.data_mail.values()))
+
+
+def is_source(rel):
+    """数据根里的相对路径 rel 是不是来源数据（见模块说明）。"""
+    rel = rel.replace("\\", "/")
+    if rel.lower().endswith(".parquet"):
+        return rel.split("/")[0] in SOURCE_AREAS
+    return rel.startswith(SOURCE_TEXT) and rel.lower().endswith(".json")
 
 
 def token_in_memory():
@@ -196,10 +207,9 @@ def main(argv):
     scanner = Scanner(roots=(paths.HOME,), token=token, allow=ALLOW)
     names = [n for n in package_files(paths.HOME) if n not in SELF]
     for name in names:
-        parts = name.split("/")
-        # 自带一周库 data/ 里的来源数据按来源数据扫（见模块说明）
-        source = len(parts) > 2 and parts[0] == "data" and parts[1] in SOURCE_AREAS
-        scanner.scan_file(paths.HOME / name, name, source=source if name.endswith(".parquet") else None)
+        # 自带一周库 data/ 里的来源数据（和站点样例）按来源数据扫（见模块说明）
+        source = name.startswith("data/") and is_source(name[len("data/"):])
+        scanner.scan_file(paths.HOME / name, name, source=source)
     s = scanner.summary()
     line("通过" if not s["hits"] else "失败",
          f"扫了 {len(names)} 个文件（文本 {s['files'].get('text', 0)}，Parquet {s['files'].get('parquet', 0)}），"

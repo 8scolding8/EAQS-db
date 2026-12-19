@@ -21,9 +21,11 @@ REQUIRED = ["eaqs.py", "eaqs", "eaqs.cmd", "requirements.lock", "config/eaqs.tom
             "eaqs_db/layout.py", "eaqs_db/source_checks.py", "eaqs_db/ingest.py", "eaqs_db/failover.py",
             "sources/__init__.py", "sources/base.py", "sources/registry.toml",
             "sources/tushare/__init__.py", "sources/tushare/permissions.csv", "sources/localfile/__init__.py",
-            "eaqs_api/__init__.py", "eaqs_api/_mcp.py", "eaqs_api/serve.py",
+            "eaqs_api/__init__.py", "eaqs_api/_mcp.py", "eaqs_api/serve.py", "eaqs_api/web.py", "eaqs_db/site.py",
+            "site/index.html", "site/js/eaqs-data.js", "site/vendor/hyparquet/index.js",
+            "site/vendor/fzstd/index.mjs", "site/vendor/echarts/echarts.min.js",
             "ops/protocol.py", "ops/doctor.py", "ops/setup.py", "ops/testrun.py",
-            "tests/engine/run.py", "tests/api/run.py", "tests/ops/run.py"]
+            "tests/engine/run.py", "tests/api/run.py", "tests/ops/run.py", "tests/site/run.py"]
 DATA = ["raw/tushare", "catalog/tables.parquet", "catalog/fields.parquet",
         "_manifest/manifest.parquet", "_log/checks.json", "_status/status.json"]
 TOKEN = re.compile(r"(?<![0-9A-Za-z])[0-9A-Za-z]{32,}(?![0-9A-Za-z])")

@@ -14,8 +14,11 @@
 ```
 eaqs setup     # 当前 Python 符合 requirements.lock 就直接用；不符合就在包里建 .venv 按锁定版本安装
 eaqs doctor    # 自检，最后一行应是 EAQS OK
-eaqs test      # 全部测试：采集、取数、运维三组，最后一行应是 EAQS OK
+eaqs test      # 全部测试：采集、取数、运维、看板四组，最后一行应是 EAQS OK
+eaqs serve --open   # 本机看板：只监听本机地址，用默认浏览器打开（Windows 上可以双击「启动看板.cmd」）
 ```
+
+看板组里的逐值对账要用 Node（18 以上）；没有 Node 时这几项跳过，其余照跑。
 
 PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `eaqs.py setup`，之后启动器会记住这个解释器（记在 `runtime/python.txt`）。整个文件夹拷到另一台机器时，记下的解释器在那台机器上不存在，启动器会自动跳过它；在新机器上重跑一次 `setup` 即可。
 
@@ -27,6 +30,8 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
 | `eaqs update [--morning]` | 每日更新：取数 → 入库 → 清单 → 目录 → 校验 → 状态 → 看板，漏跑的交易日自动补齐 |
 | `eaqs check` | 校验全部表并刷新状态 |
 | `eaqs status` | 刷新状态和状态页 |
+| `eaqs site build` | 生成看板网页要读的站点数据（数据根里的 `_site/`）；更新、入库、换源、发布后都会自动重建 |
+| `eaqs serve [--open] [--port 8765] [--data <目录>]` | 本机看板服务：只监听 127.0.0.1，只读；提供 `site/` 下的网页和数据文件的分段读 |
 | `eaqs mcp` | 启动只读 MCP 服务（默认 stdio，服务名 `eaqs-db`） |
 | `eaqs backfill …` | 全量或分批下载（见 [采集程序说明](docs/engine.md)） |
 
@@ -71,6 +76,16 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
 
 每次推送，GitHub 会在全新的 Ubuntu 和 Windows 机器上依次跑 `setup`、`doctor`、`test`、`recheck`（见 `.github/workflows/verify.yml`，不用任何密钥）。四步全绿说明：换一台机器、换一个系统，程序能从零装好、测试全过，`data/` 的校验结果与发布那台机器逐字相同。
 
+## 看板
+
+看板是纯静态网页（`site/`），浏览器直接读数据根里的站点数据（`_site/`）和 Parquet 文件，用到哪一段读哪一段（HTTP 分段读），不依赖后台程序。同一套网页加同一份数据，放 GitHub、本机、工作站都一样。
+
+- 站点数据由 `eaqs site build` 生成：总览、分类树（照 tushare 文档目录）、每张表的详情（来源、历史区间、频率、最近一次更新和检查、字段、文件）和最新 10 行样例。只写相对路径；同样的输入逐字节相同。
+- 读数模块 `site/js/eaqs-data.js`：按文件起止日挑文件、按日期区间和代码取行；结果最多 20,000 行，预计要读的文件超过 200 MB 不在浏览器里读。服务器不支持分段读（回 200）或分段请求出错时，自动改为整文件读，结果不变。
+- 同一个读数模块在 Node 下把 `data/` 的全部 Parquet 经看板服务读一遍，与 Python 逐列逐值对账（类型、空值、64 位整数、日期文字、小数的每一位），GitHub 上每次推送都跑（`tests/site/`）。
+- 第三方代码（读 Parquet 的 hyparquet、zstd 解压 fzstd、图表 ECharts）原样放在 `site/vendor/`，带许可证；网页不连任何外部地址。
+- 每张表按数据形态（面板、单条序列、宽表曲线、报告期、月度季度、事件、快照）决定显示哪些控件，不看来源。规则见 `eaqs_db/site.py`。
+
 ## 目录
 
 ```
@@ -79,7 +94,9 @@ eaqs_db/                  采集、入库、校验、数据目录（路径都由
 eaqs_api/                 只读取数和 MCP
 sources/                  来源登记表 registry.toml、tushare 权限表、文件型来源
 ops/                      准备环境、自检、测试、发布、重新校验、隐私扫描
-tests/                    全部测试（engine 采集、api 取数、ops 运维）
+site/                     看板网页、读数模块 js/eaqs-data.js、第三方代码 vendor/（带许可证）
+tests/                    全部测试（engine 采集、api 取数、ops 运维、site 看板）
+启动看板.cmd              Windows 上双击打开本机看板（eaqs serve --open）
 tools/                    采集合同生成器
 docs/                     说明
 config/eaqs.toml          配置：只有相对路径和开关

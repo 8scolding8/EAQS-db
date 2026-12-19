@@ -1,0 +1,8 @@
+/* S4 的临时样式：只为在浏览器里看到读数结果。正式界面在 S5 按设计规范重做。 */
+body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; color: #10202a; }
+table { border-collapse: collapse; margin: 8px 0 16px; }
+th, td { border: 1px solid #c9d6de; padding: 2px 6px; text-align: left; white-space: nowrap; }
+th { background: #eaf4f9; }
+button { margin: 0 4px 4px 0; }
+footer { margin-top: 32px; color: #5b6b75; font-size: 12px; }
+.muted { color: #5b6b75; }

@@ -1,0 +1,1 @@
+{"version":1,"id":"cn_gdp","columns":["quarter","gdp","gdp_yoy","pi","pi_yoy","si","si_yoy","ti","ti_yoy","_src","_fetched_utc"],"rows":[["2026Q3",1071071.0,4.6,58994.0,3.7,383822.0,3.8,628255.0,5.2,"tushare/cn_gdp","2026-12-17T08:02:50.801+00:00"]],"files":["raw/tushare/cn_gdp/cn_gdp_2026.parquet"],"order":"按日期从新到旧"}

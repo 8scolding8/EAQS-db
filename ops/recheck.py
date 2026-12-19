@@ -17,7 +17,7 @@ import time
 from eaqs_db import paths
 from .protocol import human, line, ok
 
-SKIP_TOP = {"_manifest", "catalog", "_status", "_dashboard", "_parts"}
+SKIP_TOP = {"_manifest", "catalog", "_status", "_dashboard", "_site", "_parts"}
 SKIP_LOG = {"calls", "backup", "superseded", "ingest-stage", "snapshot-migration", "quota.sqlite", "writer.lock",
             "file-facts.json", "stat-cache.json", "checks.json", "check-details.json", "check-run.json",
             "dashboard-warnings.jsonl"}
