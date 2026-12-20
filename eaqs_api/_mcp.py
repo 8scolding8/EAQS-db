@@ -14,6 +14,7 @@ from mcp.types import CallToolResult, TextContent
 from pydantic import StrictBool, StrictInt, ValidationError
 
 import eaqs_api as api
+from ._access import ALL, Viewer, viewer
 from ._core import (_audit, _open_log, audit_warning, external, number, root,
                     service_reply, utc, write_event)
 from ._sql import startup_check
@@ -75,6 +76,15 @@ class MarketServer(MCPServer):
         raise ToolError(reason) from None
 
     async def call_tool(self, name, arguments, context=None):
+        # 第十二节：是谁、从哪个入口来。经网址来的请求由外层（eaqs serve 或带令牌的 HTTP）认过人，
+        # 结果放在请求的 scope 里；stdio 和进程内调用是本机。
+        identity = viewer.set(_caller(context))
+        try:
+            return await self._call_tool(name, arguments, context)
+        finally:
+            viewer.reset(identity)
+
+    async def _call_tool(self, name, arguments, context):
         started = time.perf_counter()
         invalid = "工具名或参数不符合约定，请检查工具说明"
         if name not in self.parameters or not arguments.keys() <= self.parameters[name]:
@@ -100,6 +110,19 @@ class MarketServer(MCPServer):
         finally:
             service_reply.reset(token)
             self.capacity.release()
+
+
+def _caller(context):
+    request = None
+    if context is not None:
+        try:
+            request = getattr(context.request_context, "request", None)
+        except ValueError:
+            request = None
+    scope = getattr(request, "scope", None)
+    if isinstance(scope, dict) and isinstance(scope.get("eaqs.viewer"), Viewer):
+        return scope["eaqs.viewer"]
+    return Viewer("本机", ALL, "mcp-http" if scope is not None else "mcp-stdio")
 
 
 def tool(fn):
@@ -200,12 +223,14 @@ def _authenticated(app, key):
                 _count_rejection("request_too_large")
             await send(message)
 
-        await app(scope, receive, observed)
+        # 单独起的 HTTP 服务只有一个共用令牌（EAQS_MCP_TOKEN），留痕时记作「服务令牌」
+        await app(dict(scope, **{"eaqs.viewer": Viewer("服务令牌", ALL, "mcp-http")}), receive, observed)
 
     return protected
 
 
-def run(host, port, key):
+def prepare():
+    """起服务前的检查（stdio、单独的 HTTP、eaqs serve 里的 /mcp 都一样）：数据根、导出和日志目录、SQL 隔离自检。"""
     root()
     if not server.query_only:
         external("EAQS_DB_EXPORT_DIR", create=False)
@@ -213,6 +238,20 @@ def run(host, port, key):
     with _open_log():
         pass
     startup_check(logs)
+
+
+def http_app(hosts, origins):
+    """给 eaqs serve 挂在 /mcp 的应用（无状态、直接回 JSON、请求体最多 1 MiB）。
+    hosts、origins 是允许的 Host 和 Origin（防 DNS 重绑定，MCP 规范要求校验 Origin）。只能建一次。"""
+    from mcp.server.transport_security import TransportSecuritySettings
+    security = TransportSecuritySettings(enable_dns_rebinding_protection=True,
+                                         allowed_hosts=list(hosts), allowed_origins=list(origins))
+    return server.streamable_http_app(stateless_http=True, json_response=True, max_request_body_size=1024 * 1024,
+                                      transport_security=security)
+
+
+def run(host, port, key):
+    prepare()
     if host is None:
         server.run(transport="stdio")
         return

@@ -26,13 +26,16 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
 
 | 命令 | 用途 |
 |---|---|
-| `eaqs doctor [--online]` | 自检包结构、依赖、配置、数据、写锁、磁盘、令牌；`--online` 再向 tushare 做一次最便宜的调用 |
+| `eaqs doctor [--online]` | 自检包结构、依赖、配置（含访问设置）、数据、写锁、磁盘、令牌；`--online` 再向 tushare 做一次最便宜的调用 |
 | `eaqs update [--morning]` | 每日更新：取数 → 入库 → 清单 → 目录 → 校验 → 状态 → 看板，漏跑的交易日自动补齐 |
 | `eaqs check` | 校验全部表并刷新状态 |
 | `eaqs status` | 刷新状态和状态页 |
 | `eaqs site build` | 生成看板网页要读的站点数据（数据根里的 `_site/`）；更新、入库、换源、发布后都会自动重建 |
-| `eaqs serve [--open] [--port 8765] [--data <目录>]` | 本机看板服务：只监听 127.0.0.1，只读；提供 `site/` 下的网页和数据文件的分段读 |
-| `eaqs mcp` | 启动只读 MCP 服务（默认 stdio，服务名 `eaqs-db`） |
+| `eaqs serve [--open] [--port 8765] [--data <目录>] [--no-mcp]` | 本机看板服务：默认只监听 127.0.0.1，只读；提供 `site/` 下的网页、数据文件的分段读和只读 MCP（同一地址的 `/mcp`） |
+| `eaqs mcp` | 启动只读 MCP 服务（stdio，服务名 `eaqs-db`），由 AI 客户端按登记的命令启动 |
+| `eaqs mcp config [claude-code\|hermes\|json]` | 按这台电脑打印把 `eaqs-db` 接到 AI 客户端的写法（与看板「MCP 配置指南」逐字相同） |
+| `eaqs mcp --selftest` | 照 `eaqs mcp config` 的命令用官方 MCP 客户端起服务，7 个工具各调一次 |
+| `eaqs access add\|remove\|list\|check` | 访问名单和访问设置（见下文「MCP 和访问权限」） |
 | `eaqs backfill …` | 全量或分批下载（见 [采集程序说明](docs/engine.md)） |
 
 自检类命令的最后一行只有三种：`EAQS OK …`（成功）、`EAQS NEXT: <一条命令>`（照做后重试）、`EAQS HUMAN: <故障码> <一句话>`（交给负责人）。
@@ -89,7 +92,7 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
   - 图表：折线；有开高低收时可切 K 线；可拖动缩放。
 - **更新与质量**：最近一次更新、校验汇总、有问题的表和原因、来源纯度、来源修订、近期运行。
 - **来源一览**：四种来源角色，非 tushare 数据集各自的理由，备用源的待命状态，换源记录。
-- **MCP 配置指南**：一键复制的接入提示词、按客户端的配置、验证、安全说明。
+- **MCP 配置指南**：一键复制的接入提示词；按客户端的配置（Claude Code、Hermes、JSON，写法对照各自官方文档核对过）；验证（本机服务上有「测试连接」）；常用提问；安全说明；连不上怎么办。
 
 做法要点：
 
@@ -98,6 +101,30 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
 - 同一个读数模块在 Node 下把 `data/` 的全部 Parquet 经看板服务读一遍，与 Python 逐列逐值对账（类型、空值、64 位整数、日期文字、小数的每一位），GitHub 上每次推送都跑（`tests/site/`）。
 - 第三方代码（读 Parquet 的 hyparquet、zstd 解压 fzstd、图表 ECharts、数字字体 Oxanium）原样放在 `site/vendor/`，带许可证。网页不连任何外部地址：内容安全策略只许连本站，`tests/site/test_static.py` 逐个文件查。
 - 每张表按数据形态（面板、单条序列、宽表曲线、报告期、月度季度、事件、快照）决定显示哪些控件，不看来源。规则见 `eaqs_db/site.py`。
+
+## MCP 和访问权限
+
+接入 AI 客户端：在包根执行 `eaqs mcp config`，照打印的写法在客户端里登记（命令是这台电脑上的 Python 加 `eaqs.py mcp`，不经启动器），再执行 `eaqs mcp --selftest`，最后一行应是 `EAQS OK`。看板的「MCP 配置指南」给同样的写法和一段一键复制的提示词，把提示词交给 AI，它会自己照着登记并验证。服务只读；单次最多返回 20,000 行，更多用 `export`。
+
+访问权限分四层，默认最严（本机模式）：
+
+| 层 | 做法 |
+|---|---|
+| 谁能连上 | `eaqs serve` 默认只监听 127.0.0.1。要给私域网用时，在 `config/local.toml` 的 `[access]` 写 `listen`（一张私域网网卡的地址）和 `hosts`（访问用的主机名）。不许监听所有网卡；没开鉴权时不许监听本机以外的地址；不安全的组合 `serve` 不启动，`doctor`、`eaqs access check` 也报 E401 |
+| 是谁 | `mode`：`none` 只许本机、不认人；`token` 每人一个令牌，名单 `secrets/access.toml` 只存令牌的 SHA-256（程序带 `Authorization: Bearer <令牌>`，浏览器在登录框的密码处填令牌）；`proxy` 由前置的统一登录网关在请求头里写身份，只信 `proxy_from` 里的地址 |
+| 能看什么 | 每个数据集有可见范围：`public`、`internal`、`restricted`（没登记的按 `internal`）。名单里写每人能看哪几种。网页读文件、MCP、取数函数都按它过滤，看不到的数据集连名字都不给；`eaqs publish` 只带 `public` |
+| 留痕 | 取数和 MCP 记谁、何时、哪个工具、哪个入口、多少行；网页读文件记谁、读了哪个数据集、多少字节；认证失败只记次数。不记查询的具体值、令牌和请求头 |
+
+```toml
+[access]
+mode = "token"
+listen = "<私域网网卡的地址>"       # 这台机器在私域网里的地址
+hosts = ["<访问用的主机名>:8765"]   # 别人访问时用的主机名（或上面的地址）和端口
+```
+
+`eaqs access add 张三 --scopes public,internal` 建人并只显示一次令牌；`eaqs access list` 列名单（不显示令牌）；`eaqs access remove 张三` 删人。
+
+网页是直接读数据文件的，所以权限的粒度到「数据集」，到不了某几行；单次行数上限只对 MCP 和取数函数有效。
 
 ## 目录
 
@@ -120,7 +147,7 @@ data/                     自带的一周库（公开，由 eaqs publish 生成�
 以下只在本机，不进仓库：
 db/                       本机工作库
 config/local.toml         本机设置（用哪个库、令牌文件在哪）
-secrets/                  令牌
+secrets/                  tushare 令牌；访问名单 access.toml（只存令牌的哈希）
 runtime/                  日志、导出、临时文件，可随时删
 ```
 

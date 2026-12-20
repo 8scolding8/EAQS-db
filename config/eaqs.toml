@@ -19,3 +19,11 @@ stop_gb = 20         # 数据根所在磁盘可用空间低于这个数（GB）�
 
 [publish]
 max_span_days = 31   # eaqs publish 导出的公开库日期跨度上限（天），最多 92；总大小超过 1 GB 一律拒绝（写死）
+
+[access]             # eaqs serve 的访问权限（看板和 /mcp）；细节见 eaqs_api/_access.py，名单用 eaqs access 管
+mode = "none"        # none：只许本机、不认人；token：每人一个令牌（只存哈希）；proxy：由前置的统一登录传入身份
+listen = "127.0.0.1" # 监听地址；不是本机地址时 mode 不能是 none，只许私域网地址，并要写 hosts
+hosts = []           # 监听本机以外的地址时，访问用的主机名（防 DNS 重绑定），例如 ["eaqs.internal:8765"]
+users_file = "secrets/access.toml"     # 名单（不进仓库）
+proxy_header = "X-Forwarded-User"      # proxy 模式：统一登录网关写身份的请求头
+proxy_from = []      # proxy 模式：只信这些地址转来的请求（写具体 IP）

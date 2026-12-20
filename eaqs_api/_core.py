@@ -19,6 +19,7 @@ pd.set_option("compute.use_numexpr", False)
 import pyarrow.parquet as pq
 
 from eaqs_db import paths  # 纯标准库的路径模块；取数包与采集包的其余部分仍互不依赖
+from . import _access as access
 
 if TYPE_CHECKING:
     from ._mcp import _Reply
@@ -153,6 +154,10 @@ def catalog(base):
     index = {table_id(row["api"]): row for row in rows}
     if len(index) != len(rows):
         raise QueryError("数据目录有重复表名")
+    # 第十二节「能看什么」：调用者看不到的数据集当作没登记（不透露它存在）。本机直接调用时全都能看。
+    who = access.current()
+    if not who.full:
+        index = {k: v for k, v in index.items() if who.sees(v.get("visibility"))}
     return index
 
 
@@ -241,8 +246,10 @@ def _audit(stream, function, params, result, elapsed, tables):
         rejected = result.get("truncated", False)
     else:
         size, rejected = 0, True
+    who = access.current()
+    # 第十二节「留痕」：谁、何时、哪个入口、读了哪些表、多少行；查询的具体值不记（SQL 只记长度和摘要）
     entry = dict(utc=utc(), function=function, tool=function, params=summary, returned_rows=size,
-                 elapsed_ms=round(elapsed * 1000, 3), rejected=rejected)
+                 elapsed_ms=round(elapsed * 1000, 3), rejected=rejected, who=who.who, entry=who.entry)
     write_event(stream, entry)
 
 

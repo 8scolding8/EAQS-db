@@ -1,5 +1,6 @@
 """看板网页的静态检查（第二版计划 4.5「网页不连任何外部地址」，6.3「相对路径没问题」）：
-1. 网页、样式、脚本里没有外部地址。只认一处：MCP 指南按 GitHub Pages 的网址推出仓库地址，写进提示词，不请求。
+1. 网页、样式、脚本里没有外部地址。只认两类，都不请求：MCP 指南按 GitHub Pages 的网址推出仓库地址，写进提示词；
+   各客户端写法的出处（官方文档的链接，点了才在新标签页打开）。
 2. 网页的内容安全策略只许连本站（脚本、样式、字体、取数都是 'self'）。
 3. index.html 引用的脚本、样式、字体都是包里的相对路径，文件存在。
 4. 样式里的 url(...) 都是相对路径，文件存在。
@@ -17,7 +18,9 @@ sys.path.insert(0, str(HERE))
 import grid_tile  # noqa: E402  同目录的辅助模块：页面底纹图块的生成和解开
 SITE = HERE.parents[1] / "site"
 URL = re.compile(r"https?://[^\s'\"`)<>]+")
-ALLOWED = {("js/views/mcp.js", "https://github.com/${host.split(")}  # 推出仓库地址，写进提示词
+ALLOWED = {("js/guide.js", "https://github.com/${host.split("),  # 推出仓库地址，写进提示词
+           ("js/guide.js", "https://code.claude.com/docs/en/mcp"),  # 写法的出处（DOCS），只显示链接
+           ("js/guide.js", "https://hermesagent.com/docs/user-guide/features/mcp")}
 IMPORT = re.compile(r"""(?:\bimport\s*(?:[\w*{}\s,$]+\sfrom\s*)?|\bexport\s*(?:\*|\{[^}]*\})\s*from\s*|\bimport\s*\(\s*"""
                     r"""|\bnew\s+URL\(\s*(?=['"][^'"]+['"]\s*,\s*import\.meta\.url))(['"])([^'"]+)\1""")
 # 最后一种是按脚本位置算的地址（图表库用 new URL('../vendor/echarts/echarts.min.js', import.meta.url) 加载）
@@ -59,6 +62,13 @@ class Static(unittest.TestCase):
                 if (rel, m.group(0)) not in ALLOWED:
                     found.append(f"{rel}: {m.group(0)}")
         self.assertEqual(found, [])
+
+    def test_static_info_says_not_served(self):
+        """公开网站上 _eaqs/info.json 是静态文件：serve 为 false（MCP 指南给模板），取得到所以控制台不报 404。"""
+        import json
+        info = json.loads((SITE / "_eaqs" / "info.json").read_text("utf-8"))
+        self.assertIs(info["serve"], False)
+        self.assertEqual(sorted(info), ["note", "serve"])
 
     def test_csp_self_only(self):
         page = Refs()

@@ -22,9 +22,10 @@ REQUIRED = ["eaqs.py", "eaqs", "eaqs.cmd", "requirements.lock", "config/eaqs.tom
             "sources/__init__.py", "sources/base.py", "sources/registry.toml",
             "sources/tushare/__init__.py", "sources/tushare/permissions.csv", "sources/localfile/__init__.py",
             "eaqs_api/__init__.py", "eaqs_api/_mcp.py", "eaqs_api/serve.py", "eaqs_api/web.py", "eaqs_db/site.py",
+            "eaqs_api/_access.py", "eaqs_api/_guide.py", "ops/access.py",
             "sources/tushare_docs.json",
             "site/index.html", "site/css/app.css", "site/js/app.js", "site/js/eaqs-data.js", "site/js/ui.js",
-            "site/js/ruler.js", "site/js/chart.js", "site/js/snippets.js", "site/js/views/catalog.js",
+            "site/js/ruler.js", "site/js/chart.js", "site/js/snippets.js", "site/js/guide.js", "site/js/views/catalog.js",
             "site/js/views/detail.js", "site/js/views/quality.js", "site/js/views/sources.js", "site/js/views/mcp.js",
             "site/vendor/hyparquet/index.js", "site/vendor/fzstd/index.mjs", "site/vendor/echarts/echarts.min.js",
             "site/vendor/fonts/oxanium-latin-wght-5.3.1.woff2",
@@ -138,6 +139,15 @@ def main(argv):
     summary = reg.summary()
     line("通过", f"来源登记表合规：tushare {summary['tushare']} 张表，替代源 {summary['substitute']}，"
                  f"用户上传 {summary['upload']}，备用源 {summary['standby']}（其中 {len(reg.local)} 个登记在本机登记表）")
+
+    # 3c 访问设置（第十二节：不安全的组合 eaqs serve 不会启动，这里先报出来）
+    from eaqs_api import _access as access
+    conf = access.settings()
+    found = access.problems(conf, root)
+    if found:
+        line("失败", "访问设置不安全（config 的 [access]）：" + "；".join(found[:3]) + ("……" if len(found) > 3 else ""))
+        return human("E401", f"访问设置有 {len(found)} 处不安全，eaqs serve 不会启动；照上一行改 config/local.toml")
+    line("通过", f"访问设置：模式 {conf['mode']}，监听 {conf['listen']}")
 
     import pyarrow.parquet as pq
     from eaqs_db.files import Lock, disk, load

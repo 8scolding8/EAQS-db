@@ -1,0 +1,1 @@
+{"serve": false, "note": "公开网站或别的静态服务器上没有 eaqs serve，MCP 配置指南给模板。eaqs serve 不读这个文件，按这台电脑和访问者生成同名的回应。"}

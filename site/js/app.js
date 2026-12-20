@@ -67,7 +67,7 @@ async function route() {
   else if (r.view === 'detail') await renderDetail(main, db, index, r.id)
   else if (r.view === 'quality') renderQuality(main, index)
   else if (r.view === 'sources') await renderSources(main, db, index)
-  else renderMcp(main)
+  else await renderMcp(main)
   sweep()   // 换页后释放不在页面上的图
   if (!first) {
     window.scrollTo(0, 0)

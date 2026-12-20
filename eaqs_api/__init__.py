@@ -4,7 +4,7 @@ import json
 import pandas as pd
 pd.set_option("compute.use_numexpr", False)
 
-from ._core import (QueryError, as_frame_or_dict, catalog, definition, public,
+from ._core import (QueryError, access, as_frame_or_dict, catalog, definition, public,
                     root, source, utc)
 from ._query import get_data
 from ._prices import get_prices
@@ -98,14 +98,17 @@ def data_status():
             problems.append(dict(api=api, check=level, reason=reason))
     run = _check_run(base)
     purity = run.get("purity") or {}
+    full = access.current().full
     return dict(last_update_utc=(status.get("last_update") or {}).get("utc"),
                 last_check_utc=run.get("utc"),
                 last_check_source="_log/check-run.json" if run else "无校验运行记录",
                 generated_utc=status.get("generated_utc"),
                 summary=summary, problems=problems,
-                # tushare 数据集混入其他来源的行数（应为 0）；没有校验记录时为 None
+                # tushare 数据集混入其他来源的行数（应为 0）；没有校验记录时为 None。
+                # 看不全三种可见范围的人：未登记来源的名单不给（同看板的站点总览），换源只列他能看的数据集
                 purity=dict(tushare_foreign_rows=purity.get("tushare_foreign_rows"),
                             foreign_rows=purity.get("foreign_rows"),
-                            unregistered=purity.get("unregistered", [])),
+                            unregistered=purity.get("unregistered", []) if full else []),
                 failover=[dict(dataset=x.get("dataset"), notice=x.get("notice"))
-                          for x in status.get("failover", [])])
+                          for x in status.get("failover", [])
+                          if full or x.get("dataset") in tables])

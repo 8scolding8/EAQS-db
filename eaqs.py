@@ -37,9 +37,13 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 
 看板和取数
   site build             生成看板网页要读的站点数据（数据根里的 _site/；每次更新后自动重建）
-  serve [--open]         启动本机看板服务：只监听本机地址，提供 site/ 下的网页和数据文件的分段读
-                         （Windows 上可以双击包里的「启动看板.cmd」）
+  serve [--open]         启动本机看板服务：只监听本机地址，提供 site/ 下的网页、数据文件的分段读，
+                         同一地址上的只读 MCP（/mcp）（Windows 上可以双击包里的「启动看板.cmd」）
   mcp                    启动只读 MCP 服务（默认 stdio）
+  mcp config [客户端]    打印这台电脑上把 eaqs-db 接到 AI 客户端的写法（claude-code、hermes、json）
+  mcp --selftest         照上面的写法用官方 MCP 客户端起服务，7 个工具各调一次
+  access add|remove|list|check
+                         访问名单：令牌只存哈希，按可见范围（公开、内部、受限）决定谁能看什么
 
 公开仓库（自带的一周库 data/）
   publish [--dry-run]    从本机工作库导出公开数据集到 data/：重新生成目录和校验、核对、上限（1 GB）、隐私扫描
@@ -49,7 +53,7 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 各命令的参数：eaqs <命令> --help
 """
 OPS = {"setup": "setup", "doctor": "doctor", "test": "testrun", "publish": "publish", "recheck": "recheck",
-       "scan": "privacy"}
+       "scan": "privacy", "access": "access"}
 
 ENGINE = {"backfill", "update", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots",
           "ingest", "failover", "sources", "site"}

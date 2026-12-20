@@ -166,10 +166,19 @@ def token_in_memory():
         return None
 
 
-# eaqs scan：测试里故意写的假路径（不指向任何机器），扫的时候去掉再判断
+# eaqs scan：测试里故意写的假路径、假地址（不指向任何机器），扫的时候去掉再判断。只认这里逐个写明的原文，
+# 同一个文件里别的路径、地址照样算命中
 ALLOW = {
     "tests/api/test_api.py": ("C:\\tmp\\daily",),
     "tests/api/test_security.py": ("C:/guard-denied.csv",),
+    # S6 访问权限的测试：私域网地址、网段、公网地址的示例（编的）
+    "tests/api/test_access.py": ("192.168.1.20", "10.0.0.0/8", "10.0.0.2", "10.0.0.5", "10.0.0.8", "10.0.0.9", "8.8.8.8"),
+    "tests/ops/test_access_cli.py": ("192.168.1.9",),
+    "tests/site/test_access_web.py": ("10.0.0.2", "10.1.2.3", "192.168.1.5"),
+    # S6 MCP 写法的测试：各种电脑上的示例路径（编的，「某人」「u」不是谁的目录名；文件里是转义后的写法）
+    "tests/site/test_guide.py": (r"C:\\Users\\某人\\anaconda3\\python.exe", r"C:\\Users\\某人\\Desktop\\EAQS-db\\eaqs.py",
+                                 r"C:\\Program Files\\Python313\\python.exe", r"D:\\数据 库\\EAQS-db (2)\\eaqs.py",
+                                 r"C:\\x\\y.py", "/home/u/EAQS-db/.venv/bin/python", "/home/u/EAQS-db/eaqs.py"),
 }
 # 不扫的：本文件（规则本身就写着这些字样）和它的测试（每条规则各有一个假样例，全是编的）；
 # 本机才有、不进仓库的目录

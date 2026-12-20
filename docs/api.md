@@ -74,7 +74,7 @@ get_data、get_prices、query 的 limit 均为整数 1 至 20000，默认 2000�
 
 ## 启动检查和服务预算
 
-MCP 启动时在受控的外部日志目录内建临时子目录和纯测试文件，使用相同锁定配置直接调用 read_text。只有收到 DuckDB 的 PermissionException 才通过，读到内容或其他异常均停止启动。临时样本退出后自动清理。版本不匹配时向标准错误发 DUCKDB_VERSION_UNVERIFIED 告警。基线为 [DuckDB 2.0.1](https://github.com/duckdb/duckdb/releases/tag/v2.0.1)，使用其 2.0 系列文档。升级后要重跑下文的 53 项测试及独立大表验证，包括 80 条拒绝用例、111 条主对话回归、真实哨兵、配置锁、跨年及技术列检查、超时和内存、大小表对账、服务预算、stdio 与回环 HTTP。
+MCP 启动时在受控的外部日志目录内建临时子目录和纯测试文件，使用相同锁定配置直接调用 read_text。只有收到 DuckDB 的 PermissionException 才通过，读到内容或其他异常均停止启动。临时样本退出后自动清理。版本不匹配时向标准错误发 DUCKDB_VERSION_UNVERIFIED 告警。基线为 [DuckDB 2.0.1](https://github.com/duckdb/duckdb/releases/tag/v2.0.1)，使用其 2.0 系列文档。升级后要重跑下文的 72 项测试及独立大表验证，包括 80 条拒绝用例、111 条主对话回归、真实哨兵、配置锁、跨年及技术列检查、超时和内存、大小表对账、服务预算、stdio 与回环 HTTP。
 
 环境变量在启动进程前指定，每个服务实例共用一个并发额度。所有工具经过同一个 AnyIO CapacityLimiter，再执行校验、业务和响应准备。等待中取消或持有额度的调用结束时释放对应资源。排队超时在执行前拒绝，不消耗 SQL 运行时间。
 
@@ -100,29 +100,17 @@ $env:EAQS_DB_QUERY_ONLY = '1'
 
 ## MCP 本机直连
 
-默认只使用 stdio。AI 助手按需启动并管理子进程，不需要预先启动端口。配置写法依据 [官方 Python SDK 2.3.0 发布说明页](https://pypi.org/project/mcp/2.3.0/)、[服务运行方式](https://py.sdk.modelcontextprotocol.io/run/) 和 [客户端传输](https://py.sdk.modelcontextprotocol.io/client/transports/)，并已核对本机安装包的 API。使用 MCPServer.tool、Client、StdioServerParameters 和 Streamable HTTP。启动命令是包根下的 `eaqs mcp`（Windows 为 `eaqs.cmd mcp`），数据根、日志和导出目录按配置，不用另设环境变量。
+默认只使用 stdio。AI 助手按需启动并管理子进程，不需要预先启动端口。服务一侧依据 [官方 Python SDK 2.3.0 发布说明页](https://pypi.org/project/mcp/2.3.0/)、[服务运行方式](https://py.sdk.modelcontextprotocol.io/run/) 和 [客户端传输](https://py.sdk.modelcontextprotocol.io/client/transports/)，并已核对本机安装包的 API。使用 MCPServer.tool、Client、StdioServerParameters 和 Streamable HTTP。数据根、日志和导出目录按配置，不用另设环境变量。
 
-采用 mcpServers 配置结构的助手可参考以下 JSON。只选用当前助手需要的配置，不要同时登记两次。`<包根>` 换成实际克隆或拷贝到的位置（Windows 上 command 写 `<包根>\\eaqs.cmd`）。看板的「MCP 配置指南」会按当时的位置生成这段配置。
+登记用的命令是这台电脑上的 Python 解释器加 `-I -B -X utf8 <包根>/eaqs.py mcp`，不用启动器：Windows 的 `eaqs.cmd` 是批处理，各客户端的官方文档都没写怎样直接启动批处理。写法不用手抄，执行 `eaqs mcp config`，它按这台电脑打印 Claude Code、Hermes 和 JSON 三种写法（与看板「MCP 配置指南」逐字相同，`tests/site/test_guide.py` 核对）；`eaqs mcp --selftest` 照同一个命令用官方客户端起服务，7 个工具各调一次，最后一行应是 EAQS OK。
 
-~~~json
-{
-  "mcpServers": {
-    "eaqs-db": {
-      "command": "<包根>/eaqs",
-      "args": ["mcp"]
-    }
-  }
-}
-~~~
+| 客户端 | 写法（`<Python>`、`<包根>` 由 `eaqs mcp config` 填成实际位置） | 出处（2026-12-20 核对） |
+|---|---|---|
+| Claude Code | `claude mcp add --transport stdio eaqs-db -- <Python> -I -B -X utf8 <包根>/eaqs.py mcp` | [Claude Code MCP 文档](https://code.claude.com/docs/en/mcp)：`claude mcp add [options] <name> -- <command> [args...]` |
+| Hermes | `~/.hermes/config.yaml` 的 `mcp_servers:` 下写 `eaqs-db:`，`command: "<Python>"`、`args: ["-I", "-B", "-X", "utf8", "<包根>/eaqs.py", "mcp"]`；改完在 Hermes 里 `/reload mcp` | [Hermes MCP 文档](https://hermesagent.com/docs/user-guide/features/mcp) |
+| 用 mcpServers 结构的其他客户端 | `{"mcpServers": {"eaqs-db": {"type": "stdio", "command": "<Python>", "args": [...]}}}` | Claude Code 项目级 `.mcp.json` 的格式；别的客户端以各自文档为准 |
 
-按 [Hermes 官方 MCP 文档的 Stdio servers 一节](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)，在 ~/.hermes/config.yaml 使用下列结构。这里只提供写法，没有改动或实连 Hermes。跨系统使用时必须在能启动该解释器并可访问该数据根的同一执行环境中配置。
-
-~~~yaml
-mcp_servers:
-  eaqs-db:
-    command: "<包根>/eaqs"
-    args: ["mcp"]
-~~~
+只登记一次，不要 stdio 和网址版同时登记。路径里有 `" $ \` % !` 这类字符时命令行不好写，`eaqs mcp config` 只给 JSON 写法。Hermes 起 stdio 服务时只传配置里写的环境变量和一组基本变量（见它的文档），本服务不需要额外的环境变量。
 
 ## 显式回环 HTTP
 
@@ -142,7 +130,7 @@ eaqs mcp --transport http --host 127.0.0.1 --port 8765
 eaqs test api
 ~~~
 
-`tests/api/run.py` 在临时目录中隔离导出和日志，运行原有 7 个模块中的 53 项测试，结束后清理。测试会在 `tests/api` 目录中创建临时样本，不写数据根。保留同目录的 reference_s3.json。测试语句及期望写在 test_sql.py、test_security.py、test_reconcile.py 和 test_mcp.py，test_harden.py 验证共享文件边界、自检和超限计数，test_service.py 验证服务预算。test_api.py 现要求对非目标年份也核对页脚，并确认不扫描无关年份的数据页。test_security.py 的低内存用例先验证流式计数成功，再对原表执行双列去重，验证实际触发内存保护及后续恢复。
+`tests/api/run.py` 在临时目录中隔离导出和日志，运行 9 个模块中的 72 项测试（原有 7 个模块 53 项；S6 加 test_access.py 的访问权限 16 项、test_serve_mcp.py 照指南实连 MCP 3 项），结束后清理。测试会在 `tests/api` 目录中创建临时样本，不写数据根。保留同目录的 reference_s3.json。测试语句及期望写在 test_sql.py、test_security.py、test_reconcile.py 和 test_mcp.py，test_harden.py 验证共享文件边界、自检和超限计数，test_service.py 验证服务预算。test_access.py 验证不安全的启动组合被拒、令牌和前置登录的身份、名单只存哈希、按可见范围过滤和留痕；test_serve_mcp.py 照看板和 eaqs mcp config 给的写法，用官方客户端实连本机服务和令牌模式（7 个工具的结果与直接调取数函数逐项相同），再跑一遍 stdio 自检。test_api.py 现要求对非目标年份也核对页脚，并确认不扫描无关年份的数据页。test_security.py 的低内存用例先验证流式计数成功，再对原表执行双列去重，验证实际触发内存保护及后续恢复。
 
 SQL 直读用 PyArrow 直接读取物理文件，用 Python 按键关联、分组和计算，未复用查询函数、清单过滤程序或 DuckDB。聚合中的平均值两端均取六位小数。MCP 对账第一组通过官方客户端真正启动 stdio 子进程，独立再调一次 Python。export 的随机文件名会不同，核对返回字段、回执、行数、字节数和完整文件。第二组通过进程内官方客户端观察同一次函数返回值的 SHA-256，再与 SDK 结构化结果校验，包含文件名，不替换函数或随机源。
 
@@ -150,6 +138,6 @@ SQL 直读用 PyArrow 直接读取物理文件，用 Python 按键关联、分�
 
 ### 大表与独立样本
 
-此项独立于 53 项测试。请在空间充足的临时归档副本中运行。synthetic-30m 是人工合成的 12 个年份、每年 250 个工作日、每天 10000 个虚拟代码的事实表，另有 10000 行合成分类维表。代码、日期和价格均为测试构造。large_check.py generate 只用于首次生成，已有目录时拒绝覆盖。运行 large_check.py（不加参数） 会复用这些分区，每 10 万行一批用 pandas 独立筛选、聚合及关联。每组 SQL 各开一个独立进程，耗时覆盖完整 query 调用，峰值取 psutil 的 Windows peak_wset，包含解释器、导入、Arrow 和 DuckDB。pandas 复算在父进程完成，未计入子进程峰值。结果详见本次新建的 large-随机标识/大表对账.csv。
+此项独立于 72 项测试。请在空间充足的临时归档副本中运行。synthetic-30m 是人工合成的 12 个年份、每年 250 个工作日、每天 10000 个虚拟代码的事实表，另有 10000 行合成分类维表。代码、日期和价格均为测试构造。large_check.py generate 只用于首次生成，已有目录时拒绝覆盖。运行 large_check.py（不加参数） 会复用这些分区，每 10 万行一批用 pandas 独立筛选、聚合及关联。每组 SQL 各开一个独立进程，耗时覆盖完整 query 调用，峰值取 psutil 的 Windows peak_wset，包含解释器、导入、Arrow 和 DuckDB。pandas 复算在父进程完成，未计入子进程峰值。结果详见本次新建的 large-随机标识/大表对账.csv。
 
 reference_s3.json 从指定 verify_db7b.py 的 s3 函数 X 列表静态提取，原脚本没有执行。保留全部 111 个输入和类型，只将外部文件位置换成临时自建哨兵，避免访问凭证文件。两条无害正例与基准结果完整比对，另外 109 条应被拒绝。

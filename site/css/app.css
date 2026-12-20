@@ -392,6 +392,14 @@ ul.bullets { list-style: disc; padding-left: var(--sp-5); color: var(--ink-2); f
 .panes { display: grid; grid-template-columns: minmax(0, 1fr); }
 .panes > .code { grid-area: 1 / 1; }
 .panes > .code.off { visibility: hidden; }
+/* MCP 配置指南的客户端页签：几个页签高低差得多（Claude Code 是两行命令，JSON 是两段十几行），
+   不像详情页那样叠在同一格里（叠着会按最高的 JSON 留出一大片空白），没选中的不占位置。
+   换页签是点出来的，下面的版块跟着挪，不算版面跳动 */
+.client-tabs { display: grid; grid-template-columns: minmax(0, 1fr); }
+.panes > .pane { min-width: 0; }
+.panes > .pane.off { display: none; }
+.client-tabs .pane > h3:first-child { margin-top: var(--sp-3); }
+.client-tabs .pane > .code + p { margin-top: var(--sp-2); }
 .tabs { display: flex; gap: var(--sp-1); border-bottom: 1px solid var(--line); }
 .tabs [role="tab"] { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-3); margin-bottom: -1px; border-bottom: 2px solid transparent;
   color: var(--ink-2); font-size: var(--fs-sm); cursor: pointer; transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease); }
