@@ -359,11 +359,16 @@ def site_fresh(root):
 
 
 def environment(root, now=None):
-    """不看具体某次更新、只看现状的几项：写锁、上次没完成、磁盘、来源纯度、看板。返回 Finding 列表。"""
+    """不看具体某次更新、只看现状的几项：依赖、写锁、上次没完成、磁盘、来源纯度、看板。返回 Finding 列表。"""
     from eaqs_db import paths
     from eaqs_db.files import disk
     from eaqs_db.overview import last_check
+    from .setup import problems
     out = []
+    bad = problems()  # 作业停在 E400 以后照做了 setup，这里看现状，不沿用作业当时的结论
+    if bad:
+        out.append(Finding("E400", "next", f"Python 或依赖与 requirements.lock 不符：{'；'.join(bad[:3])}",
+                           command="setup"))
     busy, who = lock_holder(root)
     if busy:
         secs = (who or {}).get("secs")
@@ -374,7 +379,7 @@ def environment(root, now=None):
     else:
         pending = _load(root / "_log/pending-update.json", {})
         progress = _load(root / "_log/progress.json", {})
-        if pending.get("request"):
+        if pending.get("request") and not pending.get("ended"):  # 跑完了、只是有表没取成的不算（那些表的码由作业报）
             req = pending["request"]
             out.append(Finding("E301", "next", f"上次更新没有完成（截至 {req.get('end')}），再跑一次会从检查点接着做",
                                command="update --morning" if req.get("morning") else "update"))

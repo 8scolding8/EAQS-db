@@ -13,10 +13,22 @@ def begin_update(log,apis,end,start,force,morning,weekly_days):
     if prior.get("request")==request:
         if not re.fullmatch(r"updates/[0-9]+",prior["tag"]):
             raise ValueError("更新检查点路径不合法")
+        if "ended" in prior:  # 这一次重新开始：跑到一半被停掉的话，要能看出来（不再是「跑完了」）
+            save(path,dict(request=request,tag=prior["tag"]))
         return prior["tag"]
     tag="updates/"+str(time.time_ns())
     save(path,dict(request=request,tag=tag))
     return tag
+
+
+def end_update(log,rec,ended):
+    """这次更新跑到了最后，但没全部做完（有表失败，或暂停）：检查点留给下一档接着做，同时记下「跑完了」。
+    检查（health、doctor）据此区分两种情况：跑完、有表没取成（各表的故障码由作业另报，下一档接着取）；
+    跑到一半被停掉（E301，照做 update 从检查点续上）。"""
+    path=log/"pending-update.json"
+    prior=load(path,{})
+    if prior.get("tag")==rec["tag"]:
+        save(path,dict(prior,ended=ended,state=rec["state"],fails=sorted(rec["fails"])))
 
 
 def finish_update(log,rec,apis,states,checks,morning):

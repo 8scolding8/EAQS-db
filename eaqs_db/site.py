@@ -313,12 +313,20 @@ def main(root):
         print("EAQS HUMAN: E401 数据根里缺数据目录、清单或状态文件（catalog/、_manifest/、_status/），"
               "先运行一次 eaqs check 或 eaqs update", flush=True)
         return 4
+    lock = Lock(root)
     try:
-        with Lock(root):
-            out = build(root)
+        lock.__enter__()
     except RuntimeError as exc:  # 写锁被占
         print(f"EAQS HUMAN: E300 数据根的写锁被占（{exc}），等正在跑的更新结束后再生成站点数据", flush=True)
         return 4
+    try:
+        out = build(root)
+    except Exception as exc:  # 重建失败（E500 找人）：网页照旧读上一次生成的站点数据；最后一行仍按约定，不是一屏报错
+        print(f"EAQS HUMAN: E500 站点数据生成失败（{type(exc).__name__}：{str(exc)[:160]}），看板还是上一次生成的",
+              flush=True)
+        return 4
+    finally:
+        lock.__exit__(None, None, None)
     print(f"EAQS OK site 站点数据已生成：{out['tables']} 张表，样例 {out['samples']} 张，"
           f"共 {out['bytes'] / 1e6:.1f} MB，用时 {time.monotonic() - began:.1f} 秒"
           + (f"，删掉旧文件 {out['removed']} 个" if out["removed"] else ""), flush=True)

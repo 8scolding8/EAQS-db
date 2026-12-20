@@ -1,7 +1,9 @@
 """eaqs health：一眼看现在好不好（第二版计划第八节）。只读、不联网，几秒钟。
 
-依次看：最近一次定时作业和它的结论 → 定时作业有没有按时（E520）→ 数据截至哪天 → 写锁（E300）
+依次看：最近一次定时作业和它的结论 → 定时作业有没有按时（E520）→ 数据截至哪天 → 依赖（E400）→ 写锁（E300）
 → 上次更新没完成（E301）→ 看板刷新了没有（E500）→ 磁盘（E310）→ 来源纯度（E205）→ 校验失败的表（E200）。
+数据类的问题（取数失败、迟到、改动超阈值……）沿用最近一次作业的结论，提醒也带上；上面按现状看的几种，
+作业因此停下而现在已经好了的，记一条提醒（这一档没做完，下一档会接着做）。
 最后一行按约定（ops/protocol.py）。判断和作业、诊断用的是同一套（ops/faults.py）。
 """
 import argparse
@@ -13,7 +15,8 @@ from . import faults
 from .faults import BJ, Finding
 from .protocol import human, line
 
-RECHECKED = {"E300", "E301", "E310", "E205", "E500"}  # 这几种看现状，不沿用作业当时的结论
+# 这几种看现状，不沿用作业当时的结论（定时器按时没有，下面 cadence 按作业记录重新数）
+RECHECKED = {"E300", "E301", "E310", "E205", "E400", "E500", "E520"}
 
 
 def assess(root, now):
@@ -21,17 +24,33 @@ def assess(root, now):
     from eaqs_db.files import load
     rows, found = [], []
     records = faults.history(root)
+    env = faults.environment(root, now)
+    codes = {f.code for f in env}
     if records:
         last = records[-1]
         when = dt.datetime.fromisoformat(last["started"]).astimezone(BJ)
         name = {"evening": "晚档", "late": "补档", "morning": "晨档"}.get(last.get("slot"), last.get("slot"))
         rows.append(("通过" if last.get("ending") == "OK" else "提醒",
                      f"最近一次作业：{when:%m-%d %H:%M}（北京时间）{name}，{last.get('verdict', '—')}；{last.get('line', '')}"))
+        cleared = None
         for f in last.get("findings") or []:
-            # 数据类的问题沿用作业的结论；写锁、上次没完成、磁盘、来源纯度、看板按现状重新看（下面 environment）
-            if f.get("level") in ("human", "next") and f.get("code") not in RECHECKED:
-                found.append(Finding(f["code"], f["level"], "最近一次作业：" + f.get("text", ""),
-                                     tables=f.get("tables") or [], command=f.get("command") or ""))
+            code, level = f.get("code"), f.get("level")
+            if level not in ("human", "next", "warn"):
+                continue
+            if code in RECHECKED:
+                # 依赖、写锁、上次没完成、磁盘、来源纯度、看板按现状重新看（下面 environment）。作业因此停下、
+                # 现在已经好了的，仍提醒一句：这一档没做完的事，每天报告的最后一行里要看得到（下一档作业会接着做）
+                if level != "warn" and code not in codes and cleared is None:
+                    cleared = Finding(code, "warn", f"最近一次作业报了 {code}（{f.get('text', '')[:80]}），现在已经没有这个问题")
+                continue
+            if code == "E200" and level == "human":
+                continue  # 校验失败按现状重新数（下面 check_problems），不重复报
+            # 数据类的问题沿用作业的结论，提醒也带上（每天报告的最后一行里看得到，例如迟到 E140）
+            found.append(Finding(code, level, "最近一次作业：" + f.get("text", ""),
+                                 tables=f.get("tables") or [], command=f.get("command") or ""))
+        if cleared:
+            found.append(cleared)
+            rows.append(("提醒", cleared.text))
         late = faults.cadence(records, now)
         if late:
             found.append(late)
@@ -44,9 +63,7 @@ def assess(root, now):
     upd = status.get("last_update") or {}
     rows.append(("通过", f"数据截至 {upd.get('end') or '—'}；最近一次更新 {upd.get('utc') or '—'}（UTC），"
                          f"{'成功' if upd.get('ok') else '没成功' if upd.get('ok') is False else '—'}"))
-    env = faults.environment(root, now)
     found += env
-    codes = {f.code for f in env}
     if "E300" not in codes:
         rows.append(("通过", "写锁空闲"))
     if "E500" not in codes:

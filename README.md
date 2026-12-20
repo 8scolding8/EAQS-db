@@ -20,6 +20,8 @@ eaqs serve --open   # 本机看板：只监听本机地址，用默认浏览器�
 
 看板组里的逐值对账要用 Node（18 以上）；没有 Node 时这几项跳过，其余照跑。
 
+新机器从零到跑通、交给 agent 日常运行的完整步骤见 [交接说明](docs/HANDOVER.md)。
+
 PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `eaqs.py setup`，之后启动器会记住这个解释器（记在 `runtime/python.txt`）。整个文件夹拷到另一台机器时，记下的解释器在那台机器上不存在，启动器会自动跳过它；在新机器上重跑一次 `setup` 即可。
 
 ## 常用命令
@@ -52,10 +54,20 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
 | `eaqs timers install\|status\|remove\|print` | Linux（systemd 用户定时器），按包现在的位置生成，错过的开机后补跑；没登录也要触发时请管理员开 linger。Windows 上用任务计划程序在这三个时刻运行 `eaqs.cmd job …` |
 | `eaqs verify` | 逐个数据文件算摘要，与清单核对，找出被删、被改、损坏的文件 |
 | `eaqs ci-local` | 照 GitHub 自动验证的步骤在本机走一遍（复现变红） |
+| `eaqs docs build\|check` | 由故障码表生成故障手册 `docs/RUNBOOK.md` 和技能里的故障码参考；`check` 只核对 |
 
 作业的最后一行也只有这三种。提醒（限流、迟到、来源为空等）不改变 `EAQS OK`，跟在后面并写进当日结论，例如 `EAQS OK 晚档完成（提醒 1 条：E140）`。
 
 故障码只有一份：[`ops/errors.toml`](ops/errors.toml)，每个码写明是什么、程序自动做的、怎么查、怎么解决、什么时候找人；「连续几次才找人」的规则在 `ops/faults.py`。每个码至少有一个故障注入测试（测试名以 `test_E<码>` 开头，由 `tests/ops/test_errors_table.py` 核对）。`tests/ops/test_replay.py` 用模拟时钟回放两周（周末、元旦、连漏三档后开机补跑、限流、网络失败、数据迟到、返回列不符、额度用完），逐档核对最后一行。
+
+## 交接：给接手的 agent 和人
+
+按 9B 级别的小模型设计：判断都在程序里，接手的 agent 只要会「执行一条命令，看最后一行」。
+
+- 技能 [`skills/eaqs-db-ops/SKILL.md`](skills/eaqs-db-ops/SKILL.md)：一屏以内，禁止清单在最前面，5 条规则，三个场景（每天、接手新机器、出故障）。整个技能文件夹可以拷进 agent 读技能的地方。
+- [交接说明](docs/HANDOVER.md)：交接提示词、新机器从零到跑通的步骤、分工。
+- [故障手册](docs/RUNBOOK.md)：31 个故障码逐个写怎么查、怎么解决、什么时候找人。它和技能里的故障码参考都由 `eaqs docs build` 从 `ops/errors.toml` 生成，`eaqs docs check` 核对。
+- `tools/zero_agent.py` 是只会那 5 条规则的「零智能代理」：GitHub 上的自动验证用它原样执行交接说明里的步骤，`tests/ops/test_zero_agent.py` 让它在全部故障码的注入下跑技能里的场景。
 
 ## 来源：tushare 为准，可替换，不可混用
 
@@ -155,8 +167,9 @@ ops/                      准备环境、自检、测试、发布、重新校验
 site/                     看板网页、读数模块 js/eaqs-data.js、第三方代码 vendor/（带许可证）
 tests/                    全部测试（engine 采集、api 取数、ops 运维、site 看板）
 启动看板.cmd              Windows 上双击打开本机看板（eaqs serve --open）
-tools/                    采集合同生成器
-docs/                     说明
+skills/eaqs-db-ops/       交接技能（给接手日常运行的 agent）
+tools/                    采集合同生成器；零智能代理 zero_agent.py
+docs/                     说明：交接、故障手册、环境清单、数据库格式说明、采集、取数
 config/eaqs.toml          配置：只有相对路径和开关
 requirements.lock         依赖的确切版本
 .github/workflows/        GitHub 上的自动验证
@@ -182,5 +195,9 @@ db = "db"          # 用本机工作库，而不是自带的一周库
 
 ## 说明文档
 
+- [交接说明](docs/HANDOVER.md)：交接提示词、新机器从零到跑通、分工
+- [故障手册](docs/RUNBOOK.md)：31 个故障码（由 `ops/errors.toml` 生成）
+- [环境清单](docs/ENVIRONMENT.md)：机器、磁盘、网络、令牌、本机设置
+- [数据库格式说明](docs/数据库格式说明.md)：目录结构、文件命名、分区、技术列、清单和数据目录的列
 - [采集程序说明](docs/engine.md)：下载、更新、校验、数据目录、来源和换源
 - [取数说明](docs/api.md)：七个取数函数、只读 SQL、MCP 服务、非 tushare 数据集怎么取

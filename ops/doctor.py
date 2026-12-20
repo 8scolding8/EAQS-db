@@ -31,7 +31,8 @@ REQUIRED = ["eaqs.py", "eaqs", "eaqs.cmd", "requirements.lock", "config/eaqs.tom
             "site/vendor/fonts/oxanium-latin-wght-5.3.1.woff2",
             "ops/protocol.py", "ops/doctor.py", "ops/setup.py", "ops/testrun.py",
             "ops/errors.toml", "ops/faults.py", "ops/job.py", "ops/health.py", "ops/diagnose.py", "ops/timers.py",
-            "ops/verify.py", "ops/cilocal.py",
+            "ops/verify.py", "ops/cilocal.py", "ops/handbook.py", "tools/zero_agent.py",
+            "skills/eaqs-db-ops/SKILL.md", "docs/HANDOVER.md", "docs/RUNBOOK.md",
             "tests/engine/run.py", "tests/api/run.py", "tests/ops/run.py", "tests/site/run.py"]
 DATA = ["raw/tushare", "catalog/tables.parquet", "catalog/fields.parquet",
         "_manifest/manifest.parquet", "_log/checks.json", "_status/status.json"]
@@ -172,14 +173,24 @@ def main(argv):
     if not busy:
         pending = load(root / "_log/pending-update.json", {})
         progress = load(root / "_log/progress.json", {})
-        if pending.get("request"):
+        if pending.get("request") and not pending.get("ended"):
             request = pending["request"]
             line("失败", f"上次更新没有完成（截至 {request.get('end')}），重跑会从检查点接着做")
             return next_step("update --morning" if request.get("morning") else "update")
         if progress.get("state") == "running":
             line("失败", f"上次下载没有完成（{len(progress.get('apis') or [])} 张表，截至 {progress.get('end')}）")
             return human("E301", "上次全量或分批下载中途停了，是否续跑请负责人决定")
-        line("通过", "上次运行已正常结束")
+        if pending.get("request"):
+            # 上次更新跑完了，只是有表没取成（限流、网络、来源报错……）：下一档从检查点接着取，各表的故障码看 health
+            fails = pending.get("fails") or []
+            if fails:
+                line("提醒", f"上次更新跑完了，{len(fails)} 张表没取成（{'、'.join(fails[:5])}），下一档从检查点接着取")
+                notes.append(f"上次更新 {len(fails)} 张表没取成")
+            else:
+                line("提醒", "上次更新暂停了（磁盘停线或调用总闸），下一档从检查点接着做")
+                notes.append("上次更新暂停了")
+        else:
+            line("通过", "上次运行已正常结束")
 
     # 6 数据与清单
     listed = {r["path"]: r for r in pq.read_table(root / "_manifest/manifest.parquet").to_pylist()}

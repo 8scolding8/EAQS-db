@@ -75,6 +75,9 @@ def preconditions(src):
     if switches:
         raise Refused("E603", f"{len(switches)} 张表在换源中（{'、'.join(sorted(switches))}），换源期间不发布")
     pending = load(src / "_log/pending-update.json", {})
+    if pending.get("request") and pending.get("ended"):
+        raise Refused("E603", f"上次更新有 {len(pending.get('fails') or [])} 张表没取成（截至 {pending['request'].get('end')}），"
+                              "下一档补齐后再发布")
     if pending.get("request"):
         raise Refused("E603", f"上次更新没有完成（截至 {pending['request'].get('end')}），跑完 update 再发布")
     if load(src / "_log/progress.json", {}).get("state") == "running":

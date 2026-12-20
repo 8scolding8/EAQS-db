@@ -43,6 +43,9 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
                          Linux（systemd）定时器：按包现在的位置生成，错过的开机后补跑
   ci-local               照 GitHub 自动验证的步骤在本机走一遍（复现变红）
 
+交接（给接手的 agent：skills/eaqs-db-ops/SKILL.md；交接提示词和新机器步骤：docs/HANDOVER.md）
+  docs build|check       由故障码表生成故障手册 docs/RUNBOOK.md 和技能里的故障码参考；check 只核对
+
 来源（tushare 为准，可替换，不可混用）
   sources                核对来源登记表（sources/registry.toml 加数据根里的 registry.local.toml），
                          列出非 tushare 数据集
@@ -69,7 +72,7 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 """
 OPS = {"setup": "setup", "doctor": "doctor", "test": "testrun", "publish": "publish", "recheck": "recheck",
        "scan": "privacy", "access": "access", "job": "job", "health": "health", "diagnose": "diagnose",
-       "timers": "timers", "verify": "verify", "ci-local": "cilocal"}
+       "timers": "timers", "verify": "verify", "ci-local": "cilocal", "docs": "handbook"}
 
 ENGINE = {"backfill", "update", "refetch", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots",
           "ingest", "failover", "sources", "site"}

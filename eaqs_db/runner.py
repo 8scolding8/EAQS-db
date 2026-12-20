@@ -22,7 +22,7 @@ from .overview import open_days,manifest,status
 from .schedule import reports,report_start,reason,previous,factor_changes
 from .dashboard import render
 from .coverage import price_changes
-from .update_report import begin_update,finish_update
+from .update_report import begin_update,end_update,finish_update
 
 
 def import_existing(root,s,source):
@@ -461,4 +461,6 @@ class Collector:
         render(self.root)
         if update and result=="done":
             (self.log/"pending-update.json").unlink(missing_ok=True)
+        elif update:
+            end_update(self.log,rec,utc())
         return rec

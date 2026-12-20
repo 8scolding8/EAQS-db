@@ -331,6 +331,43 @@ class Interrupted(unittest.TestCase):
         self.assertFalse((root / "_log/pending-update.json").exists())
         self.assertEqual(last_dates(root)["shibor"], "20261221")
 
+    def test_E301_only_when_killed_not_when_a_table_failed(self):
+        """更新跑完了、只是 Shibor 没取成（来源报错）：检查点记下「跑完了」，health 不让重跑（那张表的码由作业报，
+        下一档接着取），doctor 通过并提一句。之后续跑到一半又被停掉：这次没跑完，health 给 E301 让续跑；补档做完。"""
+        from eaqs_db import runner
+        root = fakes.fresh(self)
+        real = runner.commit
+
+        def killed(where, s, *a, **k):
+            if s["api"] == "shibor":
+                raise KeyboardInterrupt("模拟：续跑写入 Shibor 时进程被停掉")
+            return real(where, s, *a, **k)
+
+        with World(root) as w:
+            w.fake.inject("shibor", "server", until=bj(2026, 12, 21, 20, 30))
+            w.at(*EVENING)
+            w.engine("update")
+            first = load(root / "_log/pending-update.json", {})
+            ended = w.command("health"), w.command("doctor")
+            w.at(2026, 12, 21, 21, 0)
+            with mock.patch.object(runner, "commit", killed), self.assertRaises(KeyboardInterrupt):
+                w.engine("update")
+            second = load(root / "_log/pending-update.json", {})
+            again = w.command("health")
+            r = w.job("late", 2026, 12, 21, 23, 0)
+        self.assertEqual((first.get("state"), first.get("fails")), ("failed", ["shibor"]), first)
+        self.assertTrue(first.get("ended"))
+        health, doctor = ended
+        self.assertFalse(health.last.startswith("EAQS NEXT"), health.text)
+        self.assertNotIn("E301", health.text)
+        self.assertTrue(doctor.last.startswith("EAQS OK doctor 自检通过（上次更新 1 张表没取成"), doctor.text)
+        self.assertEqual(second.get("tag"), first.get("tag"))
+        self.assertNotIn("ended", second)
+        self.assertEqual(again.last, f"EAQS NEXT: {launcher()} update")
+        self.assertTrue(r.last.startswith("EAQS OK"), r.text[-2000:])
+        self.assertFalse((root / "_log/pending-update.json").exists())
+        self.assertEqual(last_dates(root)["shibor"], "20261221")
+
 
 class SiteAndTimer(unittest.TestCase):
     def test_E500_site_rebuild_fails_then_health_asks(self):
@@ -408,17 +445,20 @@ class CiLocal(unittest.TestCase):
         from ops import cilocal
         seen = []
 
-        def step(args, env):
-            seen.append(args[0])
+        def step(argv, env):
+            seen.append(" ".join(argv[6:]))  # 去掉解释器、它的参数和脚本
             self.assertNotIn("TUSHARE_TOKEN", env)
             self.assertEqual((env["EAQS_STOP_GB"], env["EAQS_REQUIRE_NODE"]), ("1", "1"))
-            return (4, "EAQS HUMAN: E530 测试未通过（运维）") if args[0] == "test" else (0, "EAQS OK")
+            if argv[5].endswith("zero_agent.py"):
+                return 1, "ZERO-AGENT HANDOFF: 按第 1 条（EAQS HUMAN）交给负责人，用时 9 秒"
+            return 0, "EAQS OK setup 当前 Python 满足 requirements.lock（9 个包）"
 
         with mock.patch.object(cilocal, "run", step):
             code, text = quiet(cilocal.main, [])
         self.assertEqual(code, 4)
-        self.assertEqual(seen, ["setup", "doctor", "test"])
-        self.assertTrue(text.strip().splitlines()[-1].startswith("EAQS HUMAN: E530 ci-local：test 没通过"), text)
+        self.assertEqual(seen, ["setup --check", "docs/HANDOVER.md --block fresh"])
+        self.assertTrue(text.strip().splitlines()[-1].startswith(
+            "EAQS HUMAN: E530 ci-local：照 docs/HANDOVER.md 原样执行 没通过"), text)
 
 
 class EscalationRules(unittest.TestCase):

@@ -9,7 +9,7 @@
 所有命令都在包根运行：Linux、macOS 用 `./eaqs`，Windows 用 `eaqs.cmd`，下文写作 `eaqs`。依赖的确切版本见 `requirements.lock`，用 `eaqs setup` 准备。数据根按 `config/eaqs.toml` 的 `paths.db`（本机在 `config/local.toml` 改），不用设环境变量；要临时换库，设绝对路径的环境变量 `EAQS_DB_DIR`。不要把日志或导出目录放在数据根下。
 
 ```
-eaqs test           # 采集 133 项（模拟响应）+ 取数 53 项（含 stdio 和本机回环 HTTP）
+eaqs test           # 全部测试：采集、取数、运维、看板四组（最后一行写明各组项数）
 eaqs test engine    # 只跑采集测试
 eaqs mcp            # 默认七工具的 MCP stdio 服务；日志、导出默认写 runtime/
 ```

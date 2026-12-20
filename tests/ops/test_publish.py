@@ -75,7 +75,10 @@ class FakeHome:
         self.addCleanup(patcher.stop)
 
 
-class PublishTest(FakeHome, unittest.TestCase):
+class PublishFixture(FakeHome):
+    """临时目录里的小工作库（见文件开头）和发布目标 pkg/data。测试类再混入 unittest.TestCase
+    （tests/ops/test_zero_agent.py 也用它：零智能代理在发布的几种故障下的表现）。"""
+
     def setUp(self):
         super().setUp()
         self.src = self.base / "db"
@@ -138,6 +141,8 @@ class PublishTest(FakeHome, unittest.TestCase):
             self.publish(**kw)
         return r.exception
 
+
+class PublishTest(PublishFixture, unittest.TestCase):
     def test_exports_only_public(self):
         s = self.publish()
         t = self.target

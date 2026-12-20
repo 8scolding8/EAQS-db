@@ -1,8 +1,10 @@
-# EAQS-db 自动验证（第二版计划 6.3 的二级证明）
-# 每次推送，在两台全新的机器（Ubuntu、Windows）上照着交接步骤走一遍：
-#   克隆 → setup（建 .venv，按 requirements.lock 装依赖）→ doctor（自检，用自带的一周库 data/）
-#   → test（采集、取数、运维、看板四组测试，含 MCP 7 个工具的实连；看板组用 Node 把全部 Parquet 经看板服务读一遍，
-#     与 Python 逐值对账）→ recheck（从头重新校验，结果要与发布那台机器逐字相同）
+# EAQS-db 自动验证（第二版计划 6.3 的二级证明；9.4 的「文档即测试」）
+# 每次推送，在两台全新的机器（Ubuntu、Windows）上照交接文档 docs/HANDOVER.md 走一遍：
+#   克隆 → 装 Python 3.13 和 Node 24、第一次 setup（文档「先准备」一节，人做的那几步）
+#   → 零智能代理 tools/zero_agent.py 原样执行文档「照着执行」一段：setup → doctor → test（采集、取数、运维、看板
+#     四组，含 MCP 7 个工具的实连、看板读数与 Python 逐值对账、零智能代理在全部故障码下的测试）→ recheck（从头重新
+#     校验，结果要与发布那台机器逐字相同）→ health。代理只会技能里的 5 条规则，不懂数据库；文档里的步骤和程序的
+#     输出有一处对不上，这一步就变红（本机复现：eaqs ci-local）。
 # 不用任何密钥，不向 tushare 取数（三级证明另做）。只读仓库内容。
 name: 自动验证
 
@@ -59,18 +61,12 @@ jobs:
         shell: bash
         run: printf '[disk]\nstop_gb = 1\n' > config/local.toml
 
-      - name: setup
+      - name: 第一次 setup（机器上有好几个 Python，用 EAQS_PYTHON 指定 3.13；建好 .venv 以后不再设）
         env:
           EAQS_PYTHON: ${{ steps.py.outputs.python-path }}
         run: ${{ matrix.eaqs }} setup
 
-      - name: doctor
-        run: ${{ matrix.eaqs }} doctor
-
-      - name: test
+      - name: 照 docs/HANDOVER.md 原样执行（零智能代理）
         env:
           EAQS_REQUIRE_NODE: "1"
-        run: ${{ matrix.eaqs }} test
-
-      - name: recheck
-        run: ${{ matrix.eaqs }} recheck
+        run: python tools/zero_agent.py docs/HANDOVER.md --block fresh
