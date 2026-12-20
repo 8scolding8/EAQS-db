@@ -80,7 +80,7 @@ class Serve(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             main(["--host", "0.0.0.0", "--data", str(DATA)])
 
-    def test_port_busy(self):
+    def test_E510_port_busy(self):
         """端口被占用：最后一行 EAQS HUMAN: E510，退出码 4，不碰数据根。"""
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))

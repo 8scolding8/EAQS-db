@@ -99,9 +99,18 @@ def legacy_root():
 
 
 def stop_gb():
-    value = setting("disk", "stop_gb")
+    """磁盘停线（GB）：环境变量 EAQS_STOP_GB ← 配置 disk.stop_gb。
+    环境变量给测试和 eaqs ci-local 用：它们只写临时目录，按 GitHub 上那台机器的设定用 1 GB（ops/testrun.py）。"""
+    value = os.environ.get("EAQS_STOP_GB")
+    if value is not None:
+        try:
+            value = float(value)
+        except ValueError:
+            raise ValueError("环境变量 EAQS_STOP_GB 应是正数（单位 GB）") from None
+    else:
+        value = setting("disk", "stop_gb")
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value < 100000:
-        raise ValueError("config 的 disk.stop_gb 应是正数（单位 GB）")
+        raise ValueError("config 的 disk.stop_gb（或环境变量 EAQS_STOP_GB）应是正数（单位 GB）")
     return value
 
 

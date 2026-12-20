@@ -51,7 +51,7 @@ class EntryTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("不认识的命令", r.stderr)
 
-    def test_relative_env_root_rejected(self):
+    def test_E401_relative_env_root_rejected(self):
         r = run("status", EAQS_DB_DIR="relative/db")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("须为绝对路径", r.stderr)

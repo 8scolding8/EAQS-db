@@ -1,0 +1,262 @@
+# EAQS-db 故障码表（第二版计划第十节）。唯一的一份：作业（eaqs job）、诊断（eaqs diagnose）、
+# 健康检查（eaqs health）按这里的码说话，故障手册和交接技能里的故障码表也从这里生成。
+#
+# 每一项：
+#   title     故障是什么
+#   auto      程序自动做的
+#   check     怎么查（只写真有的命令）
+#   fix       怎么解决
+#   escalate  什么时候找人
+#   first     第一次出现时作业怎么收尾：human（EAQS HUMAN，找人）、next（EAQS NEXT，照做一条命令）、
+#             warn（提醒，作业照常 EAQS OK，写进当日结论）、info（只记下）
+#
+# 升级规则（「连续几次」怎么数）写在 ops/faults.py，与 escalate 一致；改了这里要一起改那里和测试。
+# 每个码至少有一个故障注入测试：测试名以 test_E<码> 开头（tests/ops/test_errors_table.py 核对）。
+
+[E101]
+title = "tushare 令牌文件缺失或格式不对"
+auto = "不开始更新"
+check = "eaqs doctor"
+fix = "把令牌放进 secrets/tushare_token.txt（文件里只有一个令牌），或设环境变量 TUSHARE_TOKEN；不要把令牌发到聊天里"
+escalate = "立即"
+first = "human"
+
+[E102]
+title = "令牌无效、积分或权限不足（tushare 拒绝）"
+auto = "该接口本轮停用，其余表照常更新"
+check = "eaqs diagnose（列出接口和 tushare 原话）"
+fix = "核对 tushare 账号的积分和到期日"
+escalate = "立即"
+first = "human"
+
+[E110]
+title = "每分钟限流"
+auto = "等 61 秒重试，降低并发；表因为限流 3 次都没取成时，作业 10 分钟后整轮再试 1 次"
+check = "eaqs diagnose（调用日志里的限流次数）"
+fix = "不用处理"
+escalate = "限流本身不用；表因此没取成的按 E120 算（同一张表连续 3 次作业失败）"
+first = "info"
+
+[E111]
+title = "小时或每日额度用完"
+auto = "该接口停到解禁时间，后面的档自动补"
+check = "eaqs diagnose"
+fix = "等解禁"
+escalate = "同一张表连续 2 个交易日的晚档都额度用完"
+first = "warn"
+
+[E120]
+title = "网络不通或超时"
+auto = "每次调用重试 3 次；作业 10 分钟后整轮再试 1 次；仍失败留给下一档"
+check = "eaqs doctor --online"
+fix = "查这台机器的网络"
+escalate = "过了次日晨档仍失败（同一张表连续 3 次作业失败）"
+first = "warn"
+
+[E121]
+title = "tushare 服务端报错"
+auto = "同 E120，并记下 tushare 原话"
+check = "eaqs diagnose"
+fix = "等来源恢复"
+escalate = "同 E120"
+first = "warn"
+
+[E130]
+title = "返回的列与登记不符"
+auto = "该表不入库，其余表照常"
+check = "eaqs diagnose（列出多了、少了哪些列）"
+fix = "人核对 tushare 文档后改登记，走测试"
+escalate = "立即"
+first = "human"
+
+[E131]
+title = "取数完整性保护触发（重复页、尾行复核失败、分段条件未生效、返回日期越界等）"
+auto = "不入库，下一档重试"
+check = "eaqs diagnose"
+fix = "多数重试即好"
+escalate = "同一张表连续 2 次作业都触发"
+first = "warn"
+
+[E140]
+title = "数据还没出（迟到）"
+auto = "23:00 补档、次日晨档再取；看板标「延迟」"
+check = "eaqs status --table <表>；看板「更新与质量」页"
+fix = "等"
+escalate = "超过登记的发布滞后再加 1 个交易日（前一个交易日晚档就该有的数，今天晚档还没有）"
+first = "warn"
+
+[E141]
+title = "来源返回空"
+auto = "记为「请求过、来源为空」，不当作停更"
+check = "看板数据集详情页"
+fix = "不用处理"
+escalate = "不用"
+first = "info"
+
+[E150]
+title = "来源改了或撤了历史数据（超过阈值）"
+auto = "记修订，改前的值留底；一次更新里同一张表改动超过阈值时提醒"
+check = "看板数据集详情页的「来源与修订」"
+fix = "人看是否影响指标"
+escalate = "超阈值（阈值见 ops/faults.py 的 REVISION_LIMITS）"
+first = "human"
+
+[E200]
+title = "校验失败（行数骤降、主键重复、取值越界、交易日或期数缺失、列或类型不符、整天照抄前一天等）"
+auto = "该表标红并写原因，数据保留但标「校验未过」；不回滚、不换源"
+check = "eaqs status --table <表>；看板「更新与质量」页"
+fix = "eaqs refetch <表> --start <日期> --end <日期> 重取该段；仍不对由人判断是来源问题还是规则误报"
+escalate = "校验失败立即找人；提醒只进当日结论"
+first = "human"
+
+[E205]
+title = "来源不纯（tushare 目录里混入其他来源的行，或有没登记的目录）"
+auto = "判失败，停止对外发布（eaqs publish 拒绝）；跑前检查就发现时作业不更新；看板上显示不纯的文件"
+check = "eaqs doctor、eaqs diagnose（指出文件和行数）"
+fix = "人查是谁写入的，删掉混入的行后重新校验"
+escalate = "立即"
+first = "human"
+
+[E206]
+title = "来源登记表不合规"
+auto = "不更新、不入库、不换源"
+check = "eaqs sources"
+fix = "照报出的原因改 sources/registry.toml 或数据根里的 registry.local.toml"
+escalate = "立即"
+first = "human"
+
+[E207]
+title = "文件型来源入库失败（原文件或登记对不上）"
+auto = "其余数据集照常入库"
+check = "eaqs ingest 的输出"
+fix = "核对原文件和登记"
+escalate = "立即"
+first = "human"
+
+[E208]
+title = "换源命令没有执行"
+auto = "不换源"
+check = "换源命令的输出（eaqs failover status）"
+fix = "照输出改参数；换源必须有人批准"
+escalate = "立即"
+first = "human"
+
+[E300]
+title = "写锁被占（另一个更新正在跑）"
+auto = "等待后重试（作业最多等 60 分钟）"
+check = "eaqs health（显示占锁的进程）"
+fix = "等它跑完；进程已死则锁自动释放"
+escalate = "超过 1 小时"
+first = "info"
+
+[E301]
+title = "上次运行中途被杀或断电"
+auto = "下次从检查点续（先暂存后提交，原子写，不会留半个文件）"
+check = "eaqs doctor（报「上次没有完成」并给下一步命令）"
+fix = "照下一步命令做"
+escalate = "续跑失败"
+first = "next"
+
+[E310]
+title = "磁盘可用空间低于停线（默认 20 GB）"
+auto = "停止写入"
+check = "eaqs doctor"
+fix = "腾空间"
+escalate = "立即"
+first = "human"
+
+[E320]
+title = "数据文件损坏、被删、被改（与清单对不上）"
+auto = "作业停下，不更新、不重建看板"
+check = "eaqs verify（逐个文件算摘要，列出对不上的）"
+fix = "从备份恢复该文件，或向 tushare 重取该分区"
+escalate = "立即"
+first = "human"
+
+[E400]
+title = "Python 或依赖版本不符"
+auto = "不开始"
+check = "eaqs doctor"
+fix = "eaqs setup 重建环境"
+escalate = "重建失败"
+first = "next"
+
+[E401]
+title = "包结构不完整或配置写错"
+auto = "不开始"
+check = "eaqs doctor（指出缺什么）"
+fix = "重新拷贝或克隆整个文件夹；照提示改 config/local.toml"
+escalate = "立即"
+first = "human"
+
+[E500]
+title = "看板没刷新"
+auto = "作业结尾自动重建"
+check = "eaqs health"
+fix = "eaqs site build"
+escalate = "重建失败"
+first = "next"
+
+[E510]
+title = "MCP 连不上"
+auto = "无"
+check = "eaqs mcp --selftest"
+fix = "照看板「MCP 配置指南」的排查表：没重载、路径不对、令牌不对、端口被占"
+escalate = "排查表走完仍不行"
+first = "human"
+
+[E520]
+title = "定时器没触发"
+auto = "开机后补跑（定时器带 Persistent）"
+check = "eaqs health（报「上次作业是多久以前」）；eaqs timers status"
+fix = "eaqs timers install 重装定时器"
+escalate = "连续漏 2 次"
+first = "warn"
+
+[E530]
+title = "测试没通过（GitHub 上的自动验证变红）"
+auto = "无"
+check = "看是哪一步；本机 eaqs ci-local 复现"
+fix = "修好后再推送"
+escalate = "找写程序的人"
+first = "human"
+
+[E600]
+title = "隐私扫描命中（令牌、本机路径、邮箱等疑似泄露）"
+auto = "提交、推送、发布前的扫描拦住"
+check = "eaqs scan"
+fix = "改掉命中的地方；令牌泄露要立刻在 tushare 后台重置令牌并换文件；已推上去的要把仓库改私有并重建历史"
+escalate = "立即"
+first = "human"
+
+[E601]
+title = "超过发布上限（总大小 1 GB、单个文件 50 MB、日期跨度）"
+auto = "不发布"
+check = "eaqs publish --dry-run"
+fix = "缩小公开范围"
+escalate = "立即"
+first = "human"
+
+[E602]
+title = "发布核对不上，或重新校验的结果与库里存的不同"
+auto = "不发布，data/ 不替换"
+check = "eaqs publish 或 eaqs recheck 的输出"
+fix = "查清差异再发布"
+escalate = "立即"
+first = "human"
+
+[E603]
+title = "发布的前提不满足（换源中、更新没完成、数据根不对等）"
+auto = "不发布"
+check = "eaqs publish 的输出"
+fix = "照输出先做前一步"
+escalate = "立即"
+first = "human"
+
+[E900]
+title = "程序没认出的错误"
+auto = "该表本轮失败，其余表照常"
+check = "eaqs diagnose（列出原话）"
+fix = "找写程序的人"
+escalate = "立即"
+first = "human"

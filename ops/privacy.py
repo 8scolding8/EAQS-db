@@ -179,6 +179,8 @@ ALLOW = {
     "tests/site/test_guide.py": (r"C:\\Users\\某人\\anaconda3\\python.exe", r"C:\\Users\\某人\\Desktop\\EAQS-db\\eaqs.py",
                                  r"C:\\Program Files\\Python313\\python.exe", r"D:\\数据 库\\EAQS-db (2)\\eaqs.py",
                                  r"C:\\x\\y.py", "/home/u/EAQS-db/.venv/bin/python", "/home/u/EAQS-db/eaqs.py"),
+    # S7 定时器的测试：Windows 写法的包位置写不进 systemd 单元文件（编的）
+    "tests/ops/test_timers.py": ("C:/eaqs",),
 }
 # 不扫的：本文件（规则本身就写着这些字样）和它的测试（每条规则各有一个假样例，全是编的）；
 # 本机才有、不进仓库的目录

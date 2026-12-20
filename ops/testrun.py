@@ -6,6 +6,8 @@
 - 临时文件写在 runtime/tmp 和测试目录下的临时子目录，不写系统临时目录。
 - 子进程不带 TUSHARE_TOKEN，也不带外面设的 EAQS_* 变量；采集和运维测试的 EAQS_DB_DIR 指向一个
   空目录，万一有测试忘了指定临时数据根，也碰不到真实的库。
+- 测试只写临时目录，磁盘停线按 GitHub 上那台机器的设定用 1 GB（EAQS_STOP_GB=1），结果不随这台机器的磁盘余量变；
+  测停线本身的用例自己另设。
 """
 import argparse
 import os
@@ -35,7 +37,7 @@ def main(argv):
     tmp = paths.runtime("tmp")
     tmp.mkdir(parents=True, exist_ok=True)
     base = {k: v for k, v in os.environ.items() if k != "TUSHARE_TOKEN" and not k.startswith("EAQS_")}
-    base.update(TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp))
+    base.update(TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp), EAQS_STOP_GB="1")
     counts, failed = {}, []
     for suite in (list(SUITES) if a.suite == "all" else [a.suite]):
         env = dict(base)

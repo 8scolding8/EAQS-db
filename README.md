@@ -40,6 +40,23 @@ PATH 里没有合适的 Python 时，第一次用 Python 的完整路径运行 `
 
 自检类命令的最后一行只有三种：`EAQS OK …`（成功）、`EAQS NEXT: <一条命令>`（照做后重试）、`EAQS HUMAN: <故障码> <一句话>`（交给负责人）。
 
+## 无人值守：定时作业、健康检查、故障码
+
+每天按北京时间叫三次作业：20:00 晚档、23:00 补档、次日 08:30 晨档。程序自己算北京时间，不看这台机器的时区设置；休市日只补漏跑的交易日。定时作业只更新工作库，数据根是自带的一周库 `data/` 时不跑。
+
+| 命令 | 用途 |
+|---|---|
+| `eaqs job evening\|late\|morning` | 定时作业：跑前检查 → 更新（漏跑的交易日逐日补齐；网络、服务端、限流失败的表 10 分钟后整轮再试 1 次）→ 校验 → 看板没刷新就重建 → 写当日结论（数据根里的 `_status/today.txt`，三行，给推送用） |
+| `eaqs health` | 现在好不好：最近一次作业、定时作业按时没有、数据截至哪天、写锁、上次更新没完成、看板、磁盘、来源纯度、校验失败的表 |
+| `eaqs diagnose` | 出问题时看是哪一种：按故障码列出证据（tushare 原话、哪些表、多少次）、怎么查、怎么解决、什么时候找人 |
+| `eaqs timers install\|status\|remove\|print` | Linux（systemd 用户定时器），按包现在的位置生成，错过的开机后补跑；没登录也要触发时请管理员开 linger。Windows 上用任务计划程序在这三个时刻运行 `eaqs.cmd job …` |
+| `eaqs verify` | 逐个数据文件算摘要，与清单核对，找出被删、被改、损坏的文件 |
+| `eaqs ci-local` | 照 GitHub 自动验证的步骤在本机走一遍（复现变红） |
+
+作业的最后一行也只有这三种。提醒（限流、迟到、来源为空等）不改变 `EAQS OK`，跟在后面并写进当日结论，例如 `EAQS OK 晚档完成（提醒 1 条：E140）`。
+
+故障码只有一份：[`ops/errors.toml`](ops/errors.toml)，每个码写明是什么、程序自动做的、怎么查、怎么解决、什么时候找人；「连续几次才找人」的规则在 `ops/faults.py`。每个码至少有一个故障注入测试（测试名以 `test_E<码>` 开头，由 `tests/ops/test_errors_table.py` 核对）。`tests/ops/test_replay.py` 用模拟时钟回放两周（周末、元旦、连漏三档后开机补跑、限流、网络失败、数据迟到、返回列不符、额度用完），逐档核对最后一行。
+
 ## 来源：tushare 为准，可替换，不可混用
 
 | 角色 | 什么时候用 | 存在哪 | 编号写法 |
@@ -133,7 +150,8 @@ eaqs  eaqs.cmd  eaqs.py   启动器和唯一入口
 eaqs_db/                  采集、入库、校验、数据目录（路径都由 eaqs_db/paths.py 算）
 eaqs_api/                 只读取数和 MCP
 sources/                  来源登记表 registry.toml、tushare 权限表、文件型来源
-ops/                      准备环境、自检、测试、发布、重新校验、隐私扫描
+ops/                      准备环境、自检、测试、发布、重新校验、隐私扫描；定时作业、健康检查、诊断、定时器、
+                          文件核对；故障码表 errors.toml
 site/                     看板网页、读数模块 js/eaqs-data.js、第三方代码 vendor/（带许可证）
 tests/                    全部测试（engine 采集、api 取数、ops 运维、site 看板）
 启动看板.cmd              Windows 上双击打开本机看板（eaqs serve --open）

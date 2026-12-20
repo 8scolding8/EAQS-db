@@ -20,13 +20,28 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 准备和自检
   setup [--check]        按 requirements.lock 准备 Python 环境
   doctor [--online]      自检包结构、依赖、配置、数据、写锁、磁盘、令牌
-  test [engine|api|ops]  运行全部测试（采集、取数、运维三组）
+  test [engine|api|ops|site]
+                         运行全部测试（采集、取数、运维、看板四组）
 
 数据
   update [--morning]     每日更新（晚档；--morning 为晨档）
   backfill ...           全量或分批下载
+  refetch <表> --start <日期> --end <日期>
+                         重取一张 tushare 表的一段日子（校验失败时用）
   check                  校验并刷新状态（含来源纯度）
-  manifest | catalog | status | dashboard | migrate-snapshots
+  status [--table <表>]  刷新状态；加 --table 只看一张表的数据区间和校验结果
+  verify                 逐个数据文件算摘要，与清单核对（找出被删、被改、损坏的文件）
+  manifest | catalog | dashboard | migrate-snapshots
+
+无人值守（每天北京时间 08:30 晨档、20:00 晚档、23:00 补档）
+  job evening|late|morning
+                         定时作业：跑前检查 → 更新（漏跑的交易日逐日补齐，网络失败 10 分钟后再试）→ 校验
+                         → 重建看板 → 写当日结论（数据根里的 _status/today.txt，给推送用）
+  health                 一眼看现在好不好：最近一次作业、定时器按时没有、写锁、看板、磁盘
+  diagnose               出问题时看是哪一种：按故障码列出证据、怎么查、怎么办、什么时候找人（ops/errors.toml）
+  timers install|status|remove|print
+                         Linux（systemd）定时器：按包现在的位置生成，错过的开机后补跑
+  ci-local               照 GitHub 自动验证的步骤在本机走一遍（复现变红）
 
 来源（tushare 为准，可替换，不可混用）
   sources                核对来源登记表（sources/registry.toml 加数据根里的 registry.local.toml），
@@ -53,9 +68,10 @@ USAGE = """用法：eaqs <命令> [参数]      （Linux 用 ./eaqs，Windows �
 各命令的参数：eaqs <命令> --help
 """
 OPS = {"setup": "setup", "doctor": "doctor", "test": "testrun", "publish": "publish", "recheck": "recheck",
-       "scan": "privacy", "access": "access"}
+       "scan": "privacy", "access": "access", "job": "job", "health": "health", "diagnose": "diagnose",
+       "timers": "timers", "verify": "verify", "ci-local": "cilocal"}
 
-ENGINE = {"backfill", "update", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots",
+ENGINE = {"backfill", "update", "refetch", "catalog", "check", "manifest", "status", "dashboard", "migrate-snapshots",
           "ingest", "failover", "sources", "site"}
 
 

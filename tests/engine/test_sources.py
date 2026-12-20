@@ -204,7 +204,7 @@ class Gate(unittest.TestCase):
         self.assertEqual(reg.standby("daily"), ["tencent.daily"])
         self.assertEqual(reg.active(), sources.check().active())
 
-    def test_cli_stops_on_bad_registry(self):
+    def test_E206_cli_stops_on_bad_registry(self):
         from eaqs_db.__main__ import main
         bad = sources.RegistryError(["测试：不合规"])
         with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, EAQS_DB_DIR=root), \
@@ -384,7 +384,7 @@ class Pipeline(unittest.TestCase):
         # user 在 DuckDB 2.0.1 里不是保留字，不加引号也一样
         self.assertEqual(api.query("SELECT ts_code, close FROM user.demo_index ORDER BY ts_code")["rows"], got)
 
-    def test_purity_failures(self):
+    def test_E205_purity_failures(self):
         from eaqs_db.overview import manifest, status
         from eaqs_db.checks import check
         target = next((self.root / "raw/tushare/daily").glob("*.parquet"))

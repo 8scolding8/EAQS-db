@@ -36,6 +36,7 @@ class PathsTest(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         os.environ.pop("EAQS_DB_DIR", None)
+        os.environ.pop("EAQS_STOP_GB", None)  # eaqs test 给子进程设了 1 GB；这里测配置本身
         paths.config.cache_clear()
         self.addCleanup(paths.config.cache_clear)
 
@@ -100,6 +101,16 @@ class PathsTest(unittest.TestCase):
         for value in ("0", "-1", "true", '"20"'):
             with self.subTest(value=value):
                 self.write("local.toml", f"[disk]\nstop_gb = {value}\n")
+                with self.assertRaises(ValueError):
+                    paths.stop_gb()
+
+    def test_stop_line_env(self):
+        self.write("local.toml", "[disk]\nstop_gb = 20\n")
+        os.environ["EAQS_STOP_GB"] = "1"
+        self.assertEqual(paths.stop_bytes(), 1_000_000_000)  # 环境变量优先（eaqs test、ci-local 用）
+        for value in ("0", "-2", "nan", "inf", "abc", ""):
+            with self.subTest(value=value):
+                os.environ["EAQS_STOP_GB"] = value
                 with self.assertRaises(ValueError):
                     paths.stop_gb()
 

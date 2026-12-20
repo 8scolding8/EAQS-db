@@ -30,6 +30,8 @@ REQUIRED = ["eaqs.py", "eaqs", "eaqs.cmd", "requirements.lock", "config/eaqs.tom
             "site/vendor/hyparquet/index.js", "site/vendor/fzstd/index.mjs", "site/vendor/echarts/echarts.min.js",
             "site/vendor/fonts/oxanium-latin-wght-5.3.1.woff2",
             "ops/protocol.py", "ops/doctor.py", "ops/setup.py", "ops/testrun.py",
+            "ops/errors.toml", "ops/faults.py", "ops/job.py", "ops/health.py", "ops/diagnose.py", "ops/timers.py",
+            "ops/verify.py", "ops/cilocal.py",
             "tests/engine/run.py", "tests/api/run.py", "tests/ops/run.py", "tests/site/run.py"]
 DATA = ["raw/tushare", "catalog/tables.parquet", "catalog/fields.parquet",
         "_manifest/manifest.parquet", "_log/checks.json", "_status/status.json"]

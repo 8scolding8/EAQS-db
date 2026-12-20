@@ -168,7 +168,7 @@ class PublishTest(FakeHome, unittest.TestCase):
         # 公开库单独就能通过登记表核对（里面没有本机登记表）
         self.assertEqual(sorted(sources.check(root=t).datasets), ["eastmoney.cn_bond_10y"])
 
-    def test_recheck_matches_and_catches_changes(self):
+    def test_E602_recheck_matches_and_catches_changes(self):
         self.publish()
         for root in (self.target, self.src):
             with self.subTest(root=root.name):
@@ -181,8 +181,13 @@ class PublishTest(FakeHome, unittest.TestCase):
         problems, info = recheck.recheck(self.target)
         self.assertTrue(any("checks.json" in p and "daily" in p for p in problems), problems)
         self.assertIsNotNone(info["copy"])  # 对不上时复制品留着给人看
+        with mock.patch.dict(os.environ, EAQS_DB_DIR=str(self.target)), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            code = recheck.main([])
+        self.assertEqual(code, 4)
+        self.assertTrue(out.getvalue().strip().splitlines()[-1].startswith("EAQS HUMAN: E602"), out.getvalue())
 
-    def test_limits(self):
+    def test_E601_limits(self):
         r = self.refused(max_days=1)
         self.assertEqual(r.code, "E601")
         self.assertTrue(any("trade_cal" in d for d in r.detail), r.detail)
@@ -192,7 +197,7 @@ class PublishTest(FakeHome, unittest.TestCase):
             self.assertEqual(self.refused().code, "E601")
         self.assertFalse(self.target.exists())
 
-    def test_privacy_scan_blocks(self):
+    def test_E600_privacy_scan_blocks(self):
         (self.src / "_log/reports/note.txt").write_text(f"令牌 {TOKEN}，路径 {self.home / 'x'}\n", encoding="utf-8")
         save(self.src / "_log/state.json", {"note": f"{PRIVATE} 和 测试指数"})
         r = self.refused()
@@ -204,7 +209,7 @@ class PublishTest(FakeHome, unittest.TestCase):
         self.assertFalse(any(TOKEN[:12] in d for d in r.detail))  # 令牌连片段都不显示
         self.assertFalse(self.target.exists())
 
-    def test_preconditions(self):
+    def test_E603_E300_preconditions(self):
         save(self.src / "_log/failover.json", {"daily": dict(standby="tencent.daily", notice="测试")})
         self.assertEqual(self.refused().code, "E603")
         (self.src / "_log/failover.json").unlink()

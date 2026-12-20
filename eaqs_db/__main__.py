@@ -47,10 +47,16 @@ def parse(args=None):
         q.add_argument("--token-file",type=Path)
         q.add_argument("--legacy-root",type=Path)
         q.add_argument("--max-calls",type=int)
+    refetch=sub.add_parser("refetch",help="重取一张 tushare 表的一段日子（校验失败时用；等于 update --apis 表 --start --end）")
+    refetch.add_argument("api",help="接口名，如 daily")
+    refetch.add_argument("--start",type=date,required=True)
+    refetch.add_argument("--end",type=date,required=True)
     catalog=sub.add_parser("catalog",help="从实际分区生成表目录和字段目录")
     catalog.add_argument("--xlsx",type=Path,help="另存两页 Excel 目录，目标文件必须不存在")
-    for name in ["check","manifest","status","dashboard","migrate-snapshots"]:
+    for name in ["check","manifest","dashboard","migrate-snapshots"]:
         sub.add_parser(name)
+    st=sub.add_parser("status",help="刷新状态；加 --table 只看一张表的校验结果")
+    st.add_argument("--table",help="数据集编号，如 daily")
     site=sub.add_parser("site",help="生成看板网页要读的站点数据（数据根里的 _site/）")
     site.add_argument("action",choices=["build"])
     ingest=sub.add_parser("ingest",help="文件型来源入库（替代源、用户上传、备用源；按来源登记表）")
@@ -72,6 +78,10 @@ def parse(args=None):
     actions.add_parser("status")
     sub.add_parser("sources",help="核对来源登记表并列出非 tushare 数据集")
     a=p.parse_args(args)
+    if a.command=="refetch":
+        if a.api not in SPECS:
+            p.error("接口名未登记（refetch 只用于 tushare 的表）")
+        return parse(["update","--apis",a.api,"--start",a.start,"--end",a.end])
     if a.command=="ingest" and bool(a.datasets)==bool(a.all):
         p.error("写数据集编号，或者写 --all（二选一）")
     if a.command in ("update","backfill"):
@@ -156,6 +166,8 @@ def main(args=None):
         from .site import main as site_main
         return site_main(root)
     if a.command=="status":
+        if a.table:
+            return table_status(root,a.table)
         from .dashboard import render
         print(status(root)["summary"])
         render(root)
@@ -174,10 +186,19 @@ def main(args=None):
         counts=Counter(x["level"] for x in results.values())
         print(counts)
         return int(bool(counts["FAIL"]))
-    with Lock(root,timeout=getattr(a,"lock_timeout",0)):
-        if a.command=="manifest":
+    if a.command=="manifest":
+        with Lock(root):
             print("files",len(manifest(root)))
-            return 0
+        return 0
+    run=collect(root,a)
+    print(run)
+    return int(run["state"]!="done")
+
+
+def collect(root,a,now=None):
+    """update、backfill 的执行部分：等写锁、取数、入库、收尾，返回运行记录（多日补齐时是最后一天的）。
+    eaqs job 直接调它。now 是北京时间（模拟时钟用；平时 None，即现在）。写锁等不到抛 RuntimeError。"""
+    with Lock(root,timeout=getattr(a,"lock_timeout",0)):
         if a.command=="update" and not a.apis:
             a.names=[k for k in a.names if any((root/"raw/tushare"/k).glob("*.parquet"))]
             if not a.names:
@@ -197,7 +218,7 @@ def main(args=None):
             targets=[a.end]
             if a.command=="update" and not a.end:
                 from .schedule import latest_session,catch_up
-                a.end=latest_session(root,ts,a.morning)
+                a.end=latest_session(root,ts,a.morning,now)
                 targets=[a.end] if a.start or a.apis or a.force else catch_up(root,ts,a.end,a.morning,a.names)
                 if a.start and a.start>a.end:
                     raise SystemExit("起点晚于最近交易日")
@@ -215,8 +236,29 @@ def main(args=None):
                     break
         finally:
             budget.close()
-        print(run)
-        return int(run["state"]!="done")
+    return run
+
+
+def table_status(root,api):
+    """eaqs status --table <表>：这一张表的数据区间、校验结果和每条问题（规则、日期、原因）。只读。"""
+    from .files import load
+    checks=load(root/"_log/checks.json",{})
+    entry=next((t for t in load(root/"_status/status.json",{}).get("tables",[]) if t.get("api")==api),None)
+    if api not in checks and entry is None:
+        print(f"没有这张表：{api}（编号见看板的数据目录，或 eaqs sources）")
+        return 2
+    ck=checks.get(api,{})
+    print(f"{api}  {(entry or {}).get('name','')}")
+    if entry:
+        print(f"  数据：{entry.get('first_date') or '—'} 至 {entry.get('last_date') or '—'}，{entry.get('rows',0):,} 行，"
+              f"{entry.get('files',0)} 个文件；按发布规律应截至 {entry.get('expected_last') or '—'}")
+    level=ck.get("level","未校验")
+    print(f"  校验：{level}  {ck.get('reason','')}".rstrip())
+    for issue in ck.get("issues",[]):
+        if issue.get("level")!="OK":
+            print(f"    [{issue.get('level')}] {issue.get('rule')} {issue.get('period','')}：{issue.get('reason','')}")
+    print(f"EAQS OK status {api}：校验 {level}",flush=True)
+    return 0
 
 
 def sources_report(root,reg):
