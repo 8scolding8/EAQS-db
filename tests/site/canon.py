@@ -6,6 +6,12 @@
 - 文字（S）：两条流。头：每个值 5 字节 = 标记 'S' + UTF-8 字节数（4 字节小端），空值是 0 + 0；
   体：所有非空值的 UTF-8 字节首尾相接。摘要写成「头的 SHA-256:体的 SHA-256」。
 这样类型、空值、大整数、日期文字、小数的每一位都在摘要里：任何一个值不同，摘要就不同。
+
+取值直接读 Arrow 的缓冲区（有效位图、数据、偏移），用 numpy 拼字节，不调 pyarrow 的计算函数（fill_null、cast、
+drop_null 这些）。原因：12-20 在 GitHub 的 Windows 机器上实测，按 requirements.lock 从 PyPI 装的 pyarrow 21.0.0，
+fill_null 把一部分非空值也换成了填充值（与 CPU 指令集无关；Ubuntu 上、本机 Anaconda 版都正常），对账因此报了
+11 处不同，其实看板读数（Node）是对的。量具自己对不对，由 test_canon.py 与逐行写法逐列对照。
+分块的列逐块算、接着往同一个摘要里写，不先拼接。
 """
 import hashlib
 
@@ -15,6 +21,8 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 NAN = np.uint64(0x7FF8000000000000)
+NS = {"s": 1_000_000_000, "ms": 1_000_000, "us": 1_000, "ns": 1}  # 时间统一成纳秒要乘的数
+I64_MAX = int(np.iinfo(np.int64).max)
 
 
 def kind(t):
@@ -31,42 +39,82 @@ def kind(t):
     return "X:" + str(t)
 
 
+def chunks(arr):
+    """一列的各段：Array 就是一段，ChunkedArray 按块。字典编码的先还原成值（只这一处用 pyarrow 的 cast；
+    pq.read_table 默认不读出字典编码，平时走不到）。"""
+    parts = arr.chunks if isinstance(arr, pa.ChunkedArray) else [arr]
+    return [a.cast(a.type.value_type) if pa.types.is_dictionary(a.type) else a for a in parts]
+
+
+def valid_mask(a):
+    """这一段每行是否非空：从有效位图直接解出来（Arrow 的位图按位小端，从 a.offset 那一位起）。"""
+    n = len(a)
+    if a.null_count == 0:
+        return np.ones(n, dtype=bool)
+    bits = np.unpackbits(np.frombuffer(a.buffers()[0], dtype=np.uint8), bitorder="little")
+    return bits[a.offset: a.offset + n].astype(bool)
+
+
+def words(a):
+    """定宽 64 位一段的数据缓冲区原样（8 字节小端无符号）。空值格子里的内容不确定，用的时候按非空标记遮掉。"""
+    n = len(a)
+    buf = a.buffers()[1]
+    if buf is None or n == 0:
+        return np.zeros(n, dtype="<u8")
+    return np.frombuffer(buf, dtype="<u8", count=buf.size // 8)[a.offset: a.offset + n]
+
+
 def column(arr):
     """一列（Array 或 ChunkedArray）→ (类型, 空值个数, 摘要)。"""
-    if isinstance(arr, pa.ChunkedArray):
-        arr = arr.combine_chunks() if arr.num_chunks else pa.array([], type=arr.type)
-    if pa.types.is_dictionary(arr.type):
-        arr = arr.cast(arr.type.value_type)
     k = kind(arr.type)
-    n = len(arr)
-    valid = np.ones(n, dtype=bool) if arr.null_count == 0 else \
-        np.asarray(arr.is_valid().to_numpy(zero_copy_only=False), dtype=bool)
-    nulls = int(n - valid.sum())
+    nulls = 0
     if k in ("I", "T", "D"):
-        rec = np.zeros(n, dtype=[("t", "u1"), ("v", "<u8")])
-        rec["t"] = np.where(valid, ord(k), 0)
-        if k == "D":
-            f = np.asarray(arr.fill_null(0.0).to_numpy(zero_copy_only=False), dtype="<f8")
-            bits = f.view("<u8").copy()
-            bits[np.isnan(f)] = NAN
-        else:
-            ints = arr.cast(pa.timestamp("ns")).cast(pa.int64()) if k == "T" else arr
-            bits = np.asarray(ints.fill_null(0).to_numpy(zero_copy_only=False), dtype="<i8").view("<u8")
-        rec["v"] = np.where(valid, bits, np.uint64(0))
-        return k, nulls, hashlib.sha256(rec.tobytes()).hexdigest()
+        h = hashlib.sha256()
+        for a in chunks(arr):
+            n = len(a)
+            valid = valid_mask(a)
+            nulls += n - int(valid.sum())
+            bits = words(a)
+            if k == "T" and NS[a.type.unit] != 1:
+                times, f = bits.view("<i8"), NS[a.type.unit]
+                kept = times[valid]
+                if kept.size and (int(kept.max()) > I64_MAX // f or int(kept.min()) < -(I64_MAX // f)):
+                    raise ValueError(f"对账：时间换成纳秒超出 64 位整数（{a.type}）")
+                bits = (times * f).view("<u8")  # 空值格子里乘出来的数不用管，下面遮掉
+            elif k == "D":
+                bits = bits.copy()
+                bits[np.isnan(bits.view("<f8"))] = NAN
+            rec = np.zeros(n, dtype=[("t", "u1"), ("v", "<u8")])
+            rec["t"] = np.where(valid, ord(k), 0)
+            rec["v"] = np.where(valid, bits, np.uint64(0))
+            h.update(rec.tobytes())
+        return k, nulls, h.hexdigest()
     if k == "S":
-        raw = arr.cast(pa.large_binary())
-        offsets = np.frombuffer(raw.buffers()[1], dtype="<i8")[raw.offset: raw.offset + n + 1]
-        head = np.zeros(n, dtype=[("t", "u1"), ("n", "<u4")])
-        head["t"] = np.where(valid, ord("S"), 0)
-        head["n"] = np.where(valid, np.diff(offsets), 0)
-        kept = raw.drop_null() if nulls else raw
-        body = b""
-        if len(kept):
-            o = np.frombuffer(kept.buffers()[1], dtype="<i8")[kept.offset: kept.offset + len(kept) + 1]
-            data = kept.buffers()[2]
-            body = memoryview(data)[int(o[0]): int(o[-1])] if data is not None else b""
-        return k, nulls, hashlib.sha256(head.tobytes()).hexdigest() + ":" + hashlib.sha256(body).hexdigest()
+        head, body = hashlib.sha256(), hashlib.sha256()
+        for a in chunks(arr):
+            n = len(a)
+            if n == 0:
+                continue
+            valid = valid_mask(a)
+            nulls += n - int(valid.sum())
+            width = np.dtype("<i8" if pa.types.is_large_string(a.type) else "<i4")
+            ob = a.buffers()[1]
+            o = np.frombuffer(ob, dtype=width, count=ob.size // width.itemsize)[a.offset: a.offset + n + 1]
+            o = o.astype(np.int64)
+            sizes = np.diff(o)
+            rec = np.zeros(n, dtype=[("t", "u1"), ("n", "<u4")])
+            rec["t"] = np.where(valid, ord("S"), 0)
+            rec["n"] = np.where(valid, sizes, 0)
+            head.update(rec.tobytes())
+            data = a.buffers()[2]
+            if data is None or o[-1] == o[0]:
+                continue
+            if not sizes[~valid].any():  # 空值格子不占字节（常见情形）：这一整段就是非空值首尾相接
+                body.update(memoryview(data)[int(o[0]): int(o[-1])])
+            else:  # Arrow 允许空值格子里留着字节：只取非空值的
+                raw = np.frombuffer(data, dtype=np.uint8, count=data.size)[int(o[0]): int(o[-1])]
+                body.update(raw[np.repeat(valid, sizes)].tobytes())
+        return k, nulls, head.hexdigest() + ":" + body.hexdigest()
     raise ValueError(f"对账不支持的类型：{arr.type}")
 
 
@@ -108,7 +156,7 @@ def query(root, detail, start=None, end=None, codes=None, fields=None, limit=200
         if code and codes:
             mask = both(pc.is_in(t[code], value_set=pa.array(codes, type=t.schema.field(code).type)))
         if mask is not None:
-            t = t.filter(pc.fill_null(mask, False))
+            t = t.filter(mask)  # 条件是空值的行不要：filter 默认就这样，与原来先 fill_null(…, False) 相同；不用 fill_null 的原因见模块说明
         present = [c for c in need if c in t.column_names]
         t = t.select(present)
         for c in need:
