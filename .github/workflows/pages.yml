@@ -1,0 +1,63 @@
+# EAQS-db 公开网站（第二版计划 6.1；6.3 的一级证明：网站能用，数据文件和看板能整体搬走）
+# 把看板网页 site/ 和自带的一周库 data/ 原样放上 GitHub Pages：网页在根目录，一周库在 data/（与 eaqs serve 的布局相同）。
+# 网页是纯静态的：浏览器直接读 data/ 里的站点数据和 Parquet 文件（分段读；服务器不支持时自动整文件读）。
+# main 分支上的「自动验证」两台机器都过了才发布那一次提交；也可以手动触发。不用任何密钥，只读仓库内容。
+# 第一次用之前，要在仓库设置的 Pages 里把来源（Source）设为 GitHub Actions。
+name: 公开网站
+
+on:
+  workflow_run:
+    workflows: ["自动验证"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 关掉换行转换（数据文件按原样检出）
+        run: git config --global core.autocrlf false
+
+      - name: 克隆（自动验证通过的那一次提交）
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: 检查 Pages 已开启
+        uses: actions/configure-pages@v6
+
+      - name: 拼网站：网页在根目录，一周库在 data/
+        run: |
+          mkdir _pages
+          cp -R site/. _pages/
+          cp -R data _pages/data
+          test -f _pages/index.html && test -f _pages/data/_site/index.json
+          du -sh _pages
+          find _pages -type f | wc -l
+
+      - name: 打包
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _pages
+
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v5

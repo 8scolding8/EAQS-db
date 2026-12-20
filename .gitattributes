@@ -4,6 +4,7 @@
 # 数据文件按二进制处理，不做换行转换，否则清单里的摘要在另一个系统上对不上。
 *.parquet binary
 *.sqlite binary
+*.woff2 binary
 *.png binary
 *.jpg binary
 *.xlsx binary

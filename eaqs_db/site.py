@@ -8,6 +8,7 @@
 - _site/tables/<编号>.json：详情页的元数据：概览、来源、历史区间、更新频率、最近一次更新和检查、字段、
   文件（路径、大小、行数、起止日、SHA-256）、形态和控件、修订和换源。
 - _site/samples/<编号>.json：最新 10 行真实数据。它是来源数据的摘录，隐私扫描按来源数据扫（ops/privacy.py）。
+tushare 表的官网文档链接取自 sources/tushare_docs.json（接口名 → 文档编号）。
 
 数据形态（我定，4.4 节；由数据目录里已有的登记项推出，190 张 tushare 表不用补登记）：
   snapshot  快照、名单：取法是 snapshot，或没有日期列。没有日期控件，样例是前 10 行
@@ -32,6 +33,16 @@ OHLC = ("open", "high", "low", "close")
 SAMPLE_ROWS = 10
 MAX_SAFE = 2 ** 53 - 1  # 超过它的整数写成文字，浏览器里的数才不会被改
 VERSION = 1
+DOC_URL = "https://tushare.pro/document/2?doc_id={}"
+
+
+def _docs():
+    """tushare 接口名 → 官网文档编号（sources/tushare_docs.json；出处写在文件里）。"""
+    from .paths import HOME
+    path = HOME / "sources" / "tushare_docs.json"
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("doc_id") or {}
 
 
 def _text(v):
@@ -209,6 +220,7 @@ def build(root, out=None):
     checks = load(root / "_log/checks.json", {}) or {}
     receipts = _receipts(root)
     revisions = _revisions(root)
+    docs = _docs()
     by_status = {t["api"]: t for t in status.get("tables") or []}
     failover = {f.get("api"): f for f in status.get("failover") or [] if isinstance(f, dict)}
 
@@ -235,6 +247,7 @@ def build(root, out=None):
         st = by_status.get(api) or {}
         level = check.get("level") or st.get("check") or "—"
         levels[level] += 1
+        reason = check.get("reason") or st.get("check_detail") or ""
         group = [p.strip() for p in (meta.get("group") or "其他").split("/") if p.strip()]
         entry = dict(
             id=api, name=meta.get("name"), group=group, role=meta.get("role"), source=meta.get("source"),
@@ -243,11 +256,16 @@ def build(root, out=None):
             last=meta.get("last_date"), rows=meta.get("rows") or 0, files=len(files),
             bytes=sum(f["bytes"] for f in files), check=level, visibility=meta.get("visibility"),
             fields=len(mine), failover=bool(failover.get(api)))
+        if level not in ("OK", "未下载") and reason:
+            entry["why"] = reason  # 提醒、失败的原因原文（目录和「更新与质量」页直接显示，不用再读详情）
+        if meta.get("backup") and meta["backup"] != "无":
+            entry["backup"] = meta["backup"]  # 登记的备用源（待命，平时不用；「来源一览」页列出）
         entries.append(entry)
         search[api] = [[f["field"], f.get("meaning") or ""] for f in mine]
         detail = dict(
             version=VERSION, id=api, entry=entry, catalog=meta, shape=shape, fields=mine, files=files,
-            check=dict(level=level, reason=check.get("reason") or st.get("check_detail") or "",
+            doc=DOC_URL.format(docs[api]) if meta.get("source_id") == "tushare" and api in docs else None,
+            check=dict(level=level, reason=reason,
                        issues=check.get("issues") or [], expected_last=check.get("expected_last"),
                        empty_units=check.get("empty_units"), checked_utc=meta.get("checked_utc")),
             update=receipts.get(api), backfill=st.get("backfill"), revisions=revisions.get(api),

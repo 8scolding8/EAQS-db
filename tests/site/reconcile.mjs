@@ -102,7 +102,7 @@ async function queries(db, items) {
     // 每列的类型照这张表第一个文件的元数据（与 Python 一侧各自独立地判断）
     const meta = await db.table(q.id)
     const first = meta.files.find(f => f.rows > 0)
-    const md = await parquetMetadataAsync(db.open(first.path, first.bytes))
+    const md = await parquetMetadataAsync(await db.open(first.path, first.bytes))
     const kinds = Object.fromEntries(md.schema.slice(1).map(e => [e.name, kindOf(e)]))
     out.push({
       id: q.id, total: r.total, truncated: r.truncated, files: r.files, mode: r.mode, rows: r.rows.length,

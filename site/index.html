@@ -6,13 +6,46 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05101a">
 <title>EAQS-db 数据库看板</title>
-<link rel="stylesheet" href="css/base.css">
+<link rel="icon" href="data:,">
+<link rel="preload" href="vendor/fonts/oxanium-latin-wght-5.3.1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<main id="app"><p>正在读取站点数据…</p></main>
-<noscript>看板需要启用 JavaScript。</noscript>
-<footer>一周试跑数据，仅用于展示数据库格式和看板；数据来自 tushare 等来源，版权归来源方。</footer>
+<a class="skip" href="#main">跳到正文</a>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span>EAQS-db</span><span class="sub">数据库看板</span></div>
+    <nav class="nav" aria-label="主导航">
+      <a href="#/" data-nav="catalog"><span class="ni" data-icon="catalog"></span>数据目录</a>
+      <a href="#/" data-nav="table" class="sub" hidden><span class="ni" data-icon="table"></span><span class="cur"></span></a>
+      <a href="#/quality" data-nav="quality"><span class="ni" data-icon="quality"></span>更新与质量</a>
+      <a href="#/sources" data-nav="sources"><span class="ni" data-icon="sources"></span>来源一览</a>
+      <a href="#/mcp" data-nav="mcp"><span class="ni" data-icon="plug"></span>MCP 配置指南</a>
+    </nav>
+    <div class="side-foot">
+      <span class="tag-q">一周试跑</span>
+      <span>数据截至 <b class="num" data-fill="end">—</b></span>
+      <span>一次性快照，不自动刷新</span>
+    </div>
+  </aside>
+  <header class="topbar">
+    <span class="brand"><span class="mark" aria-hidden="true"></span>EAQS-db</span>
+    <span class="tb-end">截至 <b class="num" data-fill="end">—</b></span>
+  </header>
+  <main id="main" tabindex="-1"><p class="loading">正在读取站点数据…</p></main>
+  <nav class="tabbar" aria-label="主导航（窄屏）">
+    <a href="#/" data-nav="catalog"><span class="ni" data-icon="catalog"></span>目录</a>
+    <a href="#/quality" data-nav="quality"><span class="ni" data-icon="quality"></span>质量</a>
+    <a href="#/sources" data-nav="sources"><span class="ni" data-icon="sources"></span>来源</a>
+    <a href="#/mcp" data-nav="mcp"><span class="ni" data-icon="plug"></span>MCP</a>
+  </nav>
+</div>
+<footer class="foot">一周试跑数据，仅用于展示数据库格式和看板；数据来自 tushare 等来源，版权归来源方。</footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<noscript><p class="noscript">看板需要启用 JavaScript。</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

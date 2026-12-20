@@ -63,7 +63,8 @@ class Build(unittest.TestCase):
 
     def test_relative_paths_only(self):
         """生成物里没有盘符、家目录、反斜杠路径；文件路径都是数据根里的相对路径，且文件存在。"""
-        bad = re.compile(r"[A-Za-z]:[\\/]|/home/|/Users/|\\\\")
+        # 盘符的写法与隐私扫描（ops/privacy.py）相同：前面是字母的不算（https:// 里的 s:/ 不是盘符）
+        bad = re.compile(r"(?<![A-Za-z\\])[A-Za-z]:[\\/]|/home/|/Users/|\\\\")
         for rel, raw in tree_bytes(self.out).items():
             if rel.startswith("samples/"):
                 continue  # 样例是来源数据的摘录，由隐私扫描按来源数据扫
@@ -131,6 +132,40 @@ class Build(unittest.TestCase):
         summary = build(DATA, out)
         self.assertEqual(summary["removed"], 2)
         self.assertFalse((out / "tables" / "gone.json").exists())
+
+    def test_doc_links(self):
+        """tushare 表的详情带官网文档链接（编号取自 sources/tushare_docs.json，190 张都有）；其他来源的没有。"""
+        docs = json.loads((HOME / "sources/tushare_docs.json").read_text("utf-8"))["doc_id"]
+        self.assertEqual(self.detail("daily")["doc"], "https://tushare.pro/document/2?doc_id=27")
+        tushare = 0
+        for entry in self.index["tables"]:
+            d = self.detail(entry["id"])
+            if entry["source_id"] == "tushare":
+                tushare += 1
+                self.assertIn(entry["id"], docs, entry["id"])
+                self.assertEqual(d["doc"], f"https://tushare.pro/document/2?doc_id={docs[entry['id']]}")
+            else:
+                self.assertIsNone(d["doc"], entry["id"])
+        self.assertEqual(tushare, 190)
+
+    def test_why_and_backup(self):
+        """目录行上的 why（提醒、失败的原因原文，与详情里的相同）和 backup（登记的备用源，「无」不写）。"""
+        import pyarrow.parquet as pq
+        catalog = {t["api"]: t for t in pq.read_table(DATA / "catalog/tables.parquet").to_pylist()}
+        for entry in self.index["tables"]:
+            with self.subTest(api=entry["id"]):
+                reason = self.detail(entry["id"])["check"]["reason"]
+                if entry["check"] in ("OK", "未下载") or not reason:
+                    self.assertNotIn("why", entry)
+                else:
+                    self.assertEqual(entry["why"], reason)
+                backup = catalog[entry["id"]].get("backup")
+                if backup and backup != "无":
+                    self.assertEqual(entry["backup"], backup)
+                else:
+                    self.assertNotIn("backup", entry)
+        warned = [e for e in self.index["tables"] if e["check"] not in ("OK", "未下载")]
+        self.assertTrue(warned and all(e.get("why") for e in warned), "提醒、失败的表都要写原因")
 
     def test_summary(self):
         s = self.index["summary"]

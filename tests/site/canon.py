@@ -79,8 +79,8 @@ def file(path):
 
 
 def query(root, detail, start=None, end=None, codes=None, fields=None, limit=20000):
-    """与 eaqs-data.js 的 Database.query 同样的取数（挑文件 → 过滤 → 按日期、代码稳定排序 → 截断），
-    返回 (摘要, 总行数, 是否截断, 列名)。"""
+    """与 eaqs-data.js 的 Database.query 同样的取数（挑文件 → 过滤 → 按完整主键稳定排序 → 截断；
+    默认字段是业务字段），返回 (摘要, 总行数, 是否截断, 列名)。"""
     shape = detail["shape"]
     date, code = shape["date"], shape["code"]
     files = [f for f in detail["files"] if f["rows"]]
@@ -92,7 +92,9 @@ def query(root, detail, start=None, end=None, codes=None, fields=None, limit=200
         wanted = list(dict.fromkeys(c for c in [date, code, *fields] if c))
         columns = [c for c in wanted if c in names]
     else:
-        columns = names
+        columns = [c for c in names if c not in ("_src", "_fetched_utc") and not c.startswith("_p_")]
+    key = [k for k in shape["key"] if k in names]
+    need = list(dict.fromkeys([*columns, *key]))  # 排序要用主键，主键列不在结果里也要读
     parts = []
     for f in files:
         t = pq.read_table(root / f["path"])
@@ -107,19 +109,19 @@ def query(root, detail, start=None, end=None, codes=None, fields=None, limit=200
             mask = both(pc.is_in(t[code], value_set=pa.array(codes, type=t.schema.field(code).type)))
         if mask is not None:
             t = t.filter(pc.fill_null(mask, False))
-        present = [c for c in columns if c in t.column_names]
+        present = [c for c in need if c in t.column_names]
         t = t.select(present)
-        for c in columns:
+        for c in need:
             if c not in present:
                 t = t.append_column(c, pa.nulls(t.num_rows))
-        parts.append(t.select(columns))
+        parts.append(t.select(need))
     if parts:
         t = pa.concat_tables(parts, promote_options="default")
     else:  # 一个文件都没挑中：列的类型照这张表第一个文件
         schema = pq.read_schema(root / detail["files"][0]["path"])
-        t = pa.table({c: pa.array([], type=schema.field(c).type) for c in columns})
-    if date:
-        keys = [(date, "ascending")] + ([(code, "ascending")] if code else [])
-        t = t.take(pc.sort_indices(t, sort_keys=keys, null_placement="at_end"))
+        t = pa.table({c: pa.array([], type=schema.field(c).type) for c in need})
+    if key:
+        t = t.take(pc.sort_indices(t, sort_keys=[(k, "ascending") for k in key], null_placement="at_end"))
+    t = t.select(columns)
     total = t.num_rows
     return table(t.slice(0, limit)), total, total > limit, columns

@@ -1,0 +1,267 @@
+// 看板网页的公共部件：建节点、图标、标签、提示、复制、格式化、播报。
+// 视觉规则见 qe/数据库建设/S5/设计简报.md（沿用冰蓝·荧光黄体系）。
+
+/** 建一个节点。attrs：class、普通属性；on 开头且值是函数的挂事件；值为 false、null、undefined 的不写。 */
+export function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v === false || v === null || v === undefined) continue
+    if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v)
+    else if (k === 'dataset') Object.assign(node.dataset, v)
+    else node.setAttribute(k, v === true ? '' : String(v))
+  }
+  // 代码、字段名、接口名不让浏览器的自动翻译改（翻成别的字就对不上了）
+  if (tag === 'code' || tag === 'pre' || /(^|\s)tid(\s|$)/.test(attrs?.class ?? '')) node.setAttribute('translate', 'no')
+  append(node, children)
+  return node
+}
+
+export function append(node, children) {
+  for (const c of children.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)))
+  }
+  return node
+}
+
+// 1.5px 描边的内联图标（DESIGN.md：不用 emoji 和文字符号当图标）
+const PATHS = {
+  ok: '<circle cx="8" cy="8" r="6.25" fill="currentColor" stroke="none"/><path class="k" d="M5.2 8.2l1.9 1.9 3.8-4"/>',
+  warn: '<path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.2M8 11.4v.2"/>',
+  fail: '<path d="M5.4 1.9h5.2l3.7 3.7v5.2l-3.7 3.7H5.4l-3.7-3.7V5.6z"/><path d="M6 6l4 4M10 6l-4 4"/>',
+  none: '<circle cx="8" cy="8" r="6" stroke-dasharray="2.2 2"/>',
+  pause: '<circle cx="8" cy="8" r="6.25"/><path d="M6.6 5.6v4.8M9.4 5.6v4.8"/>',
+  search: '<circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4l3.4 3.4"/>',
+  copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/>',
+  download: '<path d="M8 2.5v7.5M4.8 7l3.2 3.2L11.2 7M3 13.5h10"/>',
+  chart: '<path d="M2.5 13.5h11"/><path d="M3.5 11l3-3.5 2.5 2 4-5"/>',
+  link: '<path d="M9.5 2.5h4v4M13.5 2.5L7.5 8.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/>',
+  right: '<path d="M6 3.5l4.5 4.5L6 12.5"/>',
+  down: '<path d="M3.5 6l4.5 4.5L12.5 6"/>',
+  info: '<circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v3.6M8 5.2v.2"/>',
+  catalog: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6.2h11M6.2 6.2v7.3"/>',
+  table: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/>',
+  quality: '<path d="M8 1.8l5 2v4.1c0 3-2.1 5.2-5 6.3-2.9-1.1-5-3.3-5-6.3V3.8z"/><path d="M5.6 8.1l1.7 1.7 3.2-3.3"/>',
+  sources: '<circle cx="4" cy="4" r="1.8"/><circle cx="12" cy="4" r="1.8"/><circle cx="8" cy="12.2" r="1.8"/><path d="M5.2 5.4l2 5M10.8 5.4l-2 5"/>',
+  plug: '<path d="M6 2.5v3M10 2.5v3M4 5.5h8v2.2a4 4 0 0 1-8 0z"/><path d="M8 11.7v2"/>',
+  play: '<path d="M5 3.2l7.5 4.8L5 12.8z"/>',
+  close: '<path d="M4 4l8 8M12 4l-8 8"/>',
+  menu: '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>',
+  filter: '<path d="M2.5 3.5h11l-4.3 5v4.5l-2.4-1.2V8.5z"/>',
+}
+
+const ICONS = new Map()  // 每种图标只解析一次，之后复制（目录一页要画两三百个）
+
+/** 图标（装饰性的，读屏跳过；有意义的地方旁边总有文字）。 */
+export function icon(name, cls = '') {
+  const key = `${name}|${cls}`
+  let svg = ICONS.get(key)
+  if (!svg) {
+    const t = document.createElement('template')
+    t.innerHTML = `<svg class="ic ${cls}" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${PATHS[name] ?? ''}</svg>`
+    svg = document.importNode(t.content.firstElementChild, true)  // 先导入本页，之后复制出来的不用再跨文档搬
+    ICONS.set(key, svg)
+  }
+  return svg.cloneNode(true)
+}
+
+/** 校验结果标签：图标 + 文字，不单靠颜色。 */
+export const LEVELS = {
+  OK: { label: '通过', icon: 'ok', cls: 'ok' },
+  WARN: { label: '提醒', icon: 'warn', cls: 'warn' },
+  FAIL: { label: '失败', icon: 'fail', cls: 'fail' },
+  未下载: { label: '没有数据', icon: 'none', cls: 'none' },
+}
+
+export function levelPill(level, freq) {
+  if (level === 'OK' && freq === '停更') return el('span', { class: 'pill stop' }, icon('pause'), '已停更')
+  const l = LEVELS[level] ?? { label: level || '—', icon: 'none', cls: 'none' }
+  return el('span', { class: `pill ${l.cls}` }, icon(l.icon), l.label)
+}
+
+/** 来源标签：主源写 tushare（实线框）；替代源、用户上传、备用源写角色名（虚线框：非 tushare 的数据多看一眼）。 */
+export function rolePill(entry) {
+  if (entry.source_id === 'tushare') return el('span', { class: 'src' }, 'tushare')
+  return el('span', { class: 'src alt', title: entry.source ?? '' }, entry.role || '其他来源')
+}
+
+let tips = 0
+/** ⓘ 提示：原生弹出层（鼠标悬停、键盘回车、触屏点按都能打开）。label 是按钮的可访问名。 */
+export function tip(text, label = '说明') {
+  const id = `tip-${++tips}`
+  const box = el('div', { id, popover: 'auto', class: 'tipbox', role: 'tooltip' }, text)
+  // aria-describedby：读屏不用打开也能听到说明（隐藏的说明照样算进描述）
+  const button = el('button', { type: 'button', class: 'tip', popovertarget: id, 'aria-label': label, 'aria-describedby': id }, icon('info'))
+  box.addEventListener('toggle', e => {
+    if (e.newState !== 'open') return
+    const r = button.getBoundingClientRect()
+    const w = Math.min(320, window.innerWidth - 16)
+    box.style.width = `${w}px`
+    box.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8))}px`
+    const below = r.bottom + 8
+    box.style.top = `${below}px`
+    const h = box.getBoundingClientRect().height
+    if (below + h > window.innerHeight - 8 && r.top - h - 8 > 8) box.style.top = `${r.top - h - 8}px`
+  })
+  let timer
+  button.addEventListener('mouseenter', () => {
+    if (!matchMedia('(hover: hover)').matches) return
+    clearTimeout(timer)
+    timer = setTimeout(() => { if (!box.matches(':popover-open')) box.showPopover() }, 250)
+  })
+  button.addEventListener('mouseleave', () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => { if (box.matches(':popover-open') && !box.matches(':hover')) box.hidePopover() }, 200)
+  })
+  box.addEventListener('mouseleave', () => { if (box.matches(':popover-open')) box.hidePopover() })
+  return [button, box]
+}
+
+/** 放不下、要在容器里横滑的表格：让键盘也能滑（可聚焦，读屏念得出是哪张表）；放得下的不占 Tab 位。 */
+export function scrollables(root = document) {
+  // 先把所有容器量完再改属性：读写交替会让浏览器每读一次都重新排版
+  const boxes = [...root.querySelectorAll('.tw')]
+  const wide = boxes.map(box => box.scrollWidth > box.clientWidth + 1)
+  boxes.forEach((box, i) => {
+    const scroll = wide[i]
+    if (scroll && !box.hasAttribute('tabindex')) {
+      const name = box.querySelector('caption')?.textContent || box.closest('section')?.querySelector('h2')?.textContent || '表格'
+      box.tabIndex = 0
+      box.setAttribute('role', 'region')
+      box.setAttribute('aria-label', `${name}（可横向滚动）`)
+    } else if (!scroll && box.hasAttribute('tabindex')) {
+      for (const a of ['tabindex', 'role', 'aria-label']) box.removeAttribute(a)
+    }
+  })
+}
+
+/**
+ * 重画一块内容时保住键盘焦点：重画前记下焦点在哪个控件（id，或 data-focus），重画后放回同一个控件。
+ * render 可以是异步的：同步部分画完就放回一次，异步结束后再确认一次。放不回去（控件没了）时焦点给 fallback。
+ */
+export function keepFocus(box, render, fallback = null) {
+  const a = document.activeElement
+  const inside = box && a && a !== box && box.contains(a)
+  const key = !inside ? null : a.id ? `#${CSS.escape(a.id)}` : a.dataset.focus ? `[data-focus="${CSS.escape(a.dataset.focus)}"]` : null
+  const out = render()
+  if (inside) {
+    const back = () => {
+      if (box.contains(document.activeElement) && document.activeElement !== box) return
+      const target = (key && box.querySelector(key)) || (fallback && document.querySelector(fallback))
+      if (target && !target.disabled) target.focus({ preventScroll: true })
+    }
+    back()
+    if (out && typeof out.then === 'function') out.then(back, () => {})
+  }
+  return out
+}
+
+/**
+ * 等这一帧画出来再往下做。点击后先让看得见的反馈（按下的按钮、「正在读…」）出来，再做几十上百毫秒的活
+ * （取数、画图），点击的响应就不被这些活拖住（S5 实测）。
+ */
+export const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
+
+/** 读屏播报（页面上不另显示）。 */
+export function announce(message) {
+  const live = document.getElementById('live')
+  if (!live) return
+  live.textContent = ''
+  setTimeout(() => { live.textContent = message }, 30)
+}
+
+/** 复制到剪贴板；按钮上写「已复制」两秒。 */
+export async function copy(text, button) {
+  let ok = false
+  try {
+    await navigator.clipboard.writeText(text)
+    ok = true
+  } catch {
+    const area = el('textarea', { class: 'sr', 'aria-hidden': 'true' })
+    area.value = text
+    document.body.append(area)
+    area.select()
+    try { ok = document.execCommand('copy') } catch { ok = false }
+    area.remove()
+  }
+  if (button) {
+    const label = button.querySelector('.lbl')
+    const before = label?.textContent
+    if (label) label.textContent = ok ? '已复制' : '复制失败'
+    button.classList.toggle('done', ok)
+    setTimeout(() => { if (label) label.textContent = before; button.classList.remove('done') }, 2000)
+  }
+  announce(ok ? '已复制' : '复制失败，请手动选中文字复制')
+  return ok
+}
+
+/** 下载一段文字（导出 CSV 用）。 */
+export function download(name, text, type = 'text/csv;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = el('a', { href: url, download: name, class: 'sr' })
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+// ---- 格式化（数字等宽、右对齐由样式管；这里只管写法） ----
+
+// 格式器建一次反复用：每次调 toLocaleString(…, 选项) 都要新建一个，S5 实测每次约 0.12 毫秒，复用约 0.002 毫秒
+const NUM = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 })
+const INT = new Intl.NumberFormat('en-US')
+
+export function num(n) {
+  if (n === null || n === undefined || n === '') return '—'
+  if (typeof n === 'bigint') return INT.format(n)
+  const x = Number(n)
+  return Number.isFinite(x) ? NUM.format(x) : '—'
+}
+
+/** 字节数：十进制；B 写整数，其余两位小数（同状态页）。 */
+export function bytes(b) {
+  if (b === null || b === undefined) return '—'
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  let x = Number(b)
+  let i = 0
+  while (x >= 1000 && i < units.length - 1) { x /= 1000; i++ }
+  return i === 0 ? `${x}\u00a0B` : `${x.toFixed(2)}\u00a0${units[i]}`   // 数和单位之间不断行
+}
+
+/** 时刻一律按 UTC 写（同状态页，不换时区）。 */
+export function utc(stamp) {
+  if (!stamp) return '—'
+  const s = String(stamp)
+  const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/.exec(s)
+  return m ? `${m[1]} ${m[2]} UTC` : s
+}
+
+export function secs(s) {
+  if (s === null || s === undefined) return '—'
+  const x = Math.round(Number(s))
+  if (x < 60) return `${x} 秒`
+  return `${Math.floor(x / 60)} 分 ${String(x % 60).padStart(2, '0')} 秒`
+}
+
+/** 8 位日期 → 2026-12-07；6 位 → 2026-12；其余原样。 */
+export function day(v) {
+  if (!v) return '—'
+  const s = String(v)
+  if (/^\d{8}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`
+  if (/^\d{6}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4)}`
+  return s
+}
+
+/** 骨架（与最终内容同尺寸的占位）。 */
+export function skeleton(lines = 3, cls = '') {
+  return el('div', { class: `skel ${cls}`, 'aria-hidden': 'true' },
+    Array.from({ length: lines }, (_, i) => el('span', { style: `width:${[92, 78, 64, 85, 70][i % 5]}%` })))
+}
+
+/** 一处读取失败的说明，带重试按钮。 */
+export function failure(message, retry) {
+  return el('div', { class: 'note bad', role: 'alert' },
+    icon('fail'), el('span', {}, message),
+    retry ? el('button', { type: 'button', class: 'btn sm', onclick: retry }, '重试') : null)
+}

@@ -7,18 +7,28 @@
  *
  * - 分段读（HTTP Range）：只取用到的列。服务器不支持分段（回 200）、分段请求出错或回来的长度不对时，
  *   自动改为整文件读，结果不变（stats.mode 记下用的是哪种，stats.fallback 记下为什么改）。
- * - 取数（query）：先按清单里每个文件的起止日挑文件，再用读数库的过滤条件（日期区间、代码）取行，
- *   按日期、代码排序（同一天同一代码保持文件里的顺序）。
+ * - 取数（query）：与取数函数 eaqs_api.get_data 同一套规则（页面上给的 Python 代码取到的数与页面相同）：
+ *   先按清单里每个文件的起止日挑文件，再用读数库的过滤条件（日期区间、代码）取行，按完整主键稳定排序；
+ *   默认字段是业务字段（不含来源标记、采集时间两个技术列和 _p_ 开头的分区列），指定字段时日期列、代码列总在前面。
  * - 上限：结果最多 20,000 行（多的截断并标明）；预计要读的文件超过 200 MB 不在浏览器里读，
  *   返回 tooBig，由页面提示改用 Python 或 MCP。
  * - 取值：文字是字符串，小数是 number，64 位整数是 BigInt（不丢精度），空值是 null。
  */
-import { parquetMetadataAsync, parquetRead, cachedAsyncBuffer } from '../vendor/hyparquet/index.js'
-import { decompress } from '../vendor/fzstd/index.mjs'
+// 读数库和 zstd 解压到真正读 Parquet 时才加载（动态导入）。目录、质量、来源、MCP 几页用不到它们；
+// 静态导入时首页要先逐层下载读数库的 30 多个文件，S5 实测把首页取站点数据推迟了约 1 秒。
+let libs = null
+let zstd = null
+export function parquetLibs() {
+  libs ??= Promise.all([import('../vendor/hyparquet/index.js'), import('../vendor/fzstd/index.mjs')])
+    .then(([hyparquet, fzstd]) => { zstd = fzstd.decompress; return hyparquet })
+    .catch(err => { libs = null; throw err })  // 加载失败不记住，下次再试
+  return libs
+}
 
-export const COMPRESSORS = Object.freeze({ ZSTD: input => decompress(input) })
+/** 解压函数表（传给读数库）。只在 parquetLibs() 加载完之后用到。 */
+export const COMPRESSORS = Object.freeze({ ZSTD: input => zstd(input) })
 export const MAX_ROWS = 20000
-export const MAX_BYTES = 200 * 1024 * 1024
+export const MAX_BYTES = 200 * 1000 * 1000  // 十进制 200 MB（计划 4.3，页面上写 200.00 MB）
 
 /** 读数统计：mode 是 range（分段）或 whole（整文件），fallback 是改为整文件读的原因。 */
 export function newStats() {
@@ -132,6 +142,11 @@ function unique(list) {
   return [...new Set(list.filter(Boolean))]
 }
 
+/** 业务字段：取数函数默认返回的字段（去掉 _src、_fetched_utc 和 _p_ 开头的分区列）。 */
+export function isBusiness(name) {
+  return name !== '_src' && name !== '_fetched_utc' && !name.startsWith('_p_')
+}
+
 export class Database {
   /**
    * @param {string|URL} base 数据根的地址（网页里默认是 data/，相对于网页；Node 里要写完整地址）
@@ -177,8 +192,9 @@ export class Database {
     }
   }
 
-  /** 数据根里的一个 Parquet 文件（path 是清单里的相对路径，bytes 是清单里的大小）。 */
-  open(path, bytes, stats = newStats()) {
+  /** 数据根里的一个 Parquet 文件（path 是清单里的相对路径，bytes 是清单里的大小）。异步：要先加载读数库。 */
+  async open(path, bytes, stats = newStats()) {
+    const { cachedAsyncBuffer } = await parquetLibs()
     return cachedAsyncBuffer(httpFile(this.url(path), bytes, { fetch: this.fetch, mode: this.mode, stats }))
   }
 
@@ -188,7 +204,8 @@ export class Database {
    */
   async readColumns(path, bytes, { columns, parsers } = {}) {
     const stats = newStats()
-    const file = this.open(path, bytes, stats)
+    const { parquetMetadataAsync, parquetRead } = await parquetLibs()
+    const file = await this.open(path, bytes, stats)
     const metadata = await parquetMetadataAsync(file)
     const leaves = metadata.schema.slice(1)
     const names = leaves.map(e => e.name).filter(n => !columns || columns.includes(n))
@@ -232,30 +249,38 @@ export class Database {
     if (code && wanted.length) conditions.push({ [code]: { $in: wanted } })
     const filter = conditions.length ? { $and: conditions } : undefined
     const all = meta.fields.map(f => f.field)
-    const columns = fields?.length ? unique([date, code, ...fields]).filter(c => all.includes(c)) : all
+    const columns = fields?.length ? unique([date, code, ...fields]).filter(c => all.includes(c)) : all.filter(isBusiness)
+    const key = (meta.shape.key ?? []).filter(k => all.includes(k))
+    const need = unique([...columns, ...key])  // 排序要用主键，主键列不在结果里也要读
     const stats = newStats()
+    const { parquetMetadataAsync, parquetRead } = await parquetLibs()
     let rows = []
     for (const f of files) {
-      const file = this.open(f.path, f.bytes, stats)
+      const file = await this.open(f.path, f.bytes, stats)
       const metadata = await parquetMetadataAsync(file)
       const present = new Set(metadata.schema.slice(1).map(e => e.name))
       await parquetRead({
-        file, metadata, columns: columns.filter(c => present.has(c)), filter, rowFormat: 'object',
+        file, metadata, columns: need.filter(c => present.has(c)), filter, rowFormat: 'object',
         compressors: COMPRESSORS, parsers,
-        onComplete: data => { for (const r of data) rows.push(columns.map(c => r[c] ?? null)) },
+        onComplete: data => { for (const r of data) rows.push(need.map(c => r[c] ?? null)) },
       })
     }
-    if (date) {
-      const di = columns.indexOf(date)
-      const ci = code ? columns.indexOf(code) : -1
-      rows = rows.map((r, i) => [r, i]).sort((a, b) =>
-        compare(a[0][di], b[0][di]) || (ci >= 0 ? compare(a[0][ci], b[0][ci]) : 0) || a[1] - b[1]).map(x => x[0])
+    if (key.length) {
+      const at = key.map(k => need.indexOf(k))
+      rows = rows.map((r, i) => [r, i]).sort((a, b) => {
+        for (const j of at) {
+          const c = compare(a[0][j], b[0][j])
+          if (c) return c
+        }
+        return a[1] - b[1]
+      }).map(x => x[0])
     }
+    if (need.length !== columns.length) rows = rows.map(r => r.slice(0, columns.length))
     const total = rows.length
     const truncated = total > limit
     if (truncated) rows = rows.slice(0, limit)
     const ms = Math.round((globalThis.performance ?? Date).now() - began)
-    return { ...base, tooBig: false, columns, rows, total, truncated, mode: stats.mode, fallback: stats.fallback,
+    return { ...base, tooBig: false, columns, key, rows, total, truncated, mode: stats.mode, fallback: stats.fallback,
       requests: stats.requests, read: stats.bytes, ms }
   }
 }
