@@ -91,7 +91,7 @@ def cut_index(doc, viewer):
     - 汇总的 bytes：整库版是数据根的总大小（含目录、清单、日志）；这里改成他能看的数据集的数据文件合计，
       不然会透露看不到的数据有多大。rows、with_data、levels、roles 也只算能看的。
     - 看不到的数据集连名字都不出现：最近一次更新的失败名单只留能看的；换源提示里有看不到的就整段不给；
-      未登记来源的名单清空。"""
+      登记的备用源只留能看的；未登记来源的名单清空。"""
     keep = [t for t in doc.get("tables", []) if viewer.sees(t.get("visibility"))]
     ids = {t["id"] for t in keep}
 
@@ -113,6 +113,9 @@ def cut_index(doc, viewer):
         roles=dict(sorted(Counter(t.get("role") or "" for t in keep).items())))
     if any(t.get("failover") for t in doc.get("tables", []) if t["id"] not in ids):
         summary["failover"] = []  # 换源提示里不写数据集名，有看不到的表在换源就整段不给
+    # 登记的备用源（内部、受限）：只留他能看的；它顶的 tushare 表他看不到的也不留
+    summary["standby"] = [x for x in summary.get("standby") or []
+                          if isinstance(x, dict) and viewer.sees(x.get("visibility")) and x.get("backs") in ids]
     if isinstance(summary.get("purity"), dict):
         summary["purity"] = dict(summary["purity"], unregistered=[])
     last = summary.get("last_update")

@@ -127,6 +127,9 @@ class TokenMode(Fixture, unittest.TestCase):
                                              fails=[HIDDEN, {"api": SHOWN, "why": "x"}, {"what": 1}])
         doc["summary"]["failover"] = ["tushare 自 X 日起不可用"]
         doc["summary"]["purity"] = dict(doc["summary"].get("purity") or {}, unregistered=["user.secret"])
+        doc["summary"]["standby"] = [dict(id="tencent.x", backs=SHOWN, visibility="internal"),
+                                     dict(id="tencent.y", backs=HIDDEN, visibility="public"),
+                                     dict(id="tencent.z", backs=SHOWN, visibility="public")]
         for table in doc["tables"]:
             if table["id"] == HIDDEN:
                 table["failover"] = {"to": "腾讯"}
@@ -134,6 +137,7 @@ class TokenMode(Fixture, unittest.TestCase):
         self.assertEqual(cut["summary"]["last_update"]["fails"], [{"api": SHOWN, "why": "x"}])
         self.assertEqual(cut["summary"]["failover"], [])
         self.assertEqual(cut["summary"]["purity"]["unregistered"], [])
+        self.assertEqual([b["id"] for b in cut["summary"]["standby"]], ["tencent.z"])  # 看不到的备用源、它顶的表看不到的都不留
         self.assertNotIn(HIDDEN, [t["id"] for t in cut["tables"]])
 
     def test_hidden_files_are_404(self):

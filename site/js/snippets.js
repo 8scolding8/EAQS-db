@@ -65,6 +65,10 @@ export function sqlTable(id) {
 export function request(meta, q, result = {}) {
   const { date, code, date_kind: kind } = meta.shape
   const codes = code ? (q.codes ?? []).filter(Boolean) : []
+  // 换源期间：取数函数、SQL 按接缝日读（之前 tushare，之后备用源），写法里带上来源标记 _src，每行看得出来源
+  const f = meta.failover
+  const sw = date && f?.from ? { notice: f.notice ?? '', seam: f.from, standby: f.standby ?? '' } : null
+  const columns = sw && !q.columns.includes('_src') ? [...q.columns, '_src'] : q.columns
   return {
     id: meta.id,
     name: meta.entry?.name ?? meta.id,
@@ -76,7 +80,8 @@ export function request(meta, q, result = {}) {
     start: date ? (q.start || null) : null,
     end: date ? (q.end || null) : null,
     codes,
-    columns: q.columns,
+    columns,
+    switch: sw,
     whole: Boolean(result.truncated || result.tooBig),
     total: result.total,
   }
@@ -90,7 +95,8 @@ export function python(r) {
   if (r.end) args.push(`end=${py(toDay(r.kind, r.end))}`)
   args.push(`fields=${pyList(r.columns)}`)
   if (r.codes.length && r.code !== 'ts_code') args.push(`code_field=${py(r.code)}`)
-  const head = '# 在 EAQS-db 文件夹里运行，用 eaqs setup 准备好的 Python\nimport eaqs_api\n\n'
+  const head = '# 在 EAQS-db 文件夹里运行，用 eaqs setup 准备好的 Python\n'
+    + (r.switch ? `# ${r.switch.notice}；每行的 _src 是来源标记\n` : '') + 'import eaqs_api\n\n'
   if (r.whole) {
     args.push('fmt="csv"')
     return head + '# 结果超过单次 20,000 行的上限：用 export 把完整结果导出成文件\n'
@@ -103,13 +109,15 @@ export function python(r) {
 
 /** SQL：只读查询，用 eaqs_api.query(sql) 或 MCP 的 query 工具运行。分区辅助列（_p_ 开头）不在 SQL 里，写不出时返回 null。 */
 export function sql(r) {
-  if (r.columns.some(c => c.startsWith('_')) || (r.date && r.date.startsWith('_') && (r.start || r.end))) return null
+  // 换源期间 SQL 里有 _src 一列（取数函数同样按接缝日取两段）；其他 _ 开头的技术列、分区辅助列 SQL 里没有
+  if (r.columns.some(c => c.startsWith('_') && !(c === '_src' && r.switch)) || (r.date && r.date.startsWith('_') && (r.start || r.end))) return null
   const where = []
   if (r.codes.length) where.push(`${ident(r.code)} IN (${r.codes.map(sqlText).join(', ')})`)
   if (r.start) where.push(`${ident(r.date)} >= ${sqlText(r.start)}`)
   if (r.end) where.push(`${ident(r.date)} <= ${sqlText(r.end)}`)
   const order = r.key.filter(k => !k.startsWith('_'))  // 与取数函数一样按主键排序
   const lines = [`-- 用 eaqs_api.query(sql, limit=${LIMIT}) 或 MCP 的 query 工具运行（只读）`,
+    ...(r.switch ? [`-- ${r.switch.notice}；_src 是来源标记`] : []),
     `SELECT ${r.columns.map(ident).join(', ')}`, `FROM ${sqlTable(r.id)}`]
   if (where.length) lines.push(`WHERE ${where.join('\n  AND ')}`)
   if (order.length) lines.push(`ORDER BY ${order.map(ident).join(', ')}`)
@@ -125,10 +133,11 @@ export function prompt(r) {
     const b = r.end ? showDate(r.kind, r.end) : '最新'
     cond.push(`${r.dateMeaning} ${a} 至 ${b}`)
   }
-  const fields = r.columns.filter(c => c !== r.date && c !== r.code)
+  const fields = r.columns.filter(c => c !== r.date && c !== r.code && c !== '_src')
   const lines = [
     '请用 eaqs-db 数据库（MCP）取数。',
     `表：${r.id}（${r.name}，来源 ${r.source}）`,
+    ...(r.switch ? [`注意：${r.switch.notice}。取到的每行有来源标记 _src，回答时写明哪些天来自备用源。`] : []),
     `条件：${cond.length ? cond.join('；') : '不限'}`,
     `字段：${(fields.length ? fields : r.columns).join(', ')}`,
   ]

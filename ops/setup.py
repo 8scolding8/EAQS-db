@@ -1,8 +1,8 @@
 """eaqs setup：按 requirements.lock 准备 Python 环境（只用标准库，装依赖之前也能跑）。
 
 - 当前解释器已满足锁定版本：记下它（runtime/python.txt，给启动器用），不装任何东西。
-  已设 EAQS_PYTHON 或包里已有 .venv 时启动器不看这个记录，不用记。Windows 上路径含非 ASCII 字符时记 8.3 短路径；
-  仍记不了，最后一行给 EAQS NEXT: … setup --venv（在包里建环境）。
+  包里已有 .venv 时启动器先用它，不用记；设了 EAQS_PYTHON 也照记（只在第一次 setup 时设，以后不设也能用）。
+  Windows 上路径含非 ASCII 字符时记 8.3 短路径；仍记不了，最后一行给 EAQS NEXT: … setup --venv（在包里建环境）。
 - 不满足：在包里建 .venv，按锁定版本联网安装（需要能访问 Python 包索引），装完再复查一遍。
 - --check：只检查，不改任何东西。
 Python 环境不跟着文件夹搬，每台机器各自跑一次 setup。
@@ -81,9 +81,11 @@ def _venv_python():
 
 
 def _record(python):
-    """记下给启动器用的解释器（runtime/python.txt）。启动器先用 EAQS_PYTHON、再用包里的 .venv，
-    这两种情况不用记。返回 False 表示记不了（eaqs.cmd 读不了这个路径）。"""
-    if os.environ.get("EAQS_PYTHON") or _venv_python().exists():
+    """记下给启动器用的解释器（runtime/python.txt）。包里有 .venv 时启动器先用它，不用记。
+    设了 EAQS_PYTHON 也照记：交接文档让人只在第一次 setup 时设，以后不设，启动器就靠这个记录。
+    （S9 搬迁演练发现：原来设了就不记，解释器又已满足锁定版本、不建 .venv，变量一去掉启动器就找不到 3.13。）
+    返回 False 表示记不了（eaqs.cmd 读不了这个路径）。"""
+    if _venv_python().exists():
         return True
     target = runtime("python.txt")
     value = _launcher_path(python)

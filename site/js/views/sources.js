@@ -9,13 +9,15 @@ export async function renderSources(main, db, index) {
   const s = index.summary
   const others = index.tables.filter(t => t.source_id !== 'tushare')
   const backups = index.tables.filter(t => t.backup)
+  const standby = s.standby ?? []   // 登记了备用库的备用源（不在数据目录里）
+  const count = role => (role === '备用源' ? standby.length : s.roles?.[role] ?? 0)
   const cards = el('div', { class: 'cards' }, others.map(() => skeleton(4, 'card')))
   main.replaceChildren(
     el('header', { class: 'vh' },
       el('h1', { tabindex: '-1' }, '来源一览'),
       el('p', { class: 'vq' }, '哪些数据不是 tushare 的，为什么？')),
     el('div', { class: 'quad roles', role: 'group', 'aria-label': '来源角色' }, ROLES.map(([role, label, hint]) =>
-      el('div', { class: 'q-cell' }, el('span', { class: 'q-k' }, label), el('span', { class: 'q-v' }, num(s.roles?.[role] ?? 0)),
+      el('div', { class: 'q-cell' }, el('span', { class: 'q-k' }, label), el('span', { class: 'q-v' }, num(count(role))),
         el('span', { class: 'q-h' }, hint)))),
     el('details', { class: 'disc rules' }, el('summary', {}, '来源规则 7 条 · tushare 为准 · 可替换 · 不可混用'),
       el('ol', {},
@@ -33,6 +35,16 @@ export async function renderSources(main, db, index) {
       el('h2', { id: 'src-fo' }, '换源记录'),
       (s.failover ?? []).length ? el('ul', { class: 'plain' }, s.failover.map(n => el('li', {}, icon('warn'), ' ', n)))
         : el('p', { class: 'muted' }, '没有换源记录：全部 tushare 数据集都在用 tushare。')),
+    el('section', { class: 'blk', 'aria-labelledby': 'src-sb' },
+      el('h2', { id: 'src-sb' }, `备用源（${standby.length}）`),
+      standby.length ? el('div', { class: 'tw' }, el('table', { class: 'grid' },
+        el('thead', {}, el('tr', {}, ['备用源', '顶的 tushare 表', '状态', '备用库里现有'].map(h => el('th', { scope: 'col' }, h)))),
+        el('tbody', {}, standby.map(b => el('tr', {},
+          el('td', { class: 'c-name' }, el('span', { class: 'tname' }, b.name ?? b.id), el('span', { class: 'tid' }, b.id)),
+          el('td', {}, el('a', { href: `#/t/${encodeURIComponent(b.backs)}` }, b.backs)),
+          el('td', {}, b.state === '换源中' ? el('span', { class: 'pill warn' }, icon('warn'), '换源中') : el('span', { class: 'muted' }, '待命')),
+          el('td', { class: 'num' }, b.first ? `${day(b.first)} 至 ${day(b.last)} · ${num(b.rows)} 行` : '没有数据'))))))
+        : el('p', { class: 'muted' }, '没有建备用库。备用源要先登记、入库，换源时才能顶上。')),
     el('section', { class: 'blk', 'aria-labelledby': 'src-bk' },
       el('div', { class: 'hrow' }, el('h2', { id: 'src-bk' }, `登记了备用源的数据集（${backups.length}）`),
         ...tip('备用源平时不出现在对外读数里，只在 tushare 出故障、且有人批准时临时顶上。', '备用源是什么')),

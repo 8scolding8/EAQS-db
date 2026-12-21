@@ -262,6 +262,8 @@ function build(main, index, f) {
         el('span', {}, '有数据 ', el('b', { class: 'num' }, num(s.with_data))),
         el('span', {}, '数据截至 ', el('b', { class: 'num' }, day(s.data_end))),
         el('span', { class: 'tag-q' }, '一周试跑'))),
+    // 换源中的表（计划 3.3：总览页有全局提示）；每张表一句，与详情页、取数结果里的提示相同
+    ...(s.failover ?? []).map(n => el('div', { class: 'note hot', role: 'note' }, icon('warn'), el('span', {}, n))),
     q.box,
     v.root)
   return v

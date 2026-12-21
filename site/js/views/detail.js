@@ -175,7 +175,8 @@ function sourceBlock(meta) {
       el('code', { class: 'hash', title: x.sha256 }, `SHA-256 ${String(x.sha256).slice(0, 12)}…`))))] : null,
     ['备用源', c.backup && c.backup !== '无' ? c.backup : '无', c.backup && c.backup !== '无'
       ? el('span', { class: 'muted' }, ' · 平时不用，tushare 出故障且有人批准时才临时顶上') : ''],
-    ['换源', f ? (f.notice ?? '换源中') : '没有换源'],
+    ['换源', f ? (f.notice ?? '换源中') : '没有换源',
+      f?.approved_by ? el('span', { class: 'muted' }, ` · 批准人 ${f.approved_by} · 原因 ${f.reason ?? '—'} · 开始于 ${utc(f.opened_utc)}`) : ''],
     ['来源修订', r ? `${num(r.total)} 条 · ${Object.entries(r.kinds).map(([k, v]) => `${k || '其他'} ${num(v)}`).join(' · ')} · 最近 ${utc(r.last_utc)}` : '没有记录',
       meta.revised_cells_30d ? ` · 近 30 天修改 ${num(meta.revised_cells_30d)} 格` : ''],
     ['依据', c.evidence || '—'],
@@ -198,6 +199,9 @@ export class Trial {
     this.result = null
     this.page = 0
     this.token = 0
+    // 换源期间（站点数据里这张表的 failover 有值）：接缝日起的行在备用库，页面不读备用库（服务也不给），
+    // 只读 tushare 的话会与取数函数、MCP 的结果对不上，所以页面上不试运行、不导出、不出图，只给三种写法
+    this.switch = meta.failover?.from ? meta.failover : null
     this.tab = 'prompt'
     this.chartState = { field: null, fields: null, code: null, kline: false }
   }
@@ -298,9 +302,11 @@ export class Trial {
         el('button', { type: 'button', class: 'btn ghost sm', 'data-focus': 'all', onclick: () => { this.chosen = new Set(this.business); this.fillChecks(); this.renderSnippets() } }, '全选'),
         el('button', { type: 'button', class: 'btn ghost sm', 'data-focus': 'none', onclick: () => { this.chosen = new Set(); this.fillChecks(); this.renderSnippets() } }, '清空')),
       el('div', { class: 'fgrid' }, boxes)))
-    parts.push(el('div', { class: 'row actions' },
-      el('button', { type: 'submit', class: 'btn primary' }, icon('play'), '运行'),
-      el('span', { class: 'status', role: 'status', 'aria-live': 'polite' })))
+    parts.push(this.switch
+      ? el('div', { class: 'row actions' }, el('span', { class: 'muted small' }, '换源中，页面不运行；条件改了，下面三种写法跟着变。'))
+      : el('div', { class: 'row actions' },
+        el('button', { type: 'submit', class: 'btn primary' }, icon('play'), '运行'),
+        el('span', { class: 'status', role: 'status', 'aria-live': 'polite' })))
     this.form.replaceChildren(...parts)
     this.renderSnippets()
   }
@@ -352,6 +358,10 @@ export class Trial {
   async run() {
     if (!this.readForm(true)) {
       this.form.querySelector('[aria-invalid="true"]')?.focus()
+      return
+    }
+    if (this.switch) {   // 换源期间不在页面上读（见构造函数）；区间按钮、条件照样改三种写法
+      this.renderSnippets()
       return
     }
     const token = ++this.token
@@ -708,6 +718,7 @@ export class Trial {
       box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, message)))
     }
     if (s.kind === 'snapshot') return empty('快照表没有时间维度，不出图。')
+    if (this.switch) return empty('换源中，页面不读这张表的数据，不出图。')
     if (!r || r.tooBig || !r.total) {
       return empty(!this.first ? '库里还没有这张表的数据，没有图。'
         : !r ? '先在上面运行试运行，图跟着结果画。' : r.tooBig ? '要读的文件太大，没有结果可画。' : '结果是空的，没有可画的点。')
@@ -801,12 +812,18 @@ export class Trial {
     this.snips = el('div', { class: 'snips' })
     this.chartBox = el('div', { class: 'chart-box' })
     this.renderForm()
-    this.out.replaceChildren(el('div', { class: 'empty' }, el('p', {}, this.first
-      ? '选好条件，点「运行」。' : '库里还没有这张表的数据；下面三种写法在全量下载后可以直接用。')))
+    const sw = this.switch
+    this.out.replaceChildren(sw
+      ? el('div', { class: 'empty' },
+        el('p', {}, `换源中：${day(sw.from)} 起的行在备用库（${sw.standby}），页面不读备用库，这张表在页面上不试运行、不导出、不出图。`),
+        el('p', { class: 'muted' }, '用下面三种写法取数：它们按接缝日读，之前是 tushare 的行，之后是备用源的行，每行带来源标记 _src。'))
+      : el('div', { class: 'empty' }, el('p', {}, this.first
+        ? '选好条件，点「运行」。' : '库里还没有这张表的数据；下面三种写法在全量下载后可以直接用。')))
     return { form: this.form, out: this.out, snips: this.snips, chart: this.chartBox }
   }
 
   autoRun() {
+    if (this.switch) return this.renderChart()
     const s = this.shape
     let files = this.meta.files.filter(f => f.rows)
     if (s.date) files = files.filter(f => !f.first || !f.last || ((!this.q.start || f.last >= this.q.start) && (!this.q.end || f.first <= this.q.end)))
@@ -838,6 +855,7 @@ export async function renderDetail(main, db, index, id) {
   const parts = trial.mount()
   const nav = [['s-ov', '概览'], ['s-fields', '字段'], ['s-sample', '样例'], ['s-trial', '取数与试运行'], ['s-chart', '图表'], ['s-src', '来源与修订']]
   const banner = []
+  const sw = meta.failover?.from ? meta.failover : null
   if (meta.failover) {
     banner.push(el('div', { class: 'note hot', role: 'note' }, icon('warn'), el('span', {}, meta.failover.notice ?? '换源中')))
   }
@@ -855,13 +873,18 @@ export async function renderDetail(main, db, index, id) {
       el('h1', { tabindex: '-1' }, e.name ?? e.id),
       el('div', { class: 'facts' },
         el('code', { class: 'tid big' }, e.id), rolePill(e), levelPill(e.check, e.freq),
-        e.freq ? el('span', {}, '频率 ', el('b', {}, e.freq)) : null, e.kind !== 'snapshot' ? el('span', {}, `数据截至 `, el('b', { class: 'num' }, day(lastOf(meta.files)))) : null)),
+        e.freq ? el('span', {}, '频率 ', el('b', {}, e.freq)) : null,
+        // 换源期间库里 tushare 文件的截止日不是对外读到的截止日（接缝日起读备用源），不写日期
+        sw ? el('span', { class: 'pill warn' }, icon('warn'), '换源中')
+          : e.kind !== 'snapshot' ? el('span', {}, `数据截至 `, el('b', { class: 'num' }, day(lastOf(meta.files)))) : null)),
     ...banner,
     el('nav', { class: 'secnav', 'aria-label': '本页' }, nav.map(([id, label]) => el('a', { href: `#${id}`,
       onclick: ev => { ev.preventDefault(); document.getElementById(id)?.scrollIntoView({ block: 'start' }); document.getElementById(`${id}-h`)?.focus({ preventScroll: true }) } }, label))),
     section('s-ov', '概览', overview(meta, index)),
     section('s-fields', `字段（${meta.fields.length}）`, fieldTable(meta)),
-    section('s-sample', '样例', sampleBlock(sample, meta, index)),
+    section('s-sample', '样例', sw
+      ? el('div', { class: 'empty' }, el('p', {}, '换源中，页面不列这张表的数据；取数用「取数与试运行」里的写法。'))
+      : sampleBlock(sample, meta, index)),
     section('s-trial', '取数与试运行', parts.form, parts.out,
       el('h3', {}, '调用方式'), parts.snips),
     section('s-chart', '图表', parts.chart),

@@ -442,6 +442,15 @@ class Pipeline(unittest.TestCase):
             self.assertIn("换源中", [i["rule"] for i in checks["daily"]["issues"]])
             detail = api.describe_table("daily")
             self.assertIn("备用源 tencent.daily（临时）", detail["notice"])
+            # 看板：换源后站点数据马上跟着变（refresh_all 重建），提示与取数函数、MCP 逐字相同（S9 换源演练查出两处）
+            site = load(self.root / "_site/tables/daily.json")
+            self.assertEqual((site["failover"]["notice"], site["failover"]["from"]), (detail["notice"], DAYS[4]))
+            index = load(self.root / "_site/index.json")
+            self.assertEqual(index["summary"]["failover"], [detail["notice"]])
+            self.assertEqual([t["id"] for t in index["tables"] if t["failover"]], ["daily"])
+            # 「来源一览」页的备用源（不进数据目录）：登记、入库了的列出来，换源中
+            self.assertEqual([(b["id"], b["backs"], b["state"], b["rows"]) for b in index["summary"]["standby"]],
+                             [("tencent.daily", "daily", "换源中", 9)])
             got = api.get_data("daily")
             self.assertEqual(got["total_rows"], 15)
             self.assertIn("备用源", got["notice"])
@@ -451,6 +460,10 @@ class Pipeline(unittest.TestCase):
             sql = api.query("SELECT _src, count(*) AS n FROM tushare.daily GROUP BY 1 ORDER BY 1")
             self.assertEqual(sql["rows"], [dict(_src="tencent/daily", n=3), dict(_src="tushare/daily", n=12)])
             self.assertIn("备用源", sql["notice"])
+            # 看板给的 Python 写法换源期间带 fields=[…, "_src"]（tests/site/test_failover_page.py）：取数函数认这一列
+            picked = api.get_data("daily", fields=["trade_date", "ts_code", "close", "_src"])
+            self.assertEqual(picked["columns"], ["trade_date", "ts_code", "close", "_src"])
+            self.assertEqual({r["_src"] for r in picked["rows"] if r["trade_date"] == DAYS[4]}, {"tencent/daily"})
             # 恢复：tushare 没补回来就停下，并给出补取命令
             with self.assertRaises(FailoverError) as caught:
                 close_switch(self.root, "daily", "测试人")
@@ -467,6 +480,9 @@ class Pipeline(unittest.TestCase):
             history = (self.root / "_log/failover-history.jsonl").read_text("utf-8").splitlines()
             self.assertEqual([json.loads(x)["event"] for x in history], ["open", "close"])
             self.refresh()
+            self.assertIsNone(load(self.root / "_site/tables/daily.json")["failover"])
+            self.assertEqual(load(self.root / "_site/index.json")["summary"]["failover"], [])
+            self.assertEqual([b["state"] for b in load(self.root / "_site/index.json")["summary"]["standby"]], ["待命"])
             back = api.get_data("daily")
             self.assertEqual(back["total_rows"], 15)
             self.assertNotIn("_src", back["columns"])

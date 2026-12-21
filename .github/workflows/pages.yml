@@ -1,5 +1,6 @@
 # EAQS-db 公开网站（第二版计划 6.1；6.3 的一级证明：网站能用，数据文件和看板能整体搬走）
 # 把看板网页 site/ 和自带的一周库 data/ 原样放上 GitHub Pages：网页在根目录，一周库在 data/（与 eaqs serve 的布局相同）。
+# 发布以后用两种浏览器（Chromium、Firefox）照用户的走法把公开网址走一遍（walk）。
 # 网页是纯静态的：浏览器直接读 data/ 里的站点数据和 Parquet 文件（分段读；服务器不支持时自动整文件读）。
 # main 分支上的「自动验证」两台机器都过了才发布那一次提交；也可以手动触发。不用任何密钥，只读仓库内容。
 # 第一次用之前，要在仓库设置的 Pages 里把来源（Source）设为 GitHub Actions。
@@ -31,6 +32,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: 关掉换行转换（数据文件按原样检出）
         run: git config --global core.autocrlf false
@@ -61,3 +64,59 @@ jobs:
       - name: 发布
         id: deployment
         uses: actions/deploy-pages@v5
+
+  walk:
+    # 一级证明（第二版计划 6.3）：发布以后，Chromium 和 Firefox 各把公开网址走一遍：
+    # 数据目录 → 详情 → 选区间试运行 → 导出 CSV → 看图 → 复制提示词；控制台没有报错、对外请求 0 次。
+    # 三张表：个股日线（面板）、Shibor（宽表曲线）、指数技术因子（单个文件 13 MB 以上，分段读）。
+    # 走查脚本 tests/site/public_walk.mjs（本机也能对 eaqs serve 跑）；截图和 walk.json 留作构件 public-walk。
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: 克隆（发布的那一次提交）
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: 等网站换成这一次提交的版本（站点数据与仓库里的逐字节相同）
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "${PAGE_URL%/}/data/_site/index.json" -o "$RUNNER_TEMP/live.json" && cmp -s "$RUNNER_TEMP/live.json" data/_site/index.json; then
+              echo "网站已是这一次提交的版本"; exit 0
+            fi
+            sleep 10
+          done
+          echo "等了 5 分钟，网站还不是这一次提交的版本"; exit 1
+
+      - name: 装 Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: 装浏览器自动化（Playwright 1.65.2，与本机实测同一版）和两种浏览器
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.65.2
+          npx playwright install --with-deps chromium firefox
+
+      - name: 走一遍公开网站（Chromium、Firefox）
+        env:
+          EAQS_PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: node tests/site/public_walk.mjs "$PAGE_URL" "$RUNNER_TEMP/walk" chromium firefox
+
+      - name: 留下截图和走查记录
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-walk
+          path: ${{ runner.temp }}/walk
+          retention-days: 30

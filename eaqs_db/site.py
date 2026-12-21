@@ -155,6 +155,27 @@ def _sample(root, files, shape):
             "order": "按日期从新到旧" if shape["date"] else "文件里的前 10 行"}
 
 
+def _standby(root, manifest, failover):
+    """登记的备用源：平时不进数据目录（计划 3.1），「来源一览」页从这里列出待命还是换源中、备用库里有哪段。
+    登记表读不了（不合规）时给空表：闸门在别处拦，站点照常生成。"""
+    try:
+        from sources import load
+        reg = load(root=root)
+    except Exception:
+        return []
+    active = {f.get("standby") for f in failover.values()}
+    out = []
+    for ident in reg.standby():
+        item = reg.get(ident)
+        parts = [m for m in manifest if m["api"] == ident and m["path"].startswith("standby/")]
+        out.append(dict(id=ident, name=item.get("name"), backs=item.get("backs"), source=reg.source_name(item["source"]),
+                        visibility=item.get("visibility"), state="换源中" if ident in active else "待命",
+                        rows=sum(m["rows"] or 0 for m in parts), files=len(parts),
+                        first=min((m["first_date"] for m in parts if m["first_date"]), default=None),
+                        last=max((m["last_date"] for m in parts if m["last_date"]), default=None)))
+    return out
+
+
 def _receipts(root):
     """每张表最近一次更新：取最近一次包含这张表的更新报告（_log/reports），加上该次运行的回执（_log/updates）。"""
     from .files import load
@@ -222,7 +243,8 @@ def build(root, out=None):
     revisions = _revisions(root)
     docs = _docs()
     by_status = {t["api"]: t for t in status.get("tables") or []}
-    failover = {f.get("api"): f for f in status.get("failover") or [] if isinstance(f, dict)}
+    # 状态页的换源记录按 dataset 记（overview.status）；原先按 api 取，详情页的换源提示条出不来（S9 换源演练查出）
+    failover = {f.get("dataset"): f for f in status.get("failover") or [] if isinstance(f, dict)}
 
     field_map = {}
     for f in sorted(fields, key=lambda f: (f["api"], f["ordinal"])):
@@ -292,6 +314,7 @@ def build(root, out=None):
             last_check=status.get("last_check"), purity=status.get("purity"),
             roles=dict(sorted(Counter(e["role"] or "" for e in entries).items())),
             failover=[f.get("notice") for f in failover.values() if f.get("notice")],
+            standby=_standby(root, manifest, failover),
             bytes=status.get("data_root_bytes")),
         runs=(status.get("runs") or [])[-30:],
         tree=_tree(tables), tables=entries, fields=search)

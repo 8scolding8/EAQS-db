@@ -41,10 +41,10 @@ def day(text):
 
 
 def notice(dataset, switch):
-    """各处共用的一句提示。"""
+    """各处共用的一句提示：校验结果、状态页、看板与取数函数、MCP（eaqs_api._core.failover_notice）逐字相同。
+    批准人、原因另记在换源记录里（failover status、看板「来源与修订」）。"""
     start = day(switch["from"])
-    return (f"tushare 自 {start} 起不可用，{start} 起为备用源 {switch['source_name']}"
-            f"（{switch['standby']}，临时；批准人 {switch['approved_by']}）")
+    return f"tushare 自 {start} 起不可用，{start} 起为备用源 {switch['standby']}（临时）"
 
 
 def state(root):
@@ -180,14 +180,17 @@ def close_switch(root, dataset, approved_by=None, *, now=None):
 
 
 def refresh_all(root):
-    """换源状态变了：重建数据目录、校验、状态页和看板。"""
+    """换源状态变了：重建数据目录、校验、状态页和看板（含看板网页读的站点数据，换源、恢复后网页马上跟着变）。"""
     from .dashboard import render
     from .overview import reference_date, status
     from .refresh import refresh
+    from .site import build, ready
     end = reference_date(root) or dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d")
     refresh(root, end, {})
     status(root, end=end)
     render(root)
+    if ready(root):
+        build(root)
 
 
 def tag(dataset, switch):

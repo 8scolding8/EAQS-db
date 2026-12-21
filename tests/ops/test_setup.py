@@ -90,11 +90,13 @@ class RecordTest(unittest.TestCase):
         self.assertFalse(self.target.exists())
         self.assertIn(".venv", out)
 
-    def test_not_needed_with_env_python_or_venv(self):
+    def test_recorded_even_with_env_python(self):
+        # 交接文档让人只在第一次 setup 时设 EAQS_PYTHON；以后不设，启动器靠这个记录（S9 搬迁演练）
         os.environ["EAQS_PYTHON"] = "/opt/py313/bin/python3"
-        self.assertEqual(self.record("/x/python3")[0], True)
-        self.assertFalse(self.target.exists())
-        del os.environ["EAQS_PYTHON"]
+        self.assertEqual(self.record("/opt/py313/bin/python3")[0], True)
+        self.assertEqual(self.target.read_text("utf-8").strip(), "/opt/py313/bin/python3")
+
+    def test_not_needed_with_venv(self):
         venv = self.dir / "venv-python"
         venv.write_bytes(b"")
         with mock.patch.object(setup, "_venv_python", lambda: venv):

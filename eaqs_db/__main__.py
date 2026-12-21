@@ -312,7 +312,8 @@ def failover_command(root,reg,a):
     if a.action=="status":
         current=state(root)
         for api,switch in sorted(current.items()):
-            print(f"  {api}：{switch['notice']}；原因：{switch['reason']}；开始于 {switch['opened_utc']}")
+            print(f"  {api}：{switch['notice']}；原因：{switch['reason']}；批准人：{switch['approved_by']}；"
+                  f"开始于 {switch['opened_utc']}")
         print("EAQS OK "+(f"{len(current)} 张表在换源中" if current else "没有换源，全部 tushare 表读的都是 tushare"),flush=True)
         return 0
     try:
