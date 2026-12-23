@@ -88,6 +88,8 @@ def steady_cases():
         ("一只大的再也没有回来：连着 5 天以后，当它真的不在了", [big] + [blank] * 7, True, False, [0, 6, 7]),
         ("几十年里越来越多，早年的不算没给全", [{f"c{n}": 1.0 for n in range(200 + 6 * d)} for d in range(60)], True, True, list(range(60))),
         ("一列断供了：最后有数的那天只剩一成，后面整列都空。那天不画，空着的也不画", [even] * 4 + [{k: v if n < 13 else None for n, (k, v) in enumerate(even.items())}] + [dict.fromkeys(even)] * 4, False, False, [0, 1, 2, 3]),
+        ("只有半年报、年报才给的列：一季报、三季报只有几家填了，那两期不画", [even, dict(list(even.items())[:3]), even, dict(list(even.items())[:2]), even, dict(list(even.items())[:1])], False, True, [0, 2, 4]),
+        ("连板那样的名单，昨天的有三四成今天还在", [{**{f"k{n}": 3.0 for n in range(size // 3)}, **{f"d{d}n{n}": 2.0 for n in range(size - size // 3)}} for d, size in enumerate((14, 15, 16, 7, 5, 8))], False, False, list(range(6))),
         ("一天都没有", [], True, False, []),
     ]
 

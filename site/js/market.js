@@ -85,13 +85,14 @@ export function createMarket(state) {
  * 哪几期到齐了，能和别的期比（返回第几期）。days 按先后排好，每期是 Map(代码 → 数，有行没有数的是 null)。
  * 看的是有数的个数，不是行数：不到前后几期平常九成的不算。要加起来的（total），再看少掉的那些上一期占多少：
  * 有行没有数的到 1%（财报没公布的连行都没有，也算在这里），连行都没有的到 3%，也不算。连着 5 期都少的，当它们是真的不在了。
- * 连板、龙虎榜这类名单每天都换一批，本来就忽多忽少，全都算。eaqs_db/finder.py 的 _steady 是同一条规矩，两边要一起改。
+ * 连板、龙虎榜这类名单，前后两天多半不是同一批，本来就忽多忽少，全都算；别的表前后两天有八成以上是同一批。eaqs_db/finder.py 的 _steady 是同一条规矩，两边要一起改。
  */
 export function steady(days, { total = false, report = false } = {}) {
   const all = days.map((_, i) => i), have = days.map(m => { const o = new Map(); for (const [k, v] of m) if (v !== null && v !== undefined) o.set(k, v); return o })
   // 平常有几个。一个数都没有的那几天不算进来：一列断供以后，接连几个 0 会把平常拉低，断供前残缺的那天就混过去了
-  const half = l => { const s = l.filter(n => n > 0).sort((a, b) => a - b); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : 0 }, late = have.slice(-12), seen = new Set(late.flatMap(m => [...m.keys()]))
-  if (!days.length || seen.size > 2 * half(late.map(m => m.size))) return all
+  const half = l => { const s = l.filter(n => n > 0).sort((a, b) => a - b); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : 0 }
+  const late = have.filter(m => m.size).slice(-12), same = late.slice(1).map((b, i) => { const a = late[i]; let n = 0; for (const k of b.keys()) if (a.has(k)) n++; return n / Math.min(a.size, b.size) }).sort((a, b) => a - b)
+  if (same.length && same[same.length >> 1] <= .6) return all
   let last = null, away = 0
   return all.filter(i => {
     let ok = have[i].size >= half(have.slice(Math.max(0, i - 5), i + 6).map(m => m.size)) * .9

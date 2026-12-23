@@ -341,12 +341,13 @@ def _steady(days, by, total, report):
     2026-12-17 有 70 只 ETF 有行、没有规模，照行数算是齐的，加起来却像是一天跌了 4.45%。
     total 是要加起来的，report 是财报（没公布的连行都没有）。site/js/market.js 的 steady 是同一条规矩，两边要一起改。"""
     have = {d: {k: v for k, v in by.get(d, {}).items() if v == v} for d in days}
-    counts, late = [len(have[d]) for d in days], days[-12:]
+    counts, late = [len(have[d]) for d in days], [have[d].keys() for d in days if have[d]][-12:]
     def half(x):  # 平常有几个。一个数都没有的那几天不算进来：一列断供以后，接连几个 0 会把平常拉低，断供前残缺的那天就混过去了
         x = sorted(filter(None, x)) or [0]
         return (x[(len(x) - 1) // 2] + x[len(x) // 2]) / 2
-    if not days or len(set().union(*(have[d] for d in late))) > 2 * half([len(have[d]) for d in late]):
-        return list(days)  # 连板、龙虎榜这类名单，每天都换一批，本来就忽多忽少
+    same = sorted(len(a & b) / min(len(a), len(b)) for a, b in zip(late, late[1:]))
+    if same and same[len(same) // 2] <= .6:
+        return list(days)  # 连板、龙虎榜这类名单，前后两天多半不是同一批，本来就忽多忽少。别的表前后两天有八成以上是同一批
     out, last, away = [], None, 0
     for n, d in enumerate(days):
         ok = counts[n] >= half(counts[max(0, n - 5):n + 6]) * STEADY
