@@ -1087,7 +1087,7 @@ export async function renderDetail(main, state, id, field, alive = () => true, a
       parts.snips),
     section('s-fields', `每一列是什么（${num(meta.fields.length)} 列）`, fieldTable(meta, sample, field)),
     section('s-src', '关于这张表', el('div', { class: 'cols-eq' }, el('div', {}, about(meta, index), checkBlock(meta)), sourceBlock(meta, index))))
-  if (!sheet) begin()
-  else setTimeout(() => begin(), 4000)   // 上面那张表读得太慢、没读到：不等它了
+  if (!sheet) begin(field)
+  else setTimeout(() => begin(field), 4000)   // 上面那张表读得太慢、没读到：不等它了，地址里点名的那一列照样画
   current = { chart: parts.chart, trial }
 }
