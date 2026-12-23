@@ -1,36 +1,32 @@
-// 每一页顶上都在的几样：搜索框、现在看的是哪只股票、16 个分类、数据到哪天、深浅色。
-import { el, icon, num, day, announce } from './ui.js'
+// 每一页顶上都在的几样：搜索框、16 个分类、数据到哪天、深浅色。
+import { el, icon, num, day } from './ui.js'
 import { verdict } from './model.js'
 import { timeText } from './track.js'
 import { EXAMPLES } from './views/find.js'
-import { tableHref, themeHref, manyHref } from './state.js'
+import { tableHref, themeHref } from './state.js'
 
 const $ = id => document.getElementById(id)
 
 /** go(地址, 要不要占一条历史)：换页由 app.js 管。 */
 export function createShell(state, go) {
-  const input = $('q'), clear = $('x'), eg = $('eg'), who = $('who'), cats = $('cats')
+  const input = $('q'), clear = $('x'), eg = $('eg'), cats = $('cats')
   search()
   freshness()
   theme()
   cats.replaceChildren(...state.finder.themes.map(t => el('a', { href: themeHref(t.name), 'data-theme-name': t.name }, el('span', {}, t.name))))
-  if (state.me) { picker(); document.addEventListener('stockchange', () => { name(true); announce(`现在看的是${state.nameOf(state.me)}`) }) }
   popovers()
 
   return {
-    /** 换页后：搜索框里的字、亮哪个分类、要不要显示股票。stock 是这一页在看的股票代码；没有按股票看的数就收起。 */
-    sync({ q = '', theme: on = [], stock = null, quiet = false }) {
+    /** 换页后：搜索框里的字、亮哪个分类。 */
+    sync({ q = '', theme: on = [], quiet = false }) {
       if (document.activeElement !== input) input.value = q
       typed()
       for (const a of cats.children) on.includes(a.dataset.themeName) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
       cats.hidden = quiet
-      who.classList.toggle('rest', !stock)
-      if (stock) name(false, stock)
     },
-    /** 搜索词里写了股票名：上面跟着写这只；没写就写回自己选的那只。答案在哪一类，哪一类亮。 */
-    follow({ code, theme }) {
+    /** 搜索的答案在哪一类，哪一类亮。 */
+    follow({ theme }) {
       for (const a of cats.children) a.dataset.themeName === theme ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
-      const to = code ?? state.me; if (to && who.querySelector('button small').textContent !== to) name(!!code, to)
     },
   }
 
@@ -67,47 +63,6 @@ export function createShell(state, go) {
     })
   }
 
-  // ---------------------------------------------------------------- 换股票
-
-  function name(swept, code = state.me) {
-    const b = who.querySelector('button b')
-    b.textContent = state.nameOf(code)
-    who.querySelector('button small').textContent = code
-    if (swept) { b.classList.remove('swept'); void b.offsetWidth; b.classList.add('swept') }
-  }
-  function picker() {
-    const box = el('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', 'aria-label': '换一只股票：名字、代码或拼音首字母', placeholder: '名字、代码或拼音首字母' }), list = el('ul')
-    const pop = el('div', { class: 'pop', id: 'who-pop', hidden: true }, box, list)
-    const button = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'who-pop' }, el('span', {}, '股票看的是'), el('b'), el('small'), el('i', {}, '换一只'))
-    let named = null   // 股票名单读到没有：null 还在读
-    const load = async () => { named = await state.people(); if (!pop.hidden) fill() }
-    const fill = () => {
-      if (named === false) return void list.replaceChildren(el('li', { class: 'no' }, '股票名单没有读到。', el('button', { type: 'button', class: 'again', onclick: load }, '再读一次')))
-      const got = box.value.trim() ? state.finder.stocks(box.value) : HOT.map(code => ({ code, name: state.nameOf(code) })).filter(s => s.name !== s.code)
-      list.replaceChildren(...(got.length ? got.map(s => el('li', {}, el('button', { type: 'button', onclick: () => { toggle(button, false); button.focus(); state.choose(s.code) } }, s.name, el('small', {}, s.code)))) : [el('li', { class: 'no' }, '没有这只股票')]))
-    }
-    button.addEventListener('click', async () => {
-      toggle(button)
-      if (pop.hidden) return
-      box.value = ''
-      box.focus()
-      named = null
-      fill()
-      load()
-    })
-    box.addEventListener('input', () => { fill(); if (named === false) load() })
-    pop.addEventListener('keydown', e => {
-      const all = [box, ...list.querySelectorAll('button')], i = all.indexOf(document.activeElement), step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
-      if (step) { e.preventDefault(); all[Math.max(0, Math.min(all.length - 1, i + step))].focus() }
-      if (e.key === 'Enter' && document.activeElement === box && !e.isComposing) { e.preventDefault(); all[1]?.click() }
-    })
-    // 不想只看一只：直接去全部股票那张表，最常放在一起看的五个数
-    const all = state.items.find(c => c.all && c.stock && c.field === 'close'), more = ['daily.pct_chg', 'daily_basic.pe_ttm', 'daily_basic.pb', 'daily_basic.total_mv']
-    who.replaceChildren(button, all ? el('a', { class: 'whole', href: manyHref(all, 'all', { w: more.join(',') }) }, '全部股票') : '', pop)
-    who.hidden = false
-    name()
-  }
-
   // ---------------------------------------------------------------- 数据到哪天、最近更新、最近检查
 
   function freshness() {
@@ -139,8 +94,6 @@ export function createShell(state, go) {
     addEventListener('hashchange', () => { const b = open(); if (b) shut(b) })
   }
 }
-
-const HOT = ['600519.SH', '300750.SZ', '002594.SZ', '600036.SH', '601318.SH', '000333.SZ', '600030.SH', '601899.SH']   // 换股票的框还没打字时先列这几只
 
 // 深色 / 浅色：按钮上写按了会变成什么。图表的颜色画在画布上，换了要重画（单张表页自己听 themechange）
 function theme() {

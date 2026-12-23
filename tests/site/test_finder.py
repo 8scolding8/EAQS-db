@@ -19,7 +19,7 @@ ASK = {
     "gzmt pe": ("贵州茅台", "市盈率（近12个月）"), "600519 换手率": ("贵州茅台", "换手率"), "宁德时代最近几天的成交额": ("宁德时代", "成交额"),
     "两融余额": (None, "两融余额"), "10年国债": (None, "中国10年期国债收益率"), "十年期国债": (None, "中国10年期国债收益率"),
     "沪深300市盈率": (None, "指数市盈率"), "股东户数": (None, "股东户数"), "cpi": (None, "CPI 同比"), "龙虎榜": (None, "龙虎榜净买入额"),
-    "银行": (None, "行业市盈率"), "平安银行": ("平安银行", "收盘价"), "ETF份额": (None, "ETF 份额"), "黄金": (None, "黄金现货 Au99.99"),
+    "银行": (None, "行业市盈率"), "通信": (None, "行业市盈率"), "平安银行": ("平安银行", "成交额"), "中证500市盈率": (None, "指数市盈率"), "ETF份额": (None, "ETF 份额"), "黄金": (None, "黄金现货 Au99.99"),
     # 来源里的名字夹着空格和全角字母（五 粮 液、万 科Ａ），照平常的写法也要认得
     "五粮液 市盈率": ("五粮液", "市盈率（近12个月）"), "万科成交额": ("万科A", "成交额"), "工行 股息率": ("工商银行", "股息率（近12个月）"),
     "/市盈率": (None, "市盈率（近12个月）"), "利率": (None, "中国10年期国债收益率"), "借钱炒股": (None, "两融余额"), "北上资金": (None, "沪深股通十大成交股"),
@@ -33,7 +33,7 @@ MANY = {
     "所有股票的市盈率": ("市盈率（近12个月）", 0, None), "哪只股票市盈率最低": ("市盈率（近12个月）", 1, None), "股价最高的10只股票": ("收盘价", -1, None), "所有行业的市盈率": ("行业市盈率", 0, None),
     "所有银行股的市净率": ("市净率", 0, "银行"), "银行股 市净率": ("市净率", 0, "银行"), "市净率最低的银行股": ("市净率", 1, "银行"), "银行股息率": ("股息率（近12个月）", 0, "银行"), "银行股": ("涨跌幅", 0, "银行"),
     "哪个行业涨得最多": ("申万行业涨跌幅", -1, None), "哪只股票最贵": ("收盘价", -1, None), "去年所有银行股的净利润": ("归母净利润", 0, "银行"), "跌幅最大的银行股": ("涨跌幅", 1, "银行"),
-    "白酒股市盈率": ("市盈率（近12个月）", 0, "食品饮料"), "券商股市净率排名": ("市净率", 0, "非银金融"), "通信": ("涨跌幅", 0, "通信"),
+    "白酒股市盈率": ("市盈率（近12个月）", 0, "食品饮料"), "券商股市净率排名": ("市净率", 0, "非银金融"), "通信股": ("涨跌幅", 0, "通信"),
 }
 # 打错字：错得明显的替人改（改了什么要说出来），说不准的只问一句，不许拿别的数顶上
 TYPO = {
@@ -101,9 +101,9 @@ class Finder(unittest.TestCase):
         return json.loads((self.site / "tables" / f"{table}.json").read_text("utf-8"))
 
     def test_list_is_sound(self):
-        """清单里每个指标的表和列都登记了；默认对象按那张表的代码列挑；名字不重复；说明一句话、说人话。"""
+        """清单里每个指标的表和列都登记了；名字说的是一种数的看全部，说的就是某一个的才写代码；名字不重复；说明一句话、说人话。"""
         fields = {t: {f[0] for f in fs} for t, fs in self.index["fields"].items()}
-        listed = rows("indicators.csv")
+        listed, groups = rows("indicators.csv"), {r["table"] for r in rows("groups.csv")}
         self.assertEqual(len({r["name"] for r in listed}), len(listed))
         if self.bundled:
             self.assertEqual([r["name"] for r in listed], [i["name"] for i in self.items])
@@ -114,10 +114,22 @@ class Finder(unittest.TestCase):
                     if r["digest"]:  # 榜单、名单：写明数的是什么；只数一部分行的，那一列要登记过
                         self.assertTrue(r["each"], r["name"])
                         self.assertTrue({p.split("=")[0].rstrip("!") for p in r["pick"].split("&") if p} <= fields[r["table"]], r["pick"])
+                    elif r["pick"] == "*":  # 看全部：要么是别的一类东西（groups.csv 里写了叫什么），要么一行一只股票
+                        self.assertTrue(r["table"] in groups or self.shape(r["table"])["shape"]["code"] == "ts_code", r["name"])
                     elif r["pick"]:
                         self.assertEqual(r["pick"].split("=")[0], self.shape(r["table"])["shape"]["code"])
                 self.assertTrue(r["plain"].endswith("。") and len(r["plain"]) <= 40, r["plain"])
                 self.assertNotRegex(r["plain"] + r["know"], r"[a-z]+_[a-z]+")  # 不出现字段名
+
+    def test_nobody_is_picked(self):
+        """用户 2026-12-23 定：点进去默认就是全部，不许替人挑一只。股票的数一律看全部股票；写了代码的只能是名字说的那一个指数、合约、币种。"""
+        people = {p[0] for p in json.loads((self.site / "words.json").read_text("utf-8"))["stocks"]}
+        self.assertFalse([i["name"] for i in self.items if i.get("code") in people])
+        self.assertFalse([i["name"] for i in self.items if i.get("every") and i.get("code")])
+        self.assertFalse([i["name"] for i in self.items if i.get("stock") and not i.get("every")])
+        if self.bundled:
+            self.assertEqual(sum(bool(i.get("every")) for i in self.items), 58)
+            self.assertFalse([i["name"] for i in self.items if i.get("every") and not i.get("all")])
 
     def test_names_cover_all(self):
         """每张表、每个字段都有大白话名字和单位；说明写的是库里现在的数，不是换算以后的（「入库时乘 100」这种不许出现）。"""
@@ -136,7 +148,7 @@ class Finder(unittest.TestCase):
         import pyarrow.parquet as pq
         import pyarrow as pa
         seen = 0
-        for name in ("收盘价", "市盈率（近12个月）", "两融余额", "上证指数", "Shibor 隔夜", "营业收入", "ETF 份额", "螺纹钢主力"):
+        for name in ("两融余额", "上证指数", "深证成指", "Shibor 隔夜", "螺纹钢主力", "美元兑人民币中间价", "黄金现货 Au99.99"):
             item = self.by_name.get(name)
             if not item or not item.get("series"):
                 continue
@@ -159,6 +171,57 @@ class Finder(unittest.TestCase):
             days = [x[0] for x in item.get("series") or []]
             self.assertEqual(days, sorted(set(days)), item["name"])
 
+    def test_whole(self):
+        """说的是一种数的，「全部」那一句话从数据文件另算一遍：每天的中位数、合计，涨跌平各几只，最近一天每一档几只，最大的是谁，31 个行业的名单。"""
+        import statistics
+        import pandas as pd
+        people = {p[0] for p in json.loads((self.site / "words.json").read_text("utf-8"))["stocks"]}
+        kept, seen = {}, {}
+        for item in self.items:
+            if not (item.get("every") and item.get("all")):
+                continue
+            told, table, shape = item["all"], item["table"], self.shape(item["table"])
+            date, code, newest = shape["shape"]["date"], shape["shape"]["code"], item.get("newest") or []
+            if table not in kept:  # 一张表读一次；同一天同一个代码有好几版的，留最后公告的
+                mine = [i for i in self.items if i["table"] == table and i.get("every")]
+                since = min((i["series"][0][0] for i in mine if i.get("series")), default=told["day"])
+                want = list(dict.fromkeys([date, code, *(i["field"] for i in mine), *newest]))
+                df = pd.concat([pd.read_parquet(DATA / f["path"], columns=want) for f in shape["files"] if f["rows"] and (f["last"] or "") >= since], ignore_index=True)
+                df[date] = df[date].astype(str)
+                rank = df[newest].fillna("").astype(str).agg("|".join, axis=1) if newest else pd.Series("", index=df.index)
+                df = df.assign(_rank=rank).sort_values("_rank", kind="stable").groupby([date, code], sort=False).tail(1)
+                kept[table] = dict(list(df.groupby(date)))
+            some = people if item.get("stock") else {x[0] for x in told["list"]} if "list" in told else None
+            if some is None and told.get("first"):  # 先看哪一类，一句话就说那一类：主力合约，不是连同远月的全部合约
+                m = json.loads((self.site / "market" / f"{table}.json").read_text("utf-8"))
+                some = {m["codes"][n] for n in m["usual"]} if told["first"] == "*" else {c for c, t in zip(m["codes"], m["tags"]) if t == told["first"]}
+
+            def have(day):
+                d = kept[table][day]
+                return {c: v for c, v in zip(d[code], d[item["field"]].tolist()) if v == v and v is not None and (some is None or c in some)}
+            with self.subTest(name=item["name"]):
+                way, now = told["middle"], have(told["day"])
+                seen[way] = seen.get(way, 0) + 1
+                if "list" in told:
+                    self.assertEqual({x[0]: x[2] for x in told["list"] if x[2] is not None}, now)
+                    self.assertEqual([x[2] for x in told["list"] if x[2] is not None], sorted(now.values(), reverse=told["sort"] != "asc"))
+                if way == "top":
+                    self.assertEqual((item["count"], item["top"][1]), (len(some), max(now.values())))
+                for d, v in item.get("series") or []:
+                    self.assertAlmostEqual(v / ((sum if way == "sum" else statistics.median)(have(d).values()) or 1), 1 if v else 0, 9, d)
+                if way == "updown":
+                    for d, up, down, flat in told["days"]:
+                        got = list(have(d).values())
+                        self.assertEqual((up, down, flat), (sum(v > 0 for v in got), sum(v < 0 for v in got), sum(v == 0 for v in got)), d)
+                    low, high, now = [e for e in told["edges"] if e < 0], [e for e in told["edges"] if e > 0], list(now.values())
+                    bars = [sum((a is None or v > a) and v <= b for v in now) for a, b in zip([None, *low], low)] + [sum(low[-1] < v < 0 for v in now)]
+                    bars += [sum(v == 0 for v in now)] * any(v == 0 for v in now) + [sum(0 < v < high[0] for v in now)]
+                    bars += [sum(v >= a and (b is None or v < b) for v in now) for a, b in zip(high, [*high[1:], None])]
+                    self.assertEqual((told["bars"], sum(told["bars"])), (bars, told["have"]))
+        if self.bundled:
+            self.assertLessEqual({"mid", "sum", "updown", "top"}, set(seen))
+            self.assertEqual(len(self.by_name["行业市盈率"]["all"]["list"]), 31)
+
     def test_lists(self):
         """榜单：数的条数、最大的那一条是谁，从数据文件另算一遍要相同；最大的是一行，不是几行加起来的（点进去第一行就是它）。
         机构席位只算「机构专用」，游资不算机构和沪深股通的席位；「不等于」「等于」两种只看一部分行的写法都要验到。"""
@@ -176,7 +239,7 @@ class Finder(unittest.TestCase):
             self.assertEqual(item["top"][1], max(r[item["field"]] for r in rows_ if r[item["field"]] is not None), name)
 
     def test_yoy(self):
-        """财报和去年同期比，用来源公布的同比：默认那只和小份里带的，都要和财务指标表里最后公告的那一行相同。
+        """财报和去年同期比，用来源公布的同比：小份里带的，要和财务指标表里最后公告的那一行相同；全部公司加起来的不带同比（两年之间公司换了一批）。
         中国神华去年的利润后来重述过，拿库里去年那一行去除是 13.70%，公布的是 3.79%。"""
         import pyarrow.parquet as pq
         d = self.shape("fina_indicator_vip") if any(i.get("yoy") for i in self.items) else None
@@ -193,8 +256,7 @@ class Finder(unittest.TestCase):
                     row = one["stocks"][code][one["keys"].index(f"fina_indicator_vip.{item['yoy']}")]
                     got = dict(zip(one["dates"]["fina_indicator_vip"], row or []))
                     self.assertEqual({k: v for k, v in got.items() if v is not None}, {k: want[k][item["yoy"]] for k in got if k in want and want[k][item["yoy"]] is not None}, item["name"])
-                    if code == item["code"]:
-                        self.assertEqual({x[0]: x[2] for x in item["series"] if len(x) > 2}, {x[0]: want[x[0]][item["yoy"]] for x in item["series"] if len(x) > 2}, item["name"])
+                    self.assertFalse([x for x in item["series"] if len(x) > 2], item["name"])
 
     def test_values_words(self):
         """存成代码的列都写明是什么意思：登记的官方说明里有这个代码；库里出现过的代码一个不漏。"""
@@ -217,7 +279,8 @@ class Finder(unittest.TestCase):
         self.assertFalse([i["name"] for i in self.items if i.get("stand") and i.get("has")])
 
     def test_stock_sheets(self):
-        """每只股票的小份和数据文件逐个相同（抽三只，含重述过财报的）；默认对象和 finder.json 里的走势相同；每只在市股票都有。"""
+        """每只股票的小份和数据文件逐个相同（抽三只，含重述过财报的）；5,500 多只的小份合起来，和 finder.json 里全部股票那个数对得上；每只在市股票都有。"""
+        import statistics
         import pyarrow.compute as pc
         import pyarrow.parquet as pq
         people = {p[0] for p in json.loads((self.site / "words.json").read_text("utf-8"))["stocks"]}
@@ -229,11 +292,13 @@ class Finder(unittest.TestCase):
         self.assertEqual(got, people)
         for item in self.items:
             if item.get("stock") and item.get("series"):
-                one = sheet[item["code"][4:6]]
-                key = f"{item['table']}.{item['field']}"
-                row = one["stocks"][item["code"]][one["keys"].index(key)]
-                mine = [[d, v] for d, v in zip(one["dates"][item["table"]], row) if v is not None]
-                self.assertEqual(mine, [x[:2] for x in item["series"][-len(mine):]], item["name"])
+                key, (day, whole), each = f"{item['table']}.{item['field']}", item["series"][-1], []
+                for one in sheet.values():
+                    at = one["dates"][item["table"]].index(day)
+                    n = one["keys"].index(key)
+                    each += [v[n][at] for v in one["stocks"].values() if v[n] and v[n][at] is not None]
+                self.assertEqual(len(each), item["all"]["have"], item["name"])
+                self.assertAlmostEqual((sum if item["all"]["middle"] == "sum" else statistics.median)(each) / (whole or 1), 1 if whole else 0, 9, item["name"])
         for code in {"300600.SZ", "300750.SZ", "600519.SH"} & people:
             one = sheet[code[4:6]]
             for table, field in (("income_vip", "revenue"), ("daily", "amount"), ("daily_basic", "pe_ttm")):

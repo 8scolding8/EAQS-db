@@ -1,7 +1,7 @@
 // 几页共用的画法：一行数、走势小线、大数字、每天的数、很长的历史。
 // 数怎么写、怎么比都在 figures.js；这里只管画。颜色全部用 css 里的令牌。
-import { el, svg, append } from './ui.js'
-import { scale, versus, against, diff, say, short, when, brief, weekday, tone, signed, written, isReport, streak, lasting, paint, LOST, fixed, asGiven } from './figures.js'
+import { el, svg, append, icon, announce } from './ui.js'
+import { scale, versus, against, diff, say, short, when, brief, weekday, tone, signed, written, isReport, streak, lasting, paint, LOST, fixed, asGiven, sumUp, asWhole, most } from './figures.js'
 import { perStock, spans } from './finder.js'
 import { itemHref, tableHref } from './state.js'
 import { eventHref } from './take.js'
@@ -52,8 +52,14 @@ export const counted = c => `${fixed(c.count, 0)} ${c.each || '条'}`
 /** 「中国CPI年率(%)(年度)(十一月)」→ 十一月：财经日历的事件名，最后一个括号是说的哪一期。 */
 export const periodOf = event => /[（(]([^（()）]+)[)）]$/.exec(event ?? '')?.[1] ?? ''
 
+/** 全部里那一个数怎么来的，一句大白话。 */
+const HOW = { mid: '从低到高排，正中间的那个', updown: '从低到高排，正中间的那个', sum: '全部加起来' }
 /** 一行里几样东西的说明，悬停时显示。 */
 function about(c, who, series) {
+  if (c.whole) {
+    const a = c.all, unit = c.stock ? '只股票' : a?.each ?? '条', s = series?.at(-1)
+    return [`${c.all?.whole ?? '全部股票'}的${c.name}`, c.plain, `${when(c, s?.[0] ?? c.day)}，${s ? `${fixed(a.have, 0)} ${unit}有数，这里写的是${HOW[a.middle] ?? '最近的一个'}` : `${counted(c)}${c.top ? `，${most(c)}的是${c.top[0]}` : '，每一个各是多少点进去看'}`}`]
+  }
   if (c.stand) return [c.name, c.plain, `${periodOf(c.stand.event)}的数，${when(c, c.stand.day)} 公布。每一期的历史还没有数据`]
   const s = series?.at(-1), k = s && scale(c, s[1]), w = s && versus(c, series)
   return [`${who ? `${who} ` : ''}${c.name}`, c.plain,
@@ -63,11 +69,13 @@ function about(c, who, series) {
 
 /**
  * 一行数：名字，走势（就是名字和数中间那条引线），最新的数。整行是一个链接。
- * lead：一组里领头的那个，数字放大。whose：几只股票混在一起时，把是谁写在前面。own、date：这一组已经写过的对象和日期，行里不再重复。words：搜索词，涂荧光笔。
+ * 说的是一种数（市盈率）、没说看谁的：写全部股票的中位数或合计，名字后面写明是哪一样；没有这两样的写有几个、最大的是谁。
+ * lead：一组里领头的那个，数字放大。whose：几个对象混在一起时，把是谁写在前面。own、date：这一组已经写过的对象和日期，行里不再重复。words：搜索词，涂荧光笔。
  */
-export function row(state, c, { code = state.codeFor(c), lead = false, own = '', date = '', words = [], note = false, whose = false, solo = null } = {}) {
-  const who = state.who(c, code), mine = perStock(c) && code === state.me
-  const by = who && who !== own ? el('i', { class: mine ? 'o mine' : 'o' }, marked(who, words)) : null, name = el('span', { class: 'n' }, whose && by ? [el('b', { class: 'w' }, by.textContent), c.name] : [marked(c.name, words), by])
+export function row(state, c, { code = c.code, lead = false, own = '', date = '', words = [], note = false, whose = false, solo = null } = {}) {
+  if (c.every && !code) c = asWhole(c)
+  const who = state.who(c, code), how = c.whole ? sumUp(c) : ''
+  const by = how ? el('i', { class: 'o' }, how) : who && who !== own ? el('i', { class: 'o' }, marked(who, words)) : null, name = el('span', { class: 'n' }, whose && by ? (how ? [el('b', { class: 'w' }, c.all.whole ?? '全部股票'), c.name, by] : [el('b', { class: 'w' }, by.textContent), c.name]) : [marked(c.name, words), by])
   const line = el('span', { class: 'm' }), value = el('span', { class: 'v' })
   const a = el('a', { class: `row${lead ? ' lead' : ''}`, href: solo ? tableHref(c.table, c.field, { k: solo.code }) : itemHref(c, code), 'data-k': `${c.table}.${c.field}|${code}` }, name, line, value)
   if (note) a.append(el('span', { class: 'note-1' }, c.plain))
@@ -78,7 +86,7 @@ export function row(state, c, { code = state.codeFor(c), lead = false, own = '',
     a.classList.add('list')
     name.append(el('i', { class: 'o' }, `${periodOf(c.stand.event)}，只有这一期`))
     value.append(el('b', {}, asGiven(k, c.stand.value)), k.u ? el('small', {}, k.u) : '')
-  } else if (c.series || perStock(c)) {
+  } else if (c.series || c.other || perStock(c) && code) {
     const got = state.series.recent(c, code)
     if (Array.isArray(got)) fill(got)
     else {
@@ -92,8 +100,8 @@ export function row(state, c, { code = state.codeFor(c), lead = false, own = '',
   } else if (c.top) {
     const k = scale(c, c.top[1])
     a.classList.add('list')
-    if (c.top[0]) name.append(el('i', { class: 'o' }, c.top[0]))
-    value.append(el('b', { class: signed(c) ? tone(c.top[1]) : '' }, k.f(c.top[1])), k.u ? el('small', {}, k.u) : '')
+    if (c.top[0]) name.append(el('i', { class: 'o' }, `${c.whole ? `${most(c)} ` : ''}${c.top[0]}`))
+    value.append(el('b', { class: signed(c) ? tone(c.top[1]) : '' }, c.whole ? written(c, k, c.top[1]) : k.f(c.top[1])), k.u ? el('small', {}, k.u) : '')
   } else {
     a.classList.add('list')
     if (!c.has) a.classList.add('none')
@@ -114,9 +122,10 @@ export function row(state, c, { code = state.codeFor(c), lead = false, own = '',
 
 /** 只看名字：一个名字一个链接，停住出最新的数和说明。 */
 export function nameOnly(state, c) {
-  const code = state.codeFor(c), who = state.who(c, code), a = el('a', { class: `nm${c.has || c.stand ? '' : ' none'}`, href: itemHref(c, code) }, c.name, c.has || c.stand ? null : el('small', {}, '还没有'))
+  if (c.every) c = asWhole(c)
+  const code = c.code, who = state.who(c, code), a = el('a', { class: `nm${c.has || c.stand ? '' : ' none'}`, href: itemHref(c, code) }, c.name, c.has || c.stand ? null : el('small', {}, '还没有'))
   return hint(a, () => {
-    const s = c.series || perStock(c) ? state.series.recent(c, code) : null, l = Array.isArray(s) && s.length ? s : null, k = l && scale(c, l.at(-1)[1], l.map(x => x[1])), lines = about(c, who, l)
+    const s = c.series, l = s?.length ? s : null, k = l && scale(c, l.at(-1)[1], l.map(x => x[1])), lines = about(c, who, l)
     return l ? [`${lines[0]}　${written(c, k, l.at(-1)[1])} ${k.u}`, ...lines.slice(1)] : c.stand ? [`${c.name}　${asGiven(scale(c, c.stand.value), c.stand.value)} ${scale(c, c.stand.value).u}`, ...lines.slice(1)] : lines
   })
 }
@@ -126,6 +135,19 @@ export function commonDate(list) {
   const n = new Map()
   for (const c of list) { const t = c.series?.at(-1)?.[0]; if (t) { const b = brief(c, t); n.set(b, (n.get(b) ?? 0) + 1) } }
   return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
+}
+
+/** 标题后面的星：点一下放进首页的「我常看的」，再点拿出来。code 空着就是全部股票的那一条。 */
+export function star(state, c, code) {
+  const b = el('button', { type: 'button', class: 'star', 'aria-pressed': String(state.isFav(c, code)), onclick: () => {
+    const on = state.toggleFav(c, code)
+    if (on === null) { announce('最多放 12 个，先拿掉一个'); b.querySelector('span').textContent = '最多放 12 个，先拿掉一个'; return }
+    b.setAttribute('aria-pressed', String(on))
+    say()
+  } }, icon('star'), el('span', {}))
+  const say = () => { b.querySelector('span').textContent = !state.isFav(c, code) ? '放进我常看的' : state.kept ? '在「我常看的」里' : '在「我常看的」里，但浏览器不让存，刷新后会没有' }
+  say()
+  return b
 }
 
 // ---------------------------------------------------------------- 大数字和它的几句话

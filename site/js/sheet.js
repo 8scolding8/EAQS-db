@@ -1,10 +1,11 @@
-// 「最新一天长这样」：一张表最近一期的行，按要看的那一列从大到小排；点一行，右边把每一列说的是什么写全。
+// 「最新一天长这样」：一张表最近一期的全部行，按要看的那一列从大到小排。右边一开始说的是全部：每一列从多少到多少、正中间是多少；
+// 点了一行才换成那一行。不替人先挑一只（用户 2026-12-23 定）。
 // 一天一行的表（收益率曲线、宏观）改列最近二十期。搜索结果里用小的：只列五行，不带右边那栏。
 import { el, icon, num, day, copy, download, announce, failure } from './ui.js'
 import { toCSV, isBusiness, text, asNumbers, fits } from './eaqs-data.js'
 import { loose } from './model.js'
 import { scale, when, signed, tone, written } from './figures.js'
-import { itemHref, tableHref, isStock } from './state.js'
+import { itemHref, manyHref, tableHref, isStock } from './state.js'
 import { perStock, tidy } from './finder.js'
 
 const LINES = new Set(['series', 'wide', 'period'])   // 一期一行：列最近几期，不列「这一天的全部行」
@@ -81,7 +82,7 @@ export function choose(meta, rows, columns, focus, most, liked = [], skip = null
 }
 
 /**
- * 建这一块。field：要看的那一列；mini：小的；onPick(代码, 列)：点「看它的走势」而清单里没有现成的页时叫谁；onReady(代码, 列)：读好了，排在第一的是谁；onEmpty()：一行也没有。
+ * 建这一块。field：要看的那一列；mini：小的；onPick(代码, 列)：点「看它的走势」而清单里没有现成的页时叫谁；onReady(列)：读好了，正在看哪一列；onEmpty()：一行也没有。
  * at：k 只看这个代码（它在这张表里有哪几天）、d 看哪一天、q 先找什么、n 先点开第几行。都写在地址里，发给别人打开也一样。
  * 返回 { root, card }：左边的表，右边的一栏（mini 没有）。
  */
@@ -89,7 +90,7 @@ export function createSheet(state, meta, field, { mini = false, onPick = null, o
   const e = meta.entry, s = meta.shape, F = new Map(meta.fields.map(f => [f.field, f])), solo = s.code && open.k ? open.k : null, lines = (!!solo || LINES.has(s.kind)) && !!s.date
   const known = state.items.filter(c => c.table === meta.id), first = known.find(c => !field || c.field === field) ?? known[0]
   let focus = F.has(field) ? field : F.has(first?.field) ? first.field : F.has(s.chart?.field) ? s.chart.field : null
-  const root = el('div', { class: `sheet${mini ? ' mini' : ''}` }), card = mini ? null : el('aside', { class: 'slip', 'aria-live': 'polite', 'aria-label': '这一行，每一列说的是什么' })
+  const root = el('div', { class: `sheet${mini ? ' mini' : ''}` }), card = mini ? null : el('aside', { class: 'slip', 'aria-live': 'polite', 'aria-label': '每一列是什么样' })
   const files = meta.files.filter(f => f.rows), newestDay = files.map(f => f.last).filter(Boolean).sort().at(-1) ?? null
   const last = !lines && open.d && files.some(f => f.first <= open.d && open.d <= f.last) ? open.d : newestDay
   const newest = s.code && (solo || !lines) ? known.find(c => c.newest)?.newest ?? null : null   // 财务表一家公司同一期有好几版：只列最后公告的
@@ -102,11 +103,12 @@ export function createSheet(state, meta, field, { mini = false, onPick = null, o
   // 「48 只涨停股」这个说法只在真的只列涨停的时候用；没指定看哪一列、整张表都列出来时写「条」
   const theme = state.finder.themesOf(meta.id)[0] ?? '', each = first?.field === focus && (only || !first.only) ? first.each : ''
   const aside = TOTALS[meta.id] && !(TOTALS[meta.id][0] in (only ?? {})) ? TOTALS[meta.id] : null
+  const none = lines || solo ? 0 : -1   // 一开始点开第几行：只看一个代码的、一期一行的是最近那一行；别的一行也不点开，右边写全部
   let worded = []   // 写着字的列（简称、国家、理由、行业）：找的时候也翻
-  let r = null, rows = [], names = null, sums = false, apart = 0, down = true, cap = mini ? 5 : 20, picked = 0, narrow = !!only, find = mini ? '' : (open.q ?? '').trim().toLowerCase(), total = 0
+  let r = null, rows = [], names = null, sums = false, apart = 0, down = true, cap = mini ? 5 : 20, picked = -1, narrow = !!only, find = mini ? '' : (open.q ?? '').trim().toLowerCase(), total = 0
   const head1 = el('span', {}), seek = mini || lines ? null : el('input', { type: 'search', class: 'seek', placeholder: '在这里面找', 'aria-label': '在这张表里按名称或代码找', autocomplete: 'off', spellcheck: 'false' })
   if (seek) seek.value = open.q ?? ''
-  const top = el('p', { class: 'cap' }, head1, mini ? null : whichDay(), mini ? null : el('span', { class: 'tip-1' }, '点一行，看每一列是什么'), seek), box = el('div', { class: 'tw' }), acts = el('p', { class: 'acts' })
+  const top = el('p', { class: 'cap' }, head1, mini ? null : whichDay(), mini ? null : el('span', { class: 'tip-1' }, '点一行，看这一行的每一列'), seek), box = el('div', { class: 'tw' }), acts = el('p', { class: 'acts' })
   const seeking = () => { const q = seek.value.trim().toLowerCase(); if (q === find) return; find = q; cap = 20; arrange(); draw() }
   seek?.addEventListener('input', ev => { if (!ev.isComposing) seeking() })
   seek?.addEventListener('compositionend', seeking)
@@ -185,9 +187,9 @@ export function createSheet(state, meta, field, { mini = false, onPick = null, o
       r = Object.assign(got, clean(got.columns, got.rows))
       if (!focus) focus = r.columns.find(c => F.has(c) && isBusiness(c) && c !== s.date && c !== s.code && r.rows.some(x => numeric(x[r.columns.indexOf(c)]))) ?? null
       arrange()
-      picked = Math.max(0, Math.min(rows.length - 1, mini ? 0 : Number(open.n) || 0))
+      picked = mini ? 0 : open.n ? Math.max(0, Math.min(rows.length - 1, Number(open.n) || 0)) : none
       draw()
-      onReady?.(solo ?? (s.code && !lines ? rows[0]?.[r.columns.indexOf(s.code)] ?? null : null), focus)
+      onReady?.(focus)
       fetchNames()
     } catch (err) {
       if (alive() && card) card.hidden = true
@@ -218,7 +220,7 @@ export function createSheet(state, meta, field, { mini = false, onPick = null, o
     if (lines) rows.sort((a, b) => (a[d] < b[d] ? 1 : -1))
     else if (sortable) rows.sort((a, b) => (a[i] === null) - (b[i] === null) || (down ? Number(b[i]) - Number(a[i]) : Number(a[i]) - Number(b[i])))
     r.sorted = !lines && sortable
-    picked = 0
+    picked = none
   }
 
   /** 没有名称也没有代码的表（财经日历）：拿键里说得清是什么事的那一列当名字，这一列就不再单列。 */
@@ -274,19 +276,51 @@ export function createSheet(state, meta, field, { mini = false, onPick = null, o
       only && !mini ? el('button', { type: 'button', class: 'lk', onclick: () => { narrow = !narrow; arrange(); draw(); root.querySelector('.lk')?.focus() } }, narrow ? `${solo ? '' : '这一天'}全部 ${num(r.rows.length)} 条` : `只看${first.each.replace(/^[只条]/, '')}`) : null].filter(Boolean))
     box.replaceChildren(el('table', {}, el('caption', { class: 'sr' }, `${e.name}：${label}`), el('thead', {}, head), body))
     if (seek) seek.hidden = total <= 12 && !find
-    const mine = !mini && !solo && !LINES.has(s.kind) && s.code && s.date && isStock(state.me) && r.rows.slice(0, 40).some(x => isStock(String(x[r.columns.indexOf(s.code)])))
-    if (!mini) acts.replaceChildren(...[mine ? el('a', { class: 'btn', href: tableHref(meta.id, focus, { k: state.me }) }, `只看${tidy(state.nameOf(state.me))}`) : solo ? el('a', { class: 'btn', href: tableHref(meta.id, focus) }, s.date ? `看最近一${s.kind === 'report' ? '期' : '天'}全部的` : '看全部的') : null, rows.length > cap ? el('button', { type: 'button', class: 'btn', onclick: () => { cap += 60; draw() } }, `再看 ${num(Math.min(60, rows.length - cap))} 行`) : null,
+    if (!mini) acts.replaceChildren(...[solo ? el('a', { class: 'btn', href: tableHref(meta.id, focus) }, s.date ? `看最近一${s.kind === 'report' ? '期' : '天'}全部的` : '看全部的') : null, rows.length > cap ? el('button', { type: 'button', class: 'btn', onclick: () => { cap += 60; draw() } }, `再看 ${num(Math.min(60, rows.length - cap))} 行`) : null,
         left.length ? el('button', { type: 'button', class: 'btn', onclick: ev => { ev.currentTarget.disabled = true; ev.currentTarget.textContent = '正在读…'; reach *= 3; plan(); load() } }, `把更早的也读来（从 ${day(left.map(f => f.first).sort()[0])} 起）`) : null,
         el('button', { type: 'button', class: 'btn', onclick: ev => save(ev.currentTarget) }, icon('download'), el('span', { class: 'lbl' }, lines && !solo ? `下载全部 ${num(e.rows)} 期` : `下载这 ${num(rows.length)} 行`))].filter(Boolean))
     // 找的框一直是同一个：只换表里的内容，正打着字不会断
     if (!top.isConnected) root.replaceChildren(top, box, ...(mini ? [] : [acts]))
-    if (!mini) slip(Math.min(picked, some.length - 1))
+    if (!mini) picked < 0 ? overall(what) : slip(Math.min(picked, some.length - 1))
+  }
+
+  /** 右边那一栏，没点哪一行时：全部的行，每一列从多少到多少、正中间是多少，写着字的有几种。 */
+  function overall(what) {
+    picked = -1
+    card.hidden = false
+    card.classList.add('whole')
+    root.querySelectorAll('tbody tr').forEach(n => n.setAttribute('aria-selected', 'false'))
+    const ci = r.columns.indexOf(s.code), stocks = ci >= 0 && rows.filter(x => isStock(String(x[ci]))).length > rows.length / 2   // 一行一只股票的才取正中间；指数、合约一行一个单位，放在一起取中间没有意思
+    const cols = r.columns.filter(c => F.has(c) && !c.startsWith('_')), known1 = known.find(c => c.field === focus && c.every && c.all)
+    const line = c => { const [say, more] = summary(c, stocks); return el('div', { class: c === focus ? 'hit' : null }, el('dt', { title: F.get(c).note || null }, nameOf(F.get(c)), el('code', {}, c)), el('dd', {}, say, more ? el('small', { class: 'of' }, more) : null)) }
+    card.replaceChildren(el('h2', {}, el('b', {}, `全部 ${num(rows.length)} ${what}`), '每一列的样子'),
+      known1 ? el('p', { class: 'acts' }, el('a', { class: 'btn', href: manyHref(known1) }, icon('chart'), `${known1.all.whole ?? '全部股票'}的${known1.name}`)) : '',
+      el('dl', { class: 'all' }, cols.map(line)),
+      whole ? '' : el('p', { class: 'why-1' }, `一共 ${num(meta.fields.filter(f => !f.field.startsWith('_')).length)} 列，这里先写表里读来的几列；点左边一行，那一行的每一列都写全。`))
+    card.scrollTop = 0
+  }
+  /** 一列的样子：[主要的一句, 小字]。 */
+  function summary(c, stocks) {
+    const f = F.get(c), at = r.columns.indexOf(c), v = rows.map(x => x[at]).filter(x => x !== null && x !== undefined && x !== ''), lack = rows.length - v.length, gap = lack ? `${num(lack)} 条没有` : '', w = x => cell(f, x, s.kind, theme)
+    if (!v.length) return ['都是空的', '']
+    const kinds = new Map()
+    for (const x of v) kinds.set(String(x), (kinds.get(String(x)) ?? 0) + 1)
+    if (kinds.size === 1) return [`${v.length > 1 && !lack ? '都是 ' : ''}${w(v[0])}`, gap]
+    if (numeric(v[0]) && !word(f, v[0])) {
+      if (PER_ROW[`${meta.id}.${c}`] || loose(f.unit)) return [`${num(v.length)} 条有数`, ['单位各行不同，不放在一起算', gap].filter(Boolean).join('，')]
+      const n = v.map(Number).sort((a, b) => a - b), mid = n.length % 2 ? n[n.length >> 1] : (n[n.length / 2 - 1] + n[n.length / 2]) / 2, range = `${w(n[0])} ～ ${w(n.at(-1))}`
+      return stocks ? [el('span', {}, el('i', {}, '中位数 '), w(mid)), [range, gap].filter(Boolean).join('，')] : [range, gap]
+    }
+    if (v.every(x => /^\d{8}$/.test(x)) && /date|_dt$/.test(c)) { const n = [...kinds.keys()].sort(); return [`${w(n[0])} ～ ${w(n.at(-1))}`, gap] }
+    const [top, n] = [...kinds].sort((a, b) => b[1] - a[1])[0]
+    return n === 1 ? [`${num(kinds.size)} 个，各不相同`, gap] : [`${num(kinds.size)} 种`, [`最多的是 ${w(top).slice(0, 18)}，${num(n)} 条`, gap].filter(Boolean).join('，')]
   }
 
   /** 右边那一栏：这一行的每一列，名字、字段名、数。 */
   async function slip(i, asked = false) {
     picked = i
     card.hidden = false
+    card.classList.remove('whole')
     const x = rows[i], w = who(x), code = s.code ? x[r.columns.indexOf(s.code)] : null
     root.querySelectorAll('tbody tr').forEach((n, j) => n.setAttribute('aria-selected', String(j === i)))
     const list = (columns, row) => el('dl', {}, columns.filter(c => F.has(c) && !c.startsWith('_')).map(c => { const f = F.get(c), v = row[columns.indexOf(c)]
@@ -294,10 +328,10 @@ export function createSheet(state, meta, field, { mini = false, onPick = null, o
     // 把这一行连成一句话：没学过数据库的人，念一遍就知道一行说的是什么
     const cols = choose(meta, rows, r.columns, focus, 5, known.map(c => c.field), tag()), at = c => x[r.columns.indexOf(c)]
     const read = `${solo && lines ? `${whose()} ` : ''}${lines ? '' : last ? `${when({ t: e }, s.date && at(s.date) ? at(s.date) : last)}，` : ''}${w.name}：${cols.filter(c => at(c) !== null && at(c) !== '').map(c => { const v = show(c, x); return numeric(at(c)) || word(F.get(c), at(c)) ? `${nameOf(F.get(c))} ${v}` : /[，。、；：]/.test(v) || v.length > 12 ? `${nameOf(F.get(c))}「${v}」` : `${nameOf(F.get(c))} ${v}` }).join('，')}。`
-    const go = known.find(c => perStock(c) && c.series && c.field === focus) ?? known.find(c => perStock(c) && c.series)
+    const go = known.find(c => perStock(c) && c.all && c.field === focus) ?? known.find(c => perStock(c) && c.all)
     const link = !code || lines || s.kind === 'snapshot' ? null : s.kind === 'event' ? el('a', { class: 'btn', href: tableHref(meta.id, focus, { k: String(code) }) }, `看${w.name}别的记录`) : go && /^\d{6}\.(SH|SZ|BJ)$/.test(code) ? el('a', { class: 'btn', href: itemHref(go, code) }, icon('chart'), `看${w.name}的${go.name}走势`)
       : onPick ? el('button', { type: 'button', class: 'btn', onclick: () => onPick(code, focus) }, icon('chart'), '看它这几天的走势') : null
-    card.replaceChildren(el('h2', {}, el('b', {}, w.name), '这一行说的是'), cols.length ? el('p', { class: 'read-1' }, read, ' ', el('button', { type: 'button', class: 'lk', onclick: ev => copy(read, ev.currentTarget) }, el('span', { class: 'lbl' }, '复制这句话'))) : '', link ? el('p', { class: 'acts' }, link) : '', list(r.columns, x))
+    card.replaceChildren(none < 0 ? el('button', { type: 'button', class: 'lk back', onclick: () => { picked = none; draw(); card.querySelector('h2')?.scrollIntoView({ block: 'nearest' }) } }, '回到全部') : '', el('h2', {}, el('b', {}, w.name), '这一行说的是'), cols.length ? el('p', { class: 'read-1' }, read, ' ', el('button', { type: 'button', class: 'lk', onclick: ev => copy(read, ev.currentTarget) }, el('span', { class: 'lbl' }, '复制这句话'))) : '', link ? el('p', { class: 'acts' }, link) : '', list(r.columns, x))
     card.scrollTop = 0
     if (asked && innerWidth <= 980) card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     if (whole || !code) return

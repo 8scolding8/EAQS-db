@@ -1,9 +1,10 @@
-// 几页共用的几样东西：常用指标、搜索、走势从哪读、现在看的是哪只股票。
-import { createFinder, perStock, tidy } from './finder.js'
+// 几页共用的几样东西：常用指标、搜索、走势从哪读、一个数的地址。
+// 不记「现在看的是哪只股票」：点进来就是全部股票，单独一只只在人自己搜名字、点那一行时才有，写在地址里（用户 2026-12-23 定）。
+import { createFinder, tidy } from './finder.js'
 import { createSeries } from './series.js'
 import { createMarket } from './market.js'
 
-const KEY = 'eaqs-stock', FAV = 'eaqs-fav', NAMES = 'eaqs-names', LIST = 'eaqs-list', MOST = 12
+const FAV = 'eaqs-fav', NAMES = 'eaqs-names', LIST = 'eaqs-list', MOST = 12
 const kept0 = key => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }   // 没开存储，或者存的不是这种写法：当没有
 
 export async function createState(db, index) {
@@ -11,13 +12,7 @@ export async function createState(db, index) {
   let lost = null
   const items = await db.json('_site/finder.json').then(x => x.items, err => { lost = err; return [] })
   const finder = createFinder(index, items)
-  const label = new Map(items.filter(c => c.code && c.object).map(c => [c.code, c.object]))   // 股票名单读来之前，默认的几个先叫得出名字
-  const home = items.find(perStock)?.code ?? null   // 默认看的那只：清单里第一个个股指标的对象
-  let me = home
-  try {
-    const [code, name] = JSON.parse(localStorage.getItem(KEY)) ?? []
-    if (home && /^\d{6}\.[A-Z]{2}$/.test(code)) { me = code; if (name) label.set(code, String(name)) }
-  } catch { /* 没开存储，或者存的不是这种写法：从默认的那只开始 */ }
+  const label = new Map([...items.flatMap(c => (c.all?.list ?? []).map(x => [x[0], x[1]])), ...items.filter(c => c.code && c.object).map(c => [c.code, c.object])])   // 几十个指数、行业的名字清单里就有；股票的等名单读来
   let loading = null, favs = [], kept = true, list = []
   favs = kept0(FAV) ?? []
   for (const [code, name] of Object.entries(kept0(NAMES) ?? {})) if (!label.has(code)) label.set(code, String(name))   // 收藏的那几只叫什么：刷新以后名单还没读来，也写得出名字
@@ -29,26 +24,21 @@ export async function createState(db, index) {
     /** 我的名单：自己贴进来的一串股票代码，存在这台电脑的浏览器里。 */
     get list() { return list },
     setList(codes) { list = [...codes]; try { localStorage.setItem(LIST, JSON.stringify(list)) } catch { /* 存不了就只管这一次 */ } },
-    /** 现在看的这只是不是人自己选的（不是打开网站默认的那只）。 */
-    get chosen() { return me !== home },
     /** 常用指标没读到的原因；读到了是 null。 */
     lost,
-    get me() { return me },
-    /** 在市股票名单（约 270 KB）：搜索框、换股票的框一有焦点就读。 */
+    /** 在市股票名单（约 270 KB）：搜索框一有焦点就读。 */
     people() {
       loading ??= db.json('_site/words.json').then(w => { finder.setStocks(w.stocks, w.sw); for (const [code, name] of w.stocks) label.set(code, tidy(name)); return true }, () => { loading = null; return false })
       return loading
     },
     nameOf: code => label.get(code) ?? code,
-    /** 这个指标现在看谁。右上角写的是哪只，就一律是哪只：没有这个数就写没有，不拿别家的顶上。 */
-    codeFor: c => (perStock(c) ? me : c.code),
-    /** 指标下面写的对象：股票写名字，别的写清单里的说法（沪深300、螺纹钢）；看全国、全市场的不写。 */
+    /** 指标下面写的对象：单独一只写它的名字，别的写清单里的说法（上证指数、螺纹钢）；看全部的、看全国的不写。 */
     who(c, code) {
-      const s = perStock(c) ? label.get(code) ?? code : c.object
+      const s = c.every ? (code ? label.get(code) ?? code : '') : c.object
       return !s || WHOLE.has(s) || c.name.includes(s) ? '' : s
     },
     /** 常看的数，存在这台电脑的浏览器里：[{ c: 指标, code }]。清单里已经没有的不列。 */
-    get favs() { return favs.map(k => { const [key, code] = String(k).split('|'), c = items.find(x => `${x.table}.${x.field}` === key && (x.stock || x.code === (code ?? ''))); return c ? { c, code: code ?? '' } : null }).filter(Boolean) },
+    get favs() { return favs.map(k => { const [key, code = ''] = String(k).split('|'), c = itemOf(state, key, code); return c && (c.every || c.other || c.code === code) ? { c, code } : null }).filter(Boolean) },
     isFav: (c, code) => favs.includes(`${c.table}.${c.field}|${code}`),
     /** 收藏存住了没有：浏览器不让网页存东西时，刷新就没了，要告诉人。 */
     get kept() { return kept },
@@ -61,14 +51,6 @@ export async function createState(db, index) {
       try { localStorage.setItem(FAV, JSON.stringify(favs)); localStorage.setItem(NAMES, JSON.stringify(Object.fromEntries(favs.map(x => x.split('|')[1]).filter(x => label.has(x)).map(x => [x, label.get(x)])))); kept = true } catch { kept = false }
       return !on
     },
-    /** 换一只股票。quiet：正要换页，这一页不用跟着重画。 */
-    choose(code, quiet = false) {
-      if (!code || code === me) return false
-      me = code
-      try { localStorage.setItem(KEY, JSON.stringify([code, label.get(code) ?? ''])) } catch { /* 存不了就只管这一次 */ }
-      if (!quiet) document.dispatchEvent(new CustomEvent('stockchange'))
-      return true
-    },
     /** 别的对象也叫得出名字：从「全部指数」点进来的那一个。 */
     call(code, name) { if (name) label.set(code, name) },
   }
@@ -77,11 +59,25 @@ export async function createState(db, index) {
 }
 const WHOLE = new Set(['中国', '美国', '香港', '银行间', '全市场', 'IF 主力', 'GC001'])
 
+/** 放在一张全部的表里时，这一列叫什么、单位是什么：「沪深300」要叫「收盘点位」。 */
+export const titled = c => (c.all?.measure ? { ...c, name: c.all.measure, unit: c.all.unit ?? c.unit } : c)
+export const keyOf = c => `${c.table}.${c.field}`
+/**
+ * 地址里的「表.字段」和代码 → 指标。没写代码：说的是一种数（市盈率）就是全部的那一条，否则是清单里头一个（上证指数）。
+ * 写了代码：股票的那一条不变，看谁由代码说；别的（全部指数里点进来的那一个）照这一列现做一个，走势现读。
+ */
+export function itemOf(state, key, code) {
+  const same = state.items.filter(c => keyOf(c) === key), kind = same.find(c => c.every)
+  if (!code || kind?.stock) return kind ?? same[0] ?? null
+  const own = same.find(c => !c.every && c.code === code), kin = own ? null : kind ?? same.find(c => c.all)
+  return own ?? (kin ? { ...titled(kin), every: false, code, object: state.nameOf(code), series: null, top: null, other: true, alias: [] } : null)
+}
+
 // ---------------------------------------------------------------- 地址
 
 const enc = encodeURIComponent
-/** 一个指标的地址：有走势的进指标页，榜单、名单进那张表并按这一列排。 */
-export const itemHref = (c, code) => (c.series || (!c.has && !c.t?.rows) ? `#/i/${enc(`${c.table}.${c.field}`)}${code ? `/${enc(code)}` : ''}` : tableHref(c.table, c.field))
+/** 一个指标的地址：说的是一种数的进全部的那一页（写了代码才进单独那一个），有走势的进指标页，榜单、名单进那张表并按这一列排。 */
+export const itemHref = (c, code = c.code) => (c.every && !code && c.all ? manyHref(c) : c.every && code || c.other || c.series && !c.every || (!c.has && !c.t?.rows) ? `#/i/${enc(keyOf(c))}${code ? `/${enc(code)}` : ''}` : tableHref(c.table, c.field))
 /** 「全部股票」「我的名单」「全部指数」的地址。more：d 哪一天、w 再加哪几个数、in 哪个行业、by 按行业、s 按哪列排、b 只看哪一档。 */
 export function manyHref(c, scope = 'all', more = {}) {
   const p = Object.entries(more).filter(x => x[1] !== '' && x[1] !== null && x[1] !== undefined).map(([k, v]) => `${k}=${enc(v).replace(/%2C/g, ',')}`).join('&')

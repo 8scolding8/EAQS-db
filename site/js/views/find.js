@@ -3,32 +3,30 @@ import { el, icon, announce } from '../ui.js'
 import { row, big, verdict, standIn, periodOf, ledger, marked, counted } from '../pieces.js'
 import { createSheet } from '../sheet.js'
 import { perStock } from '../finder.js'
-import { itemHref, tableHref, themeHref, manyHref } from '../state.js'
-import { glance, titled } from './many.js'
+import { itemHref, tableHref, themeHref, manyHref, itemOf, keyOf } from '../state.js'
+import { glance } from './many.js'
 import { asked, askedOnce, askedSay, notAlone, ofDay } from '../asked.js'
 import { when, scale, written } from '../figures.js'
 import { tableList } from './theme.js'
 import { ROWS } from '../market.js'
 
-export const EXAMPLES = ['市盈率', '所有股票的市盈率', '两融余额', '宁德时代 成交额', '10年国债', '龙虎榜']
+export const EXAMPLES = ['市盈率', '两融余额', '涨停股票', '银行股的市净率', '10年国债', '龙虎榜']
 
-/** tell({ code, theme })：搜索词里说的是哪只股票、答案在哪一类，顶上的「股票看的是」和分类跟着亮。 */
+/** 说的是一种数、没写是谁的，给全部股票；写了名字的才给那一只。tell({ theme })：答案在哪一类，顶上哪一类跟着亮。 */
 export function renderFind(main, state, q, tell = () => {}) {
   const { finder } = state, end = state.index.summary.data_end
-  let who = null, here = null, said = []
+  let here = null
   const draw = () => {
     const r = finder.find(q, 60)
-    who = r?.stock?.code ?? null
-    said = r?.words ?? []
-    tell({ code: who, theme: r?.items[0]?.theme ?? (r?.tables[0] ? finder.themesOf(r.tables[0].id)[0] : null) })
+    tell({ theme: r?.items[0]?.theme ?? (r?.tables[0] ? finder.themesOf(r.tables[0].id)[0] : null) })
     if (!r || !(r.items.length || r.fields.length || r.tables.length)) return nothing(main, q, r ?? {})
-    const words = r.words, chosen = r.stock?.code ?? null, codeOf = c => (chosen && perStock(c) ? chosen : state.codeFor(c))
+    const words = r.words, chosen = r.stock?.code ?? null, codeOf = c => (chosen && perStock(c) ? chosen : c.code)
     if (r.stock && !words.length) return person(main, state, r)
-    const top = r.items[0], rest = r.items.slice(1, 11), tables = r.tables.filter(t => t.id !== top?.table).slice(0, 6), fields = r.fields.filter(f => f.t.rows).slice(0, 8)
+    const top = r.whose ? itemOf(state, keyOf(r.items[0]), r.whose.code) : r.items[0], all = top?.every && !(chosen && perStock(top)), rest = r.items.slice(1, 11), tables = r.tables.filter(t => t.id !== top?.table).slice(0, 6), fields = r.fields.filter(f => f.t.rows).slice(0, 8)
     main.replaceChildren(el('div', { class: 'res' },
       el('section', { class: 'ans', 'aria-label': '最像的一个' }, eachOf(state, r), r.fixed ? el('p', { class: 'mend' }, `没有「${r.fixed.from}」，按「${r.fixed.to}」找的`) : null,
         r.stocks.length > 1 && r.stock.name !== q.trim() ? el('p', { class: 'mend' }, '说的是', el('b', {}, r.stock.name), '吗？也可能是：', r.stocks.slice(1, 5).map((s, i) => [i ? '、' : '', el('a', { href: `#/?q=${encodeURIComponent([s.name, ...words].join(' '))}` }, s.name)])) : null,
-        top && r.wide !== undefined ? glance(state, top, r.wide, words, r.sector, r.time) : top ? answer(state, top, codeOf(top), words, end, r.stock, r.time) : [r.time ? el('p', { class: 'mend' }, `下面是库里最近的，没有按「${r.time.join('')}」找。`) : null, guess(state, r, words)]),
+        top?.all && (all || r.wide !== undefined && !chosen) ? glance(state, top, r.wide ?? 0, words, r.sector, r.time) : top ? answer(state, top, codeOf(top), words, end, r.stock, r.time) : [r.time ? el('p', { class: 'mend' }, `下面是库里最近的，没有按「${r.time.join('')}」找。`) : null, guess(state, r, words)]),
       el('div', { class: 'others' },
         rest.length ? [el('h2', {}, '也可能是这些'), el('div', { class: 'rows' }, rest.map(c => row(state, c, { code: codeOf(c), own: chosen ? r.stock.name : '', solo: chosen && soloOf(state, c) ? r.stock : null, words, date: `${end.slice(4, 6)}-${end.slice(6)}` })))] : null,
         tables.length ? [el('h2', {}, '整张表'), tableList(tables, x => marked(x, words))] : null,
@@ -40,9 +38,7 @@ export function renderFind(main, state, q, tell = () => {}) {
   // 股票名单是搜索框有了焦点才读的：链接直接打开搜索结果时，名单到了再搜一遍
   here = main.firstChild
   state.people().then(ok => { if (ok && main.firstChild === here) draw() })
-  return { get chosen() { return who },
-    /** 换了股票：搜索词里写着股票名的，把名字换掉再搜；没写的照新的这只重画。 */
-    stock() { if (who && who !== state.me) location.replace(`#/?q=${encodeURIComponent([state.nameOf(state.me), ...said].join(' '))}`); else draw() } }
+  return null
 }
 
 let hush = 0
@@ -59,13 +55,13 @@ function tellReader(main) {
 function answer(state, c, code, words, end, stock, time) {
   const solo = stock && soloOf(state, c) ? stock : null   // 「茅台股东户数」：这张表里一只股票有好几条记录，只列茅台的
   const who = solo?.name ?? state.who(c, code), href = itemHref(c, code)
-  const head = [el('h1', { class: 'ttl', tabindex: '-1' }, who ? el('span', { class: perStock(c) || solo ? 'mine' : 'whose' }, who) : null, marked(c.name, words)), el('p', { class: 'say-1' }, c.plain)]
+  const head = [el('h1', { class: 'ttl', tabindex: '-1' }, who ? el('span', { class: 'whose' }, who) : null, marked(c.name, words)), el('p', { class: 'say-1' }, c.plain)]
   const once = c.stand ? askedOnce(time, c, periodOf(c.stand.event), c.stand.day) : null
   if (c.stand) return [head, once ? el('p', { class: 'mend' }, once) : null, el('div', { class: 'hold' }, standIn(c)), el('p', { class: 'acts' }, el('a', { class: 'btn', href: themeHref(c.theme) }, `看${c.theme}里现在有的`))]
   if (!c.has) return [head, el('p', { class: 'none' }, '现在取不到'), el('p', { class: 'why-1' }, `「${c.name}」已经登记在库里，数据还没有下载，所以没有最新的数。`), el('p', { class: 'acts' }, el('a', { class: 'btn', href: themeHref(c.theme) }, `看${c.theme}里现在有的`))]
   // 这只股票在表里一条记录也没有时，「看它的全部记录」就收起来
   const own = solo ? el('a', { class: 'btn primary', href: tableHref(c.table, c.field, { k: solo.code }) }, `看${solo.name}的全部记录`, icon('right')) : null
-  if (!c.series && !perStock(c)) return [head, el('p', { class: 'means' }, el('span', {}, '一行是什么'), c.t?.row || '—'), !solo && c.day ? late(asked(time, c, [c.day]), c, c.day) : null,
+  if (!c.series && !c.other && !perStock(c)) return [head, el('p', { class: 'means' }, el('span', {}, '一行是什么'), c.t?.row || '—'), !solo && c.day ? late(asked(time, c, [c.day]), c, c.day) : null,
     peek(state, c.table, c.field, solo?.code, () => { if (own) own.hidden = true }),
     el('p', { class: 'acts' }, own,
       el('a', { class: solo ? 'btn' : 'btn primary', href }, c.count ? `${solo ? '看最近一天全部' : '看全部'} ${counted(c)}` : '打开这张表', solo ? null : icon('right')))]
@@ -86,7 +82,7 @@ function answer(state, c, code, words, end, stock, time) {
 const late = (a, c, last, big = false) => (a && !a.at ? el('p', { class: 'mend' }, askedSay(a, c, last, { big, first: c.t?.first })) : null)
 
 /** 这张表里一只股票有好几条记录（股东户数、分红），能只列一只的。 */
-const soloOf = (state, c) => c.has && !perStock(c) && !c.series && has(state, c.table, 'ts_code')
+const soloOf = (state, c) => c.has && !c.every && !c.series && has(state, c.table, 'ts_code')
 
 /** 「银行 市净率」给的是行业整体一个数；要的也可能是每一只银行股，放一个去处。 */
 function eachOf(state, r) {

@@ -4,14 +4,14 @@ import { Database } from './eaqs-data.js'
 import { el, failure, scrollables } from './ui.js'
 import { sweep } from './chart.js'
 import { model } from './model.js'
-import { createState, isStock, itemHref } from './state.js'
+import { createState, isStock, itemHref, manyHref, itemOf } from './state.js'
 import { createShell } from './shell.js'
 import { createHints } from './hint.js'
 import { perStock } from './finder.js'
 import { renderHome } from './views/home.js'
 import { renderFind } from './views/find.js'
 import { renderTheme } from './views/theme.js'
-import { renderItem, itemOf } from './views/item.js'
+import { renderItem } from './views/item.js'
 import { renderMany } from './views/many.js'
 import { renderTables } from './views/tables.js'
 import { renderDetail } from './views/detail.js'
@@ -64,6 +64,10 @@ async function route({ typing = false } = {}) {
   page = null
   // 链接里带着股票代码、名单还没读来（别人发来的链接）：先把名单读来，免得标题里只有一串代码
   if (view === 'item' && r.code && state.nameOf(r.code) === r.code && /^\d{6}\.(SH|SZ|BJ)$/.test(r.code)) { await state.people(); if (!alive()) return }
+  if (view === 'item' && !r.code) {   // 没说看谁：说的是一种数的，直接去全部的那一页
+    const c = itemOf(state, r.key, null)
+    if (c?.every && c.all) return location.replace(manyHref(c))
+  }
   if (view === 'item' && r.code) {
     // 600519、600519.sh、sh600519、后缀写错的：六位数对得上哪只就是哪只
     const six = /^(?:[a-z]{2}\.?)?(\d{6})(?:\.[a-z]{2})?$/i.exec(r.code)?.[1], c = itemOf(state, r.key, null)
@@ -73,8 +77,6 @@ async function route({ typing = false } = {}) {
       const real = state.finder.stocks(six)[0]?.code
       if (real && real !== r.code) return location.replace(itemHref(c, real))
     }
-    // 右上角写的是谁，回首页就还是谁
-    if (c && perStock(c) && isStock(r.code) && state.nameOf(r.code) !== r.code) state.choose(r.code, true)
   }
   sync(r, view)
   const draw = { home: () => renderHome(main, state), find: () => renderFind(main, state, r.q, shell.follow), theme: () => renderTheme(main, state, r.name), item: () => renderItem(main, state, r.key, r.code, alive), many: () => renderMany(main, state, r.key, r.scope, r.at, alive),
@@ -93,11 +95,10 @@ async function route({ typing = false } = {}) {
 const heading = h1 => [...(h1?.childNodes ?? [])].filter(n => n.nodeName !== 'BUTTON').map(n => n.textContent.trim()).filter(Boolean).join(' ')
 const title = view => { document.title = `${NAMES[view] ?? heading(main.querySelector('h1'))} · EAQS-db 数据库看板` }
 
-/** 顶上的搜索框、分类、股票跟着这一页走。 */
+/** 顶上的搜索框、分类跟着这一页走。 */
 function sync(r, view) {
-  const c = view === 'item' ? itemOf(state, r.key, r.code) : view === 'many' ? itemOf(state, r.key, null) : null, t = view === 'theme' ? state.finder.themes.find(x => x.name === r.name) : null
-  const stock = view === 'item' ? (c && perStock(c) ? r.code ?? state.codeFor(c) : null) : view === 'theme' ? (t?.items.some(perStock) ? state.me : null) : view === 'many' ? (c && perStock(c) ? state.me : null) : view === 'home' || view === 'find' ? state.me : null
-  shell.sync({ q: r.q ?? '', stock, theme: view === 'theme' ? [r.name] : c ? [c.theme] : view === 'table' ? state.finder.themesOf(r.id) : [], quiet: ['tables', 'quality', 'sources', 'mcp'].includes(view) })
+  const c = view === 'item' ? itemOf(state, r.key, r.code) : view === 'many' ? itemOf(state, r.key, null) : null
+  shell.sync({ q: r.q ?? '', theme: view === 'theme' ? [r.name] : c ? [c.theme] : view === 'table' ? state.finder.themesOf(r.id) : [], quiet: ['tables', 'quality', 'sources', 'mcp'].includes(view) })
 }
 
 // ---------------------------------------------------------------- 换页时的动静：新的一页淡入；点的那个数从原来的位置长大，眼睛不用重新找
@@ -117,10 +118,7 @@ main.addEventListener('click', e => {
   const a = e.target.closest('a.row, a.hit')
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return
   from = a.querySelector('.v b, .big b')?.getBoundingClientRect() ?? null
-  // 搜「宁德时代 成交额」点开以后，别的数也跟着看宁德时代
-  if (page?.chosen && a.dataset.k?.endsWith(`|${page.chosen}`)) state.choose(page.chosen, true)
 })
-document.addEventListener('stockchange', () => page?.stock?.())
 
 // ---------------------------------------------------------------- 「跳到正文」、下拉
 

@@ -1,5 +1,5 @@
-// 一个指标的走势从哪来。默认看的那只股票、指数、全市场，最近几期已经在 finder.json 里；
-// 换一只股票读 _site/stocks/ 里的一小份（约 90 KB）；小份读不到，或者要看全部历史，才去读数据文件。
+// 一个指标的走势从哪来。全市场每天的中位数或合计、指数、利率，最近几期已经在 finder.json 里；
+// 单独看一只股票读 _site/stocks/ 里的一小份（约 90 KB）；小份读不到，或者要看全部历史，才去读数据文件。
 // 不碰页面（node 里也能用）。
 
 import { LOST } from './figures.js'
@@ -43,7 +43,7 @@ export function createSeries(db) {
     /** 最近几期。已经在手边的直接返回数组（没有这个数是空数组），要现读的返回 Promise。 */
     recent(item, code) {
       if (item.other) return once(`${item.table}.${item.field}|${code}`, () => whole(item, code))   // 从「全部指数」点进来的别的指数：清单里没有它的走势，现读
-      if (!item.stock || code === item.code) return item.series ?? []
+      if (!item.stock || !code) return item.series ?? []   // 没说哪一只：全市场每天的中位数或者合计
       if (!/^\d{6}\.[A-Z]{2}$/.test(code ?? '')) return []   // 地址里写的不是股票代码：没有这只，不去要文件
       return once(`${item.table}.${item.field}|${code}`, async () => {
         let s

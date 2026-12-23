@@ -1,21 +1,18 @@
-// 「全部股票」「我的名单」「全部指数」：同一个数，每一个各是多少。左边看（一句话、分档、清单），右边整张拿走。
+// 「全部股票」「我的名单」「全部指数」：同一个数，每一个各是多少。左边看（一句话、最近几天、分档、清单），右边整张拿走。
 // 看到的和拿走的是一张表：行、列、单位、哪一天都一样。
 import { el, icon, num, day, copy, download, failure, announce, nextFrame } from '../ui.js'
-import { scale, when, brief, written, signed, tone, isReport, fixed } from '../figures.js'
+import { scale, when, brief, written, signed, tone, isReport, fixed, sumUp, asWhole } from '../figures.js'
 import { toCSV, normalizeDate } from '../eaqs-data.js'
 import { showDate, real } from '../snippets.js'
 import { gist, edgesFor, splitter, readList, rowSay } from '../market.js'
 import { perStock } from '../finder.js'
-import { marked, fade } from '../pieces.js'
+import { marked, fade, star, spark, ledger } from '../pieces.js'
 import { spread, stripe, ruler, axis } from '../spread.js'
 import { manyCode, columnName } from '../many-code.js'
-import { itemHref, manyHref, themeHref } from '../state.js'
+import { itemHref, manyHref, themeHref, titled, keyOf } from '../state.js'
 import { asked, askedSay, notAlone, ofDay } from '../asked.js'
 
 const PAGE = 50
-export const keyOf = c => `${c.table}.${c.field}`
-/** 放在一张全部的表里时，这一列叫什么、单位是什么：「沪深300」要叫「收盘点位」。 */
-export const titled = c => (c.all?.measure ? { ...c, name: c.all.measure, unit: c.all.unit ?? c.unit } : c)
 /** 说明写的是这个数的才放：清单里写的是上证指数、螺纹钢这一个的，「全部指数」那一页不放。 */
 const plainOf = own => (own.all.measure ? null : el('p', { class: 'say-1' }, own.plain))
 const all = '-', usual = '*'   // 地址里 in= 的两个记号：不筛、只看常用的
@@ -24,15 +21,16 @@ const firstOf = c => c.all.first ?? ''
 /** 没有数是因为什么。停牌、还没公布的另有一句写明是谁，这里不重复。 */
 const reason = s => (s ?? '').split(/[，；。]/).filter(x => x && !/停牌|拿不到这一期/.test(x)).join('，').replace(/的(也)?没有$/, '的$1没有这个数')
 
-/** 标题下面那一排：贵州茅台｜我的名单｜全部股票。code 是现在看的那只。 */
+/** 标题下面那一排：全部股票｜我的名单。单独一只（code）只在人自己点进来、搜进来时才有，排在最后；只有一个可看的就不放这一排。 */
 export function which(state, c, on, code) {
   if (!c.all) return null
   const n = state.list.length, stock = perStock(c)
   const tab = (id, href, label, more) => el('a', { href, 'aria-current': on === id ? 'page' : null }, label, more ? el('small', {}, more) : null)
-  return el('nav', { class: 'which', 'aria-label': '看谁的' },
-    tab('one', stock ? itemHref(c, code ?? state.me) : itemHref(c), stock ? state.nameOf(code ?? state.me) : state.who(c, code ?? c.code) || c.object),
+  const tabs = [
+    tab('all', manyHref(c), stock ? '全部股票' : c.all.whole, `${num(c.all.rows)} ${stock ? '只' : c.all.each.slice(0, 1)}`),
     stock ? tab('list', manyHref(c, 'list'), '我的名单', n ? `${n} 只` : null) : null,
-    tab('all', manyHref(c), stock ? '全部股票' : c.all.whole, `${num(c.all.rows)} ${stock ? '只' : c.all.each.replace(/^(.).*$/, '$1')}`))
+    on === 'one' && code ? tab('one', itemHref(c, code), stock ? state.nameOf(code) : state.who(c, code) || c.object) : null].filter(Boolean)
+  return tabs.length > 1 ? el('nav', { class: 'which', 'aria-label': '看谁的' }, tabs) : null
 }
 
 /** 搜「所有股票的市盈率」「市盈率最低的股票」：先给一句话和排在前面的十个，要整张再点进去。dir：1 从低到高，-1 从高到低，0 照默认。 */
@@ -44,7 +42,7 @@ export function glance(state, own, dir, words, sector = null, time = null) {
     const size = sector ? mine.filter(i => !m.gone?.has(i)).length : first ? mine.length : m.rows, unit = stock ? '只' : own.all.each.slice(0, 1)
     // 「去年所有银行股的净利润」：这一页给的是最近一期，那一期有的话给一个去处
     const ask = asked(time, own, [...new Set([...(m.days ?? []).map(x => x[0]), m.day])].sort())
-    hold.replaceChildren(...(ask ? [el('p', { class: 'mend' }, ask.at ? [`下面是 ${ofDay(when(own, m.day))}。`, el('a', { href: manyHref(own, 'all', { d: ask.at, in: sector?.to ?? '' }) }, `看 ${ofDay(when(own, ask.at))}`)] : askedSay(ask, own, m.day, { first: own.t?.first }))] : []), ...(notAlone(time, own) ? [el('p', { class: 'mend' }, notAlone(time, own))] : []), el('p', { class: 'g1' }, `${when(own, m.day)}，${stock ? `${rowSay(own)[0]}${sector ? '' : ' '}` : ''}${sector ? `${sector.to}股 ` : first ? `${own.all.first_name ?? first} ` : ''}${num(size)} ${unit}${!g.n ? '，都没有这个数' : g.n === size ? '，都有数' : `里 ${num(g.n)} ${unit}有数`}${g.n && stock && own.all.middle !== 'none' ? `，正中间那只是 ${written(c, k, g.mid)}${u}` : ''}。`),
+    hold.replaceChildren(...(ask ? [el('p', { class: 'mend' }, ask.at ? [`下面是 ${ofDay(when(own, m.day))}。`, el('a', { href: manyHref(own, 'all', { d: ask.at, in: sector?.to ?? '' }) }, `看 ${ofDay(when(own, ask.at))}`)] : askedSay(ask, own, m.day, { first: own.t?.first }))] : []), ...(notAlone(time, own) ? [el('p', { class: 'mend' }, notAlone(time, own))] : []), el('p', { class: 'g1' }, `${when(own, m.day)}，${stock ? `${rowSay(own)[0]}${sector ? '' : ' '}` : ''}${sector ? `${sector.to}股 ` : first ? `${own.all.first_name ?? first} ` : ''}${num(size)} ${unit}${!g.n ? '，都没有这个数' : g.n === size ? '，都有数' : `里 ${num(g.n)} ${unit}有数`}${!g.n ? '' : own.all.middle === 'sum' && !sector ? `，加起来 ${(z => `${written(c, z, g.sum)} ${z.u}`)(scale(c, g.sum))}` : ['mid', 'sum', 'updown'].includes(own.all.middle) ? `，正中间那${unit}是 ${written(c, k, g.mid)}${u}` : ''}。`),
       ...(!g.n ? [reason(own.all.none) ? el('p', { class: 'why-1' }, `${reason(own.all.none)}。`) : ''] : [el('p', { class: 'cap' }, el('span', {}, d > 0 ? '最低的十个' : '最高的十个')),
       el('ol', { class: 'ten' }, at.slice(0, 10).map(i => el('li', {}, el('a', { href: itemHref(own, m.codes[i]) }, el('span', {}, m.names[i] || m.codes[i], el('small', {}, (!sector && m.tags?.[i]) || m.codes[i])), el('b', { class: signed(c) ? tone(v[i]) : null }, written(c, k, v[i]), k.u ? el('small', {}, k.u) : null)))))]))
   }, err => hold.replaceChildren(el('p', { class: 'why-1' }, `没读到：${err.message}`)))
@@ -61,13 +59,13 @@ export async function renderMany(main, state, key, scope, at, alive) {
   if (scope === 'list' && !perStock(own)) { location.replace(manyHref(own)); return null }   // 名单里放的是股票，指数、基金没有名单
   const c = titled(own), stock = perStock(own), end = state.index.summary.data_end, whole = stock ? '全部股票' : own.all.whole, unitOf = stock ? '只' : own.all.each.slice(0, 1)
   const left = el('div', { class: 'l' }), right = el('div', { class: 'r' }, el('div', { class: 'skel', 'aria-hidden': 'true' }, el('span'), el('span'), el('span')))
-  const say = el('div', { class: 'gist' }), chart = el('div', { class: 'bands' }), bar = el('div', { class: 'mbar' }), note = el('div', { class: 'mnote' }), body = el('div', { class: 'mlist' })
+  const say = el('div', { class: 'said' }), trend = el('div', { class: 'trend' }), days = el('div', { class: 'days', hidden: true }), chart = el('div', { class: 'bands' }), bar = el('div', { class: 'mbar' }), note = el('div', { class: 'mnote' }), body = el('div', { class: 'mlist' })
   left.append(el('nav', { class: 'crumb', 'aria-label': '位置' }, el('a', { class: 'up1', href: '#/', title: '按 Esc 也能退回去' }, icon('right'), '全部的数'), el('a', { href: themeHref(own.theme) }, own.theme)),
-    el('h1', { class: 'ttl', tabindex: '-1' }, el('span', { class: 'whose' }, scope === 'list' ? '我的名单' : whole), c.name),
-    plainOf(own), which(state, own, scope, stock ? state.me : null))
+    el('h1', { class: 'ttl', tabindex: '-1' }, el('span', { class: 'whose' }, scope === 'list' ? '我的名单' : whole), c.name, own.every && scope !== 'list' ? star(state, own, '') : null),
+    plainOf(own) ?? '', which(state, own, scope) ?? '')
   main.replaceChildren(el('article', { class: 'one many' }, left, right))
   if (scope === 'list' && (!state.list.length || at.edit)) { editor(); right.replaceChildren(); return null }
-  left.append(say, chart, bar, note, body)
+  left.append(el('div', { class: 'gist' }, say, trend), days, chart, bar, note, body)
   // 点一行和点名字一样，和另外两种大表同一个做法；正在选字的不算
   body.addEventListener('click', e => { const tr = e.target.closest('tbody tr'); if (tr && !e.target.closest('a, button') && !String(getSelection())) tr.querySelector('.nm1')?.click() })
   body.append(el('div', { class: 'skel', 'aria-hidden': 'true' }, Array.from({ length: 8 }, () => el('span'))))
@@ -129,6 +127,7 @@ export async function renderMany(main, state, key, scope, at, alive) {
     const got = all.filter(i => v[i] !== null), g = gist(got.map(i => v[i])), k = scaleOf(cols[0], all)
     picked = all.filter(i => (band === null || (band === 'none' ? v[i] === null && !absent(i) : v[i] !== null && split.of(v[i]) === band)) && hits(i))
     sentence(all, whole.filter(absent), g, k)
+    trends()
     bands(all, v)
     controls()
     by ? industries(all) : list()
@@ -147,11 +146,27 @@ export async function renderMany(main, state, key, scope, at, alive) {
   function sentence(all, gone, g, k) {
     const here = all.filter(i => !absent(i)).length, none = here - g.n, u = k.u ? `${k.u === '%' ? '' : ' '}${k.u}` : '', n1 = n => `${num(n)} ${unitOf}`
     const who = scope === 'list' ? `我的名单 ${n1(all.length)}` : `${!stock || group && !gone.length ? '' : !gone.length ? '全部 ' : `${rowSay(own)[0]}${group ? '' : ' '}`}${group ? `${groupName()}${stock ? '股' : ''} ` : ''}${n1(here)}`
-    const middle = shares.middle ?? 'mid', mid = !g.n ? '' : middle === 'sum' ? `，加起来 ${sumSay(own, g.sum)}` : middle === 'updown' ? `，涨 ${n1(g.up)}、跌 ${n1(g.down)}${g.flat ? `、没变 ${n1(g.flat)}` : ''}，正中间那只 ${written(c, k, g.mid)}${u}` : middle === 'mid' && stock && g.n > 4 ? `，从低到高排，正中间那只是 ${written(c, k, g.mid)}${u}` : ''
+    const middle = shares.middle ?? 'none', at = v => `${written(c, k, v)}${u}`, i1 = v => all.find(i => cols[0].v[i] === v)
+    const mid = !g.n ? '' : middle === 'sum' ? `，加起来 ${sumSay(own, g.sum)}` : middle === 'updown' ? `，涨 ${n1(g.up)}、跌 ${n1(g.down)}${g.flat ? `、没变 ${n1(g.flat)}` : ''}，正中间那只 ${at(g.mid)}`
+      : middle === 'top' && g.n > 1 ? `，${signed(c) || c.unit === '%' ? '最高' : '最多'}的是${base.names[i1(g.hi)]} ${at(g.hi)}，${signed(c) || c.unit === '%' ? '最低' : '最少'}的是${base.names[i1(g.lo)]} ${at(g.lo)}`
+      : middle === 'mid' && g.n > 4 ? `，从低到高排，正中间那${unitOf}是 ${at(g.mid)}` : ''
     say.replaceChildren(el('p', { class: 'g1' }, `${when(own, on)}，${who}${none || gone.length && scope === 'list' ? `里 ${n1(g.n)}有数` : '，都有数'}${mid}。`),
       el('p', { class: 'notes' }, none > 0 ? el('span', {}, el('button', { type: 'button', class: 'lk', 'data-focus': 'none', onclick: () => hold(() => { band = band === 'none' ? null : 'none'; shown = PAGE; draw() }) }, `没有数的 ${n1(none)}`), `：${reason(shares.none) || '来源这一天没有给'}。`) : null,
       gone.length && (scope === 'list' || gone.length < all.length / 2) ? el('span', {}, `另有 ${n1(gone.length)}${rowSay(own)[1]}${rowSay(own)[3] ?? ''}${gone.length <= 6 ? `：${gone.map(i => base.names[i]).join('、')}` : ''}。`) : null,
       shares.know && !group && scope !== 'list' ? el('span', {}, shares.know) : null))
+  }
+  /** 一句话右边：最近几天的中位数或者合计怎么走。只有看着全部的时候才画（挑了行业、名单，就不是同一批了）；点开是每一天的数。 */
+  const past = scope === 'all' && own.every && own.series?.length > 1 ? own.series : null
+  let open = false
+  function trends() {
+    const on1 = past && group === firstOf(own) && (!stock || !group)
+    trend.replaceChildren(); days.hidden = !on1 || !open
+    if (!on1) return
+    const what = sumUp(own), l = past, n = l.length
+    const b = el('button', { type: 'button', class: 'tr1', 'data-focus': 'trend', 'aria-expanded': String(open), onclick: () => hold(() => { open = !open; trends(); if (open) fade(days) }) },
+      el('span', { class: 'tr-h' }, `最近 ${n} ${isReport(own) ? '期' : '天'}的${what}`, icon('down', open ? 'up' : '')), spark(l, 0, isReport(own)), el('span', { class: 'tr-d' }, el('time', {}, brief(own, l.at(-Math.min(n, 24))[0])), el('time', {}, brief(own, l.at(-1)[0]))))
+    trend.append(b)
+    if (open) days.replaceChildren(...ledger(asWhole(c), l, { small: true, max: 10 }))
   }
   const sumSay = (x, v) => { const k = scale(titled(x), v); return `${written(titled(x), k, v)} ${k.u}` }
 
@@ -159,9 +174,7 @@ export async function renderMany(main, state, key, scope, at, alive) {
     if (!split || all.length < 60) { chart.replaceChildren(); bars = null; if (band !== null && band !== 'none') band = null; return }
     const n = split.bands.map(() => 0); let none = 0
     for (const i of all) if (v[i] !== null) n[split.of(v[i])]++; else if (!absent(i)) none++
-    const mine = stock && state.chosen ? base.at.get(state.me) : undefined, seen = mine !== undefined && all.includes(mine) && !absent(mine), mv = seen ? v[mine] : null
-    const next = { name: c.name, bars: n.map((x, i) => ({ label: bandSay(i), n: x, tone: split.bands[i].side === undefined ? undefined : ['down', 'flat', 'up'][split.bands[i].side + 1], cut: split.bands[i].cut || undefined })), none: v.some((x, i) => x === null && !absent(i)) ? { label: '没有', n: none } : null, picked: band,
-      mark: !seen ? null : mv === null ? { at: 'none', label: `${state.nameOf(state.me)} 没有这个数` } : { at: split.of(mv), label: `${state.nameOf(state.me)} ${(k => `${written(c, k, mv)}${k.u && k.u !== '%' ? ' ' : ''}${k.u}`)(scale(c, mv))}` } }
+    const next = { name: c.name, bars: n.map((x, i) => ({ label: bandSay(i), n: x, tone: split.bands[i].side === undefined ? undefined : ['down', 'flat', 'up'][split.bands[i].side + 1], cut: split.bands[i].cut || undefined })), none: v.some((x, i) => x === null && !absent(i)) ? { label: '没有', n: none } : null, picked: band }
     if (bars) return bars.update(next)
     const u = bandScale().u
     bars = spread({ ...next, onpick: i => { band = i; shown = PAGE; draw(); announce(i === null ? '看全部' : `只看${i === 'none' ? '没有数的' : ` ${bandSay(i)}`}，${picked.length} ${unitOf}`) } })
@@ -224,7 +237,7 @@ export async function renderMany(main, state, key, scope, at, alive) {
     const ks = cols.map(x => scaleOf(x, rows)), tag = base.tags && (!group || group === usual) ? base.tag : null
     const th = (k, label, small, right) => el('th', { scope: 'col', class: right ? 'r' : null, 'aria-sort': sort.k === k ? (sort.dir > 0 ? 'ascending' : 'descending') : null }, el('button', { type: 'button', 'data-focus': `th ${k}`, onclick: () => hold(() => { sort = { k, dir: sort.k === k ? -sort.dir : cols.some(x => x.k === k) ? -1 : 1 }; shown = PAGE; list(); remember() }) }, label, small ? el('small', {}, small) : null, sort.k === k ? icon('down', sort.dir > 0 ? 'up' : '') : null))
     const cell = (x, k, i) => { const v = x.v[i]; return el('td', { class: v === null ? 'r no' : 'r' }, v === null ? '没有' : el('span', { class: signed(x.c) ? tone(v) : null }, written(x.c, k, v))) }
-    const tr = i => el('tr', { class: stock && state.chosen && base.codes[i] === state.me ? 'me' : null }, el('th', { scope: 'row' }, el('a', { class: 'nm1', href: itemHref(own, base.codes[i]) }, base.names[i] || base.codes[i]), el('small', {}, base.codes[i])), tag ? el('td', { class: 'tg' }, base.tags[i]) : null, cols.map((x, j) => cell(x, ks[j], i)))
+    const tr = i => el('tr', {}, el('th', { scope: 'row' }, el('a', { class: 'nm1', href: itemHref(own, base.codes[i]) }, base.names[i] || base.codes[i]), el('small', {}, base.codes[i])), tag ? el('td', { class: 'tg' }, base.tags[i]) : null, cols.map((x, j) => cell(x, ks[j], i)))
     const tbody = el('tbody', {}, picked.slice(0, shown).map(tr)), more = el('p', { class: 'acts' })
     const rest = () => { const n = picked.length - shown; more.replaceChildren(...(n > 0 ? [el('button', { type: 'button', class: 'btn', onclick: () => { const next = picked.slice(shown, shown + 200).map(tr); tbody.append(...next); next.slice(0, 20).forEach(fade); shown += 200; rest(); next[0].querySelector('a')?.focus({ preventScroll: true }) } }, `接着看 ${num(Math.min(200, n))} ${unitOf}`), el('span', { class: 'muted' }, `还有 ${num(n)} ${unitOf}，下载的表格里全都有`)] : [])) }
     rest()
@@ -276,7 +289,7 @@ export async function renderMany(main, state, key, scope, at, alive) {
   // ---------------------------------------------------------------- 我的名单：贴进来
 
   function editor() {
-    const box = el('textarea', { rows: 10, spellcheck: 'false', 'aria-label': '一串股票，一行一只或用逗号隔开', placeholder: '贵州茅台\n300750.SZ\n600036\n比亚迪' }), out = el('p', { class: 'why-1', role: 'status' })
+    const box = el('textarea', { rows: 10, spellcheck: 'false', 'aria-label': '一串股票，一行一只或用逗号隔开', placeholder: '600036\n300750.SZ\n比亚迪\n中国平安' }), out = el('p', { class: 'why-1', role: 'status' })
     const go = el('button', { type: 'button', class: 'btn primary', disabled: true, onclick: () => { state.setList(got.codes); const to = manyHref(own, 'list'); location.hash === to ? window.dispatchEvent(new Event('eaqs-again')) : location.hash = to } }, '看这些'), roster = state.market.roster()
     let got = { codes: [], lost: [] }
     const read = async () => {
@@ -377,5 +390,5 @@ export async function renderMany(main, state, key, scope, at, alive) {
   missing()
   draw()
   taker().then(t => { if (alive()) { take = t; t.sync() } }, err => { if (alive()) right.replaceChildren(failure(`代码没有备好：${err.message}`, () => renderMany(main, state, key, scope, at, alive))) })
-  return { stock() { bars = null; draw() } }
+  return null
 }

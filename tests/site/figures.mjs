@@ -27,7 +27,7 @@ const out = {
   streak: [fig.streak([['a', 1], ['b', 2], ['c', 3], ['d', 2.5], ['e', 2]]), fig.streak([['a', 1], ['b', 1]]), fig.streak([])],
   // 同一报告期两行：留最后公告的；空值、写成文字的空不算数
   picked: pick({ columns: ['end_date', 'v', 'f_ann_date', 'update_flag'], rows: [['20260930', 1, '20261030', '1'], ['20260930', 2, '20261101', '0'], ['20260630', '', '20260801', '1'], ['20260331', 5n, '20260401', '1']] }, 'end_date', 'v', ['f_ann_date', 'update_flag']),
-  versus: {}, same: {}, none: null,
+  versus: {}, one: {}, same: {}, none: null,
   // 说「涨跌」还是「多少」：从单位和名字认
   moves: Object.fromEntries(f.items.filter(c => c.series).map(c => [c.name, fig.moves(c)[0]])),
   lasting: [['点', '沪深300', -1], ['千元', '成交额', -1], ['%', 'Shibor 隔夜', 1]].map(([unit, name, dir]) => fig.lasting({ unit, name }, { u: unit }, { n: 4, dir })),
@@ -45,15 +45,16 @@ const out = {
   told: (() => { const c = { unit: '元', name: '归母净利润', t: { kind: 'report' }, yoy: 'netprofit_yoy' }, s = [['20250930', 3.9e10], ['20260930', 4.4e10, 3.79]]; return fig.against(c, fig.scale(c, 4.4e10), fig.versus(c, s)) })(),
 }
 const said = (item, s, i) => { const d = fig.versus(item, s, i); return d && fig.say(d, d.than) }
-for (const name of ['收盘价', '营业收入', '中国10年期国债收益率', '大盘主力净流入', '两融余额', 'GDP 同比']) { const c = f.items.find(x => x.name === name); if (c?.series) out.versus[name] = said(c, c.series) }
+for (const name of ['收盘价', '营业收入', '中国10年期国债收益率', '大盘主力净流入', '两融余额', 'GDP 同比']) { const c = f.items.find(x => x.name === name); if (c?.series) out.versus[name] = said(c.every ? fig.asWhole(c) : c, c.series) }
 
 // 换股票：小份和现读数据文件要一样；小份没有（404）时自己去读数据文件
 const small = createSeries(db), bare = createSeries(open((u, o) => (/_site\/stocks\//.test(u) ? Promise.resolve(new Response(null, { status: 404 })) : fetch(u, o))))
-for (const [name, code] of [['收盘价', '300750.SZ'], ['市盈率（近12个月）', '300750.SZ'], ['营业收入', '300600.SZ'], ['两融余额', '']]) {
+for (const [name, code] of [['收盘价', '600519.SH'], ['市盈率（近12个月）', '300750.SZ'], ['营业收入', '600519.SH'], ['两融余额', '']]) {
   const c = f.items.find(x => x.name === name)
   if (!c?.series) continue
   const a = await small.recent(c, code), b = await bare.recent(c, code), w = await small.all(c, code)
   const two = l => JSON.stringify(l.map(x => x.slice(0, 2)))   // 第三个数是来源公布的同比，只有小份里带着
+  if (code) out.one[name] = said(c, a)
   out.same[name] = [a.length, two(a) === two(b.slice(-a.length)), two(a) === two(w.slice(-a.length)), small.recent(c, code) === a || Array.isArray(small.recent(c, code))]
 }
 const pe = f.items.find(x => x.name === '市盈率（近12个月）')

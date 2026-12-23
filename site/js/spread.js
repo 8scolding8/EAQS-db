@@ -13,13 +13,12 @@ const aloud = s => String(s).replace(/\s*[～~–]\s*/g, ' 到 ').replace(/(^|\s
  * bars:  [{ label: '10 以下', n: 161, tone?: 'up' | 'down' | 'flat', cut?: true }, …]  从小到大
  *        tone 只给涨跌幅、净流入这种说涨跌的数；cut：0 的界线在这一根的左边
  * none:  { label: '没有', n: 1721 } | null
- * mark:  { at: 2 | 'none', label: '贵州茅台 23.01 倍' } | null   选的那只在第几根
  * picked: null | 下标 | 'none'      onpick(picked)：再点一次同一根就是取消
  * name:  '市盈率'                   念给读屏听的，不画出来
- * 返回 { root, update({ bars, none, mark, picked, name }) }，没传的那几样不变。
+ * 返回 { root, update({ bars, none, picked, name }) }，没传的那几样不变。
  */
 export function spread(options) {
-  const s = { bars: [], none: null, mark: null, picked: null, name: '', onpick: null, ...options }
+  const s = { bars: [], none: null, picked: null, name: '', onpick: null, ...options }
   const row = el('div', { class: 'sp-row', role: 'group' })
   const root = el('div', { class: 'spread' }, row, el('p', { class: 'sp-note' }, '每一档宽窄不一样，柱子只表示这一档有几只股票。'))
   let cols = [], shape = '', here = 0
@@ -68,20 +67,15 @@ export function spread(options) {
     const top = Math.max(1, ...all.map(b => b.n))
     row.setAttribute('aria-label', `${s.name ? `${s.name}，` : ''}每一档有几只股票。左右键一档一档走，回车只看这一档`)
     row.classList.toggle('sp-picked', s.picked !== null)
-    row.classList.toggle('sp-marked', !!s.mark)
     cols.forEach((c, i) => {
-      const b = all[i], mine = s.mark && s.mark.at === c.key, on = s.picked === c.key
+      const b = all[i], on = s.picked === c.key
       c.n = b.n
       c.bar.style.setProperty('--f', b.n / top)
       c.bar.className = `sp-bar${b.n ? '' : ' sp-zero'}${b.tone ? ` sp-${b.tone}` : ''}`
       c.num.textContent = count(b.n)
       c.node.setAttribute('aria-pressed', on)
       c.node.toggleAttribute('data-empty', !b.n)
-      c.node.setAttribute('aria-label', `${s.name} ${aloud(b.label)}，${count(b.n)} 只${mine ? `，${s.mark.label} 在这里` : ''}`.trim())
-      c.node.querySelector('.sp-mark')?.remove()
-      c.node.classList.toggle('sp-mine', !!mine)
-      // 字往左挪的比例等于它在整排里的位置：最左那根往右伸，最右那根往左伸，不会出界
-      if (mine) c.track.append(el('span', { class: 'sp-mark', style: `--at:${(i + .5) / cols.length}` }, el('span', {}, s.mark.label)))
+      c.node.setAttribute('aria-label', `${s.name} ${aloud(b.label)}，${count(b.n)} 只`.trim())
     })
   }
 

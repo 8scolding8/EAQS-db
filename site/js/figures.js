@@ -33,7 +33,7 @@ export function scale(item, ref, list = [ref]) {
     // 十万亿以上才写万亿：两融余额写 22,300.75 亿元，每天差几亿看得出来，也和库里的写法一样
     const [w, k] = total >= 1e13 ? ['万亿', 1e12] : total >= 1e8 ? ['亿', 1e8] : total >= 1e4 ? ['万', 1e4] : ['', 1]
     const u = w + p[1], by = p[0] / k
-    if (!w) { const n = p[1] === '元' ? places(list, 2, 4) : places(list, 0, 2); return { f: v => fixed(v * by, n), u, k: by } }
+    if (!w) { const n = p[1] === '元' ? (item.whole ? 2 : places(list, 2, 4)) : places(list, 0, 2); return { f: v => fixed(v * by, n), u, k: by } }
     return { f: v => fixed(v * by, 2), u, k: by }
   }
   if (unit === '小数比例') { const n = places(list.map(v => +(v * 100).toPrecision(12)), 2, 4); return { f: v => fixed(v * 100, n), u: '%', k: 100 } }
@@ -87,6 +87,12 @@ export function diff(item, v, p, k) {
   if (p <= 0 || v <= 0) { const g = scale(item, gap); return { dir, word: dir > 0 ? '多' : '少', by: `${g.f(gap)} ${g.u}`.trim(), loss: true } }
   return { dir, word: moves(item)[dir > 0 ? 0 : 1], by: `${least(Math.abs(v / p - 1) * 100, 2)}%` }
 }
+/** 看全部的时候，那一个数是怎么来的：'中位数'、'合计'，没有的是空的。 */
+export const sumUp = c => (c.every && c.series ? { mid: '中位数', updown: '中位数', sum: '合计' }[c.all?.middle] ?? '' : '')
+/** 说的是一种数、又没说看谁：序列是全部的中位数或合计，和去年比、同比这些单独一家的做法都不用。 */
+export const asWhole = c => ({ ...c, whole: true, yoy: null })
+/** 最大的那个怎么叫：涨跌幅、比率说最高，钱和股数说最多。 */
+export const most = c => (c.unit === '%' || c.unit === '倍' ? '最高' : '最多')
 /** 一句话：比前一天跌 0.13%。 */
 export const say = (d, than) => (d.dir ? `比${than}${d.word} ${d.by}` : `和${than}一样`)
 /** 一句话说清和上一次比：有亏损的直接写那时候是多少（-239 亿比 -280 亿「多 40 亿」容易读反），库里没有那个数的只说是亏的；和两期直接相除对不上的，跟一句为什么。 */
@@ -114,7 +120,7 @@ function apart(v, p, rate) {
  * 小份里认出是亏的写着 LOST，认不出的不写百分比。营业收入没有亏不亏，照写。
  */
 export function versus(item, series, i = series.length - 1, k = scale(item, series[i]?.[1])) {
-  if (i < 0) return null
+  if (i < 0 || item.whole && isReport(item)) return null   // 全部公司的中位数、合计：两年之间公司换了一批，不拿来和去年比
   const [t, v] = series[i]
   if (isReport(item)) {
     const old = series.find(x => x[0] === `${t.slice(0, 4) - 1}${t.slice(4)}`), rate = series[i][2]

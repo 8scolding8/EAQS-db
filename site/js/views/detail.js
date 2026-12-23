@@ -2,14 +2,16 @@
 // 试运行和页面给的 Python 用同一组参数，取到的数逐值相同。
 import { MAX_ROWS, MAX_BYTES, toCSV, text, normalizeDate, isBusiness, asNumbers } from '../eaqs-data.js'
 import { el, icon, levelPill, rolePill, tip, num, bytes, utc, day, skeleton, failure, copy, download, announce, keepFocus, nextFrame } from '../ui.js'
+import { gist } from '../market.js'
+import { scale, written } from '../figures.js'
 import { model, verdict, reasons, zeroNote, stateOf, unitText, loose, STATES, STATE_HINTS, FREQ } from '../model.js'
 import * as snip from '../snippets.js'
 import { draw, loadECharts, numericColumns, toNumber, MAX_LINES, SERIES, DASHES } from '../chart.js'
 import { createSheet, cell as inWords } from '../sheet.js'
 import { timeText, movedText, checkText } from '../track.js'
-import { tableHref, themeHref } from '../state.js'
+import { tableHref, themeHref, isStock } from '../state.js'
 
-const PAGE = 50
+const PAGE = 20   // 默认取的是最近一天的全部，和上面那张表是同一天：这里少列几行，翻页看，下载的是全部
 const AUTO_BYTES = 20 * 1000 * 1000  // 打开详情页时自动试运行一次的上限（预计要读的文件）
 
 // 三种写法的页签：编号、名称、面板上方的一句说明
@@ -42,22 +44,22 @@ function shift(kind, v, { years = 0, days = 0, periods = 0 }) {
 
 const later = (a, b) => (!a ? b : !b ? a : a > b ? a : b)
 
-/** 打开详情页时的默认取法（我定，设计简报）：面板、报告期取一只代码；序列、宽表近 1 年；事件近 30 天；月度季度全部。 */
-export function defaults(meta, sample) {
-  const { date, code, date_kind: kind, kind: shape } = meta.shape
+/**
+ * 打开详情页时的默认取法：一行一个代码的表（面板、报告期）取最近一天、最近一期的全部代码（用户 2026-12-23 定，不先挑一只）；
+ * 序列、宽表近 1 年；事件近 30 天；月度季度全部。code：人自己点了、搜了某一只时才有，取它近 1 年（报告期是全部各期）。
+ */
+export function defaults(meta, code = null) {
+  const { date, date_kind: kind, kind: shape } = meta.shape
   const first = firstOf(meta.files), last = lastOf(meta.files)
   const q = { start: '', end: '', codes: [] }
   if (date && last) {
     q.end = last
-    if (kind !== 'day' || shape === 'report') q.start = first
+    if (!code && (shape === 'panel' || shape === 'report')) q.start = last
+    else if (kind !== 'day' || shape === 'report') q.start = first
     else if (shape === 'event') q.start = later(first, shift(kind, last, { days: 30 }))
     else q.start = later(first, shift(kind, last, { years: 1 }))
   }
-  if (code && (shape === 'panel' || shape === 'report') && sample?.rows?.length) {
-    const i = sample.columns.indexOf(code)
-    const v = i >= 0 ? sample.rows.find(r => r[i] !== null)?.[i] : null
-    if (v !== null && v !== undefined) q.codes = [String(v)]
-  }
+  if (code && meta.shape.code) q.codes = [String(code)]
   return q
 }
 
@@ -178,7 +180,7 @@ export class Trial {
     this.shape = meta.shape
     this.first = firstOf(meta.files)
     this.last = lastOf(meta.files)
-    this.q = defaults(meta, sample)
+    this.q = defaults(meta)
     this.business = meta.fields.map(f => f.field).filter(c => isBusiness(c) && c !== this.shape.date && c !== this.shape.code)
     this.chosen = new Set(this.business)
     this.result = null
@@ -417,9 +419,16 @@ export class Trial {
     this.page = 0
   }
 
-  /** 「导出 CSV」的文件名和内容。 */
-  exported() {
+  /** 「导出」的是取到的全部行：页面上只列前 20,000 行时，照同一组条件再取一次，不截断。 */
+  async complete() {
     const r = this.result
+    if (!r.truncated) return this.exported()
+    const [start, end, codes, , only] = JSON.parse(this.ran)
+    return this.exported(await this.db.query(this.meta.id, { start: start ?? undefined, end: end ?? undefined, codes, fields: r.columns, only: only ?? undefined, limit: Infinity }))
+  }
+
+  /** 「导出 CSV」的文件名和内容。 */
+  exported(r = this.result) {
     return { name: `${this.meta.id}${this.kept ? `_${this.onlyName}` : ''}_${r.start ?? 'all'}_${r.end ?? 'all'}${r.truncated ? '_前20000行' : ''}.csv`,
       body: toCSV(r.columns, r.rows) }
   }
@@ -443,11 +452,11 @@ export class Trial {
         act(`${num(this.result.raw)} 行都要`, () => { this.only = null })]
     }
     if (this.q.codes.length) {
-      return [el('p', {}, `代码 ${this.q.codes.join('、')} 在所选区间没有数据。代码要写全，例如 ${this.codeHint().replace('例如 ', '') || '600519.SH'}。`),
+      return [el('p', {}, `代码 ${this.q.codes.join('、')} 在所选区间没有数据。代码要写全${this.codeHint() ? `，${this.codeHint()}` : ''}。`),
         act('清空代码，看全部', () => { this.q.codes = [] })]
     }
     return [el('p', {}, '所选条件没有数据。'),
-      act('恢复默认条件', () => { this.q = defaults(this.meta, this.sample); this.chosen = new Set(this.business) })]
+      act('恢复默认条件', () => { this.q = defaults(this.meta); this.chosen = new Set(this.business) })]
   }
 
   renderResult() {
@@ -474,7 +483,7 @@ export class Trial {
       el('span', {}, `读了 ${r.files.length} 个文件，${r.mode === 'range' ? '分段读' : r.mode === 'whole' ? '整文件读' : '—'}`,
         r.fallback ? tip(r.fallback, '为什么改为整文件读') : null),
       el('span', {}, `${num(r.ms)} 毫秒`),
-      r.truncated ? el('span', { class: 'tag-q' }, `只显示前 ${num(MAX_ROWS)} 行`) : null)
+      r.truncated ? el('span', { class: 'tag-q' }, `下面只列前 ${num(MAX_ROWS)} 行，导出的是全部`) : null)
     if (!r.total) {
       this.out.replaceChildren(head, el('div', { class: 'empty' }, this.emptyState()))
       return
@@ -489,9 +498,11 @@ export class Trial {
         label.textContent = '正在导出…'
         await nextFrame()
         try {
-          const { name, body } = this.exported()
+          const { name, body } = await this.complete()
           download(name, body)
           announce(`已导出 ${name}`)
+        } catch (err) {
+          announce(`没导出成：${err.message}`)
         } finally {
           button.removeAttribute('aria-busy')
           label.textContent = '导出 CSV'
@@ -662,10 +673,62 @@ export class Trial {
     return this.derivedData
   }
 
+  /** 走势画的是不是全部代码：一行一个代码的表，上次运行（没运行过就是现在的条件）没填代码。 */
+  everyone() {
+    return !!this.shape.code && ['panel', 'report'].includes(this.shape.kind) && !(this.result ? JSON.parse(this.ran)[2] : this.q.codes).length
+  }
+
+  /**
+   * 全部代码时一天画一个什么数：mid 中位数（带上中间一半）、sum 合计、count 只数有多少条。
+   * 清单里有的数照清单定的（config/site/groups.csv、market.csv），和首页、「全部股票」那一页是同一个数；
+   * 清单里没有的：一行一只股票的取中位数；指数、合约这类一行一个单位，只有百分数、倍数放在一起有意思，别的只数条数。
+   * 同一个代码一天有好几行的（每个营业部一行），也只数条数。
+   */
+  manner(field, stocks) {
+    const more = (this.shape.key ?? []).filter(k => k !== this.shape.date && k !== this.shape.code && k !== 'update_flag' && !(this.newest ?? []).includes(k))
+    if (more.length) return 'count'
+    const known = this.known?.(field)
+    if (known) return { mid: 'mid', updown: 'mid', top: 'mid', sum: 'sum' }[known.all.middle] ?? (stocks ? 'mid' : 'count')
+    return stocks || ['%', '倍', '小数比例'].includes(this.meta.fields.find(f => f.field === field)?.unit) ? 'mid' : 'count'
+  }
+
+  /** 每一天（每一期）全部代码合起来的那个数。和结果表分开读：结果只有最近一天，走势要好多天；选了一段的只画那一段。 */
+  overall(field) {
+    const s = this.shape, [start, end] = this.result ? JSON.parse(this.ran) : [this.q.start, this.q.end], one = !start || !end || start === end, id = `${field}|${one ? '' : `${start}|${end}`}`
+    this.overalls ??= new Map()
+    if (!this.overalls.has(id)) { const p = work.call(this); this.overalls.set(id, p); p.catch(() => this.overalls.delete(id)) }
+    return this.overalls.get(id)
+
+    async function work() {
+      let size = 0, from = null
+      for (const f of this.meta.files.filter(f => f.rows && f.last).sort((a, b) => (a.last < b.last ? 1 : -1))) {   // 从最近的文件往回，够大就停
+        if (from && size + f.bytes > 2 * AUTO_BYTES) break
+        size += f.bytes
+        if (!from || f.first < from) from = f.first
+      }
+      const newest = this.newest ?? [], r = await this.db.query(this.meta.id, { start: one ? from : start > from ? start : from, end: one ? this.last : end, fields: [field, ...newest], limit: Infinity, maxBytes: Infinity })
+      const di = r.columns.indexOf(s.date), ci = r.columns.indexOf(s.code), fi = r.columns.indexOf(field), by = newest.map(k => r.columns.indexOf(k)), some = r.rows.slice(0, 400), stocks = some.filter(x => isStock(String(x[ci]))).length > some.length / 2
+      const how = this.manner(field, stocks), listed = stocks && how !== 'count' ? await this.roster?.() : null, days = new Map()   // 个股的只算在市的 A 股，和「全部股票」那一页是同一批
+      for (const x of r.rows) {
+        if (listed && !listed.has(x[ci])) continue
+        const day1 = days.get(x[di]) ?? days.set(x[di], how === 'count' ? { n: 0 } : new Map()).get(x[di])
+        if (how === 'count') { day1.n++; continue }
+        const old = day1.get(x[ci])
+        if (old && by.length) { const i = by.findIndex(j => String(x[j] ?? '') !== String(old[j] ?? '')); if (i >= 0 && String(x[by[i]] ?? '') < String(old[by[i]] ?? '')) continue }
+        day1.set(x[ci], x)
+      }
+      const sizes = [...days.values()].map(d => d.size ?? d.n).sort((a, b) => a - b), usual = sizes.length % 2 ? sizes[sizes.length >> 1] : (sizes[sizes.length / 2 - 1] + sizes[sizes.length / 2]) / 2
+      const list = [...days].sort((a, b) => (a[0] < b[0] ? -1 : 1)), full = how === 'count' ? list : list.filter(([, d]) => d.size >= usual * .9)   // 刚公布一半的那一期不画：和首页同一条规矩
+      const rows = full.map(([d, m]) => (how === 'count' ? { d, n: m.n } : { d, ...gist([...m.values()].map(x => toNumber(x[fi]))) })).filter(x => x.n)
+      return { how, stocks, rowsOnly: how === 'count' && this.meta.fields.every(f => this.manner(f.field, stocks) === 'count'), rows: rows.slice(-(s.kind === 'report' ? 12 : one ? 60 : rows.length)), short: list.length - full.length }
+    }
+  }
+
   /** 按当前状态建图表控件。控件改了只改状态，再调 syncControls（控件跟着状态走）和 replot。 */
   chartControls(d, valid, ohlc, textTag, byCode) {
     const s = this.shape, st = this.chartState
     const box = el('div', { class: 'bank chart-ctl' })
+    if (this.everyone()) byCode = ohlc = false
     // 代码：面板、报告期先选代码
     if (byCode) {
       box.append(el('label', { class: 'fld' }, el('span', { class: 'lab' }, `代码（${d.codes.length}）`),
@@ -734,11 +797,15 @@ export class Trial {
     const go = () => el('button', { type: 'button', class: 'btn primary', onclick: () => this.run() }, icon('play'), el('span', { class: 'lbl' }, '按右边的条件运行'))
     if (s.kind === 'snapshot') return empty('快照表没有时间维度，不出图。')
     if (this.switch) return empty('换源中，页面不读这张表的数据，不出图。')
-    if (!r || r.tooBig || !r.total) {
+    const every = this.everyone() && this.first
+    if (!every && (!r || r.tooBig || !r.total)) {
       return empty(!this.first ? '库里还没有这张表的数据，没有图。'
         : !r ? [`这张表有 ${bytes(this.meta.entry.bytes)}，没有自动运行`, go()] : r.tooBig ? '要读的文件太大，没有结果可画。' : '结果是空的，没有可画的点。')
     }
-    const d = this.derived(r)
+    const basis = every && (!r || r.tooBig || !r.total) ? { columns: this.columns(), rows: this.sample?.rows ?? [] } : r
+    if (every && basis !== r) this.derivedFor = null
+    const d = this.derived(basis)
+    if (every) return this.drawEvery(d, keep, empty)
     const di = r.columns.indexOf(s.date)
     const ci = s.code ? r.columns.indexOf(s.code) : -1
     const byCode = ci >= 0 && s.kind !== 'event'
@@ -837,6 +904,38 @@ export class Trial {
     }
   }
 
+  /** 没填代码：全部代码每天的中位数、合计或者条数。 */
+  async drawEvery(d, keep, empty) {
+    const box = this.chartBox, st = this.chartState, s = this.shape, valid = d.nums.map(x => x.field), turn = this.turnOf = (this.turnOf ?? 0) + 1
+    st.code = null; st.kline = false
+    if (!valid.length) return empty('结果里没有能画图的数值字段。多勾几个字段再运行。')
+    if (!valid.includes(st.field)) st.field = valid.includes(s.chart?.field) ? s.chart.field : valid[0]
+    const same = keep && this.ctl && this.ctl.parentNode === box && this.ctlTag === 'every'
+    if (same) this.syncControls()
+    else { box.replaceChildren(this.chartControls(d, valid, null, false, false), el('p', { class: 'muted small' }, '正在读…')); this.ctlTag = 'every' }
+    const controls = this.ctl, put = (...x) => { while (controls.nextSibling) controls.nextSibling.remove(); box.append(...x) }
+    let got
+    try { got = await this.overall(st.field) } catch (err) { if (turn === this.turnOf && box.isConnected) put(failure(`走势没有读到：${err.message}`, () => this.renderChart())); return }
+    if (turn !== this.turnOf || !box.isConnected) return
+    const { how, rows, stocks, short } = got, f = this.meta.fields.find(x => x.field === st.field), name = label(f) || st.field, unit1 = s.kind === 'report' ? '期' : '天', who = stocks && how !== 'count' ? '全部股票' : '全部代码'
+    if (!rows.length) return put(el('div', { class: 'empty' }, el('p', {}, '这一段没有可画的点。')))
+    const item = { unit: f?.unit, name, field: st.field, theme: this.theme }, v = rows.map(x => (how === 'sum' ? x.sum : how === 'mid' ? x.mid : x.n)), k = how === 'count' ? { f: num, u: '条', k: 1 } : scale(item, v.at(-1), v), n = x => +(x * k.k).toPrecision(12), say = x => how === 'count' ? `${num(x)} 条` : `${written(item, { ...k, f: y => k.f(y / k.k) }, x)}${k.u ? `${k.u === '%' ? '' : ' '}${k.u}` : ''}`
+    const labels = rows.map(x => snip.showDate(s.date_kind, x.d)), word = { mid: '中位数', sum: '合计', count: '条数' }[how], few = rows.length < 4
+    const spec = how === 'mid' ? { kind: 'band', labels, series: [{ name: word, data: v.map(n) }], low: rows.map(x => n(x.q1)), high: rows.map(x => n(x.q3)), say } : { kind: how === 'sum' ? 'line' : 'count', labels, series: [{ name: word, data: v.map(n) }] }
+    const summary = `${how === 'count' ? '这张表' : `${name}：${who}`}每${unit1}的${word}，${labels[0]} 至 ${labels.at(-1)}，${num(rows.length)} ${unit1}，最新 ${say(n(v.at(-1)))}${how === 'mid' ? `；淡色是中间一半，最新 ${say(spec.low.at(-1))} ～ ${say(spec.high.at(-1))}` : ''}${short ? `；另有 ${num(short)} ${unit1}还没有公布全，没画` : ''}`
+    const note = how === 'count' ? `${(s.key ?? []).length > 2 ? '一个代码一天有好几行' : '一行一个单位，放在一起取中间没有意思'}，所以画的是条数。` : '', hint1 = `${note}要看单独一个怎么走：点上面表里的一行，或者在「代码」里填。`
+    box.classList.toggle('few', few)
+    for (const x of controls.querySelectorAll('.seg, [data-focus="reset"]')) x.hidden = few
+    controls.querySelector('.fld').hidden = got.rowsOnly   // 只数条数的表，换哪一列都一样，不放挑列的框
+    if (few) return put(el('p', { class: 'muted small cap' }, summary), el('ul', { class: 'readings' }, labels.map((l, i) => el('li', {}, el('span', {}, l), el('b', { class: 'num' }, say(n(v[i])))))), el('p', { class: 'muted small' }, hint1))
+    const canvas = box.querySelector(':scope > .chart') ?? el('div', { class: 'chart', role: 'img' })
+    canvas.setAttribute('aria-label', summary)
+    if (!canvas.isConnected || canvas.nextSibling?.className !== 'muted small cap') put(canvas, el('p', { class: 'muted small cap' }), el('p', { class: 'muted small tail' }))
+    box.querySelector(':scope > .cap').textContent = summary
+    ;(box.querySelector(':scope > .tail') ?? box.appendChild(el('p', { class: 'muted small tail' }))).textContent = hint1
+    try { this.zoomReset = (await draw(canvas, spec)).reset } catch (err) { put(failure(err.message, () => this.renderChart())) }
+  }
+
   mount() {
     this.form = el('form', { class: 'trial', 'aria-label': '试运行条件', novalidate: true, dataset: { state: 'idle', runs: '0' } })
     this.form.addEventListener('submit', e => { e.preventDefault(); this.run() })
@@ -913,7 +1012,10 @@ export async function renderDetail(main, state, id, field, alive = () => true, a
   const part = asked.length === 1 && asked[0].only && !at?.k ? asked[0] : null, list = part && !part.top && /股票$/.test(part.name)
   if (asked.length === 1 && col && asked[0].name !== col && !(at?.k && /股票$/.test(asked[0].name))) main.querySelector('.ttl')?.after(el('p', { class: 'means asked' }, el('span', {}, '你要的'), list ? `「${part.name}」是这张表里的一部分，下面就是，先按「${col}」排` : `「${asked[0].name}」就是下面「${col}」那一列`))
   const trial = new Trial(db, meta, sample, index)
-  // 要的是一张名单的一部分（涨停股票）：取数台取那一天的整份、只留这一部分，不是取排在第一的那一只
+  // 地址里写着看哪一天、看哪一只的，取数台也照着取
+  if (at?.k && meta.shape.code) trial.q = defaults(meta, at.k)
+  else if (at?.d && trial.last && at.d <= trial.last && at.d >= trial.first && ['panel', 'report'].includes(e.kind)) Object.assign(trial.q, { start: at.d, end: at.d })
+  // 要的是一张名单的一部分（涨停股票）：取数台只留这一部分
   if (part) { Object.assign(trial, { only: part.only, part: part.only, onlyName: part.name }); trial.q = { start: at?.d || trial.last, end: at?.d || trial.last, codes: [] } }
   const parts = trial.mount(), plot = e.kind !== 'snapshot' && !!e.rows   // 快照没有时间维度、没数据的表没有点：不留图表区
   const sw = meta.failover?.from ? meta.failover : null, banner = []
@@ -921,21 +1023,21 @@ export async function renderDetail(main, state, id, field, alive = () => true, a
   if (e.source_id !== 'tushare' && meta.catalog.why_not_tushare) main.querySelector('.usable')?.append(el('span', {}, `数来自${e.source}。为什么不用 tushare：${meta.catalog.why_not_tushare.replace(/。$/, '')}。`))
   // 点了某一行的「看它这几天的走势」：取数台换成这个代码再跑一次，图上画这一列
   const onPick = plot && !sw ? async (code, f) => {
-    if (trial.part) { trial.only = trial.part = null; trial.q = defaults(meta, sample) }
-    trial.q.codes = [String(code)]
+    trial.only = trial.part = null
+    trial.q = defaults(meta, code)
     trial.fillInputs()
     Object.assign(trial.chartState, { code: String(code), field: f ?? trial.chartState.field, kline: false })
     document.getElementById('s-chart')?.scrollIntoView({ block: 'start' })
     await trial.run()
     document.getElementById('s-chart-h')?.focus({ preventScroll: true })
   } : null
-  trial.nameOf = state.nameOf
-  // 上面那张表读好了，取数台就从排在第一的那一个开始，两块说的是同一样东西；读不到时照默认条件跑
+  const kin = state.items.filter(c => c.table === id)
+  Object.assign(trial, { nameOf: state.nameOf, theme, newest: kin.find(c => c.newest)?.newest ?? null, known: f => kin.find(c => c.field === f && c.all) ?? null, roster: () => state.market.roster().then(x => x.at, () => null) })
+  // 上面那张表读好了，图上画的就是正在看的那一列；读不到时照默认条件跑
   let begun = false
-  const begin = (code, f) => {
+  const begin = f => {
     if (begun || !alive()) return
     begun = true
-    if (code && ['panel', 'report'].includes(e.kind) && trial.q.codes.length) { trial.q.codes = [String(code)]; trial.fillInputs(); trial.chartState.code = String(code) }
     if (f && trial.business.includes(f)) trial.chartState.field = f
     trial.autoRun()
   }
@@ -952,6 +1054,6 @@ export async function renderDetail(main, state, id, field, alive = () => true, a
     section('s-fields', `每一列是什么（${num(meta.fields.length)} 列）`, fieldTable(meta, sample, field)),
     section('s-src', '关于这张表', el('div', { class: 'cols-eq' }, el('div', {}, about(meta, index), checkBlock(meta)), sourceBlock(meta, index))))
   if (!sheet) begin()
-  else setTimeout(begin, 4000)   // 上面那张表读得太慢、没读到：不等它了
+  else setTimeout(() => begin(), 4000)   // 上面那张表读得太慢、没读到：不等它了
   current = { chart: parts.chart, trial }
 }

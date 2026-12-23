@@ -1,7 +1,9 @@
 """看板的「找数」索引：常用指标、字段和表的大白话名字、在市股票名单 → data/_site/finder.json、words.json、stocks/。
 
-看板首页按人的问法找数（市盈率、两融余额、茅台 成交额），不按表名找。这里把三样东西配齐：
-- config/site/indicators.csv：常用指标，一行一个。主题、名字、在哪张表哪一列、默认看谁（pick）、一句大白话说明。加指标就加一行。
+看板首页按人的问法找数（市盈率、两融余额、上证指数），不按表名找。这里把三样东西配齐：
+- config/site/indicators.csv：常用指标，一行一个。主题、名字、在哪张表哪一列、看谁（pick）、一句大白话说明。加指标就加一行。
+  名字说的是一种数的（市盈率、行业市盈率、ETF 份额），pick 写「*」：点进去就是全部股票、全部行业，不替人挑一只；
+  名字说的就是某一个的（上证指数、螺纹钢主力）才写它的代码（用户 2026-12-23 定）。
   know 是「要知道」那一行，不写就用 names.csv 里这一列的说明，写「-」就是不放。
 - config/site/names.csv：每张表、每个字段的名字、单位、说明；field 空的那一行说的是表本身（note 是「一行是什么」）。
 - config/site/values.csv：存成代码的几列（涨停 U、跌停 D、买榜 0），每个代码说的是什么。依据是登记的官方字段说明。
@@ -22,6 +24,8 @@ from .paths import HOME
 CONFIG = HOME / "config" / "site"
 POINTS = 40      # 走势最多带几期；更长的历史由页面打开时现读
 SHORT = 12       # 每只股票的小份里每个指标带几期
+FEW = 60         # 「全部」只有这么多个以内的（31 个行业、38 个指数），名字和数直接写进 finder.json：首页摆得出来，搜「中证500市盈率」也认得
+STEADY = .9      # 每天的中位数、合计只用行数够平常九成的日子：财报刚公布一半就加起来，会像是大跌
 # 财报的累计数和去年同一期比，用来源公布的同比（公司后来改过去年的数，拿库里去年那一行去除会算错）。{表.字段: 同比在哪一列}
 YOY = {"income_vip.revenue": "or_yoy", "income_vip.n_income_attr_p": "netprofit_yoy", "income_vip.basic_eps": "basic_eps_yoy",
        "fina_indicator_vip.profit_dedt": "dt_netprofit_yoy", "cashflow_vip.n_cashflow_act": "ocf_yoy"}
@@ -270,7 +274,8 @@ def sheets(root, usable, shapes, items, people):
 
 def groups():
     """{表: 这张表的「全部」叫什么、一个叫什么、名字和类别从哪张表来}。个股的表不用写：一律是「全部股票」。
-    measure 是「列:叫法」：清单里这一列的指标用的是某一个对象的名字（沪深300、螺纹钢主力），放到全部里要换成这一列自己的叫法。"""
+    measure 是「列:叫法」：清单里这一列的指标用的是某一个对象的名字（沪深300、螺纹钢主力），放到全部里要换成这一列自己的叫法。
+    sort、middle 都是「大家的 某一列:它自己的」：怎么排；一句话怎么说（mid 中位数、sum 加起来、top 最大的是谁、none 只说有几个）。"""
     return {r["table"]: r for r in _read("groups.csv")}
 
 
@@ -285,6 +290,12 @@ def rules():
             own["with"] = r["with"].split()
         out[r["table"], r["field"]] = own
     return out
+
+
+def _own(text, field):
+    """「desc pe:asc」：pe 这一列是 asc，别的列是 desc。"""
+    first, *rest = text.split()
+    return dict(w.split(":") for w in rest).get(field, first)
 
 
 def _lookup(root, usable, spec, codes):
@@ -328,7 +339,7 @@ def market(root, usable, shapes, items, people, known):
     个股的表只留在市的 A 股（两融表里还有 ETF，资金流表里还有退市的和 B 股），名字和行业在 words.json，这里不重复。
     gone 是这一天一行都没有的那几只（停牌、还没公布），记第几只。
     day 是最近一期大家都公布了的：行数不到平常一半的不算（财报刚开始公布时，最新一期只有几家）。
-    顺手给每个指标记下 all：哪天、几行、几个有数；个股的再加最近几期的中位数。"""
+    顺手给每个指标记下 all：哪天、几行、几个有数。pick 写「*」的再配上全市场的一句话（_whole）。"""
     import numpy as np
     import pyarrow as pa
     import pyarrow.compute as pc
@@ -336,20 +347,20 @@ def market(root, usable, shapes, items, people, known):
     spec, listed, out, rule = groups(), sorted(p[0] for p in people), {}, rules()
     ours = {}
     for i in items:
-        if i.get("has") and i.get("code") and i.get("series") and (i.get("stock") or i["table"] in spec) and shapes[i["table"]]["code"]:
+        if i.get("has") and (i.get("every") or i.get("code") and i.get("series")) and (i.get("stock") or i["table"] in spec) and shapes[i["table"]]["code"]:
             ours.setdefault((i["table"], bool(i.get("stock"))), []).append(i)
     for (table, stock), mine in ours.items():
         date, code = shapes[table]["date"], shapes[table]["code"]
         newest, cols = mine[0].get("newest") or [], list(dict.fromkeys(i["field"] for i in mine))
         own = [c[1:] for c in ((spec.get(table) or {}).get(k) or "" for k in ("names", "tag")) if c.startswith(".")]
-        days, parts = set(), []
+        days, parts, most = set(), [], SHORT if newest else POINTS
         for f in reversed(usable[table]):
-            if len(days) >= SHORT and (f["last"] or "") < sorted(days)[-SHORT]:
+            if len(days) >= most and (f["last"] or "") < sorted(days)[-most]:
                 break
             part = pq.read_table(root / f["path"], columns=list(dict.fromkeys([date, code, *cols, *newest, *own])))
             days |= {str(d) for d in part[date].unique().to_pylist()}
             parts.append(part)
-        days = sorted(days)[-SHORT:]
+        days = sorted(days)[-most:]
         rows = pa.concat_tables(parts, promote_options="default")
         rows = rows.set_column(rows.schema.get_field_index(date), date, rows[date].cast(pa.string()))
         rows = rows.filter(pc.is_in(rows[date], value_set=pa.array(days)))
@@ -366,7 +377,7 @@ def market(root, usable, shapes, items, people, known):
         last = frame[frame[date] == day].set_index(code)
         codes = listed if stock else sorted(last.index)
         last = last.reindex(codes)
-        entry = dict(day=day, days=[[d, int(sizes.get(d, 0))] for d in days], rows=int(sizes[day]))
+        entry = dict(day=day, days=[[d, int(sizes.get(d, 0))] for d in days[-SHORT:]], rows=int(sizes[day]))
         if stock:  # 这一天一行都没有的（停牌、还没公布），和「有行、没有这个数」不是一回事
             here = set(frame[frame[date] == day][code])
             entry["gone"] = [i for i, c in enumerate(codes) if c not in here]
@@ -387,7 +398,7 @@ def market(root, usable, shapes, items, people, known):
             v = last[c].astype(float).to_numpy()
             entry["cols"][c] = [x if ok else None for x, ok in zip(v.tolist(), np.isfinite(v).tolist())]
         out[table] = entry
-        by = frame.groupby(date)[cols].median()
+        steady = [d for d in days if sizes.get(d, 0) >= sizes.median() * STEADY]
         for i in mine:
             c = i["field"]
             v = last[c].astype(float).to_numpy()
@@ -395,19 +406,49 @@ def market(root, usable, shapes, items, people, known):
             if not len(good):
                 continue
             i["all"] = dict(day=day, rows=entry["rows"], have=int(len(good)), **rule.get((table, c), {}))
-            if stock:  # 中位数只给个股：指数、期货、外汇一行一个单位，放在一起取中间那个没有意思
-                i["all"]["mids"] = [[d, float(by[c][d])] for d in full if math.isfinite(by[c][d])]
-            else:
+            if not stock:
                 i["all"].update({k: spec[table][k] for k in ("whole", "each") if spec[table].get(k)})
-                ways = (spec[table].get("sort") or "desc").split()  # desc pe:asc ＝ 从高到低，pe 这一列从低到高
-                i["all"]["sort"] = dict(w.split(":") for w in ways[1:]).get(c, ways[0])
+                i["all"].update({k: _own(spec[table].get(k) or usual, c) for k, usual in (("sort", "desc"), ("middle", "none"))})
                 if first := spec[table].get("first"):
                     i["all"].update(dict(first="*", first_name=spec[table]["first_name"], first_rows=len(entry["usual"])) if "usual" in entry else dict(first=first))
                 field, _, word = spec[table]["measure"].partition(":")
                 if field == c:  # 「沪深300」是一个指数的名字，放到全部指数里这一列叫「收盘点位」，单位照这一列自己的
                     own = (known.get(table) or {"fields": {}})["fields"].get(c)
                     i["all"].update(measure=word, unit=(own[1] if own else "") or "—")
+            if i.get("every"):
+                if not stock and (first := i["all"].get("first")):  # 先看哪一类，一句话就说那一类：31 个一级行业，不是 439 个申万指数
+                    keep = entry["usual"] if first == "*" else [n for n, t in enumerate(entry["tags"]) if t == first]
+                else:
+                    keep = range(len(codes))
+                _whole(i, entry, frame, date, code, steady, codes, keep)
     return out
+
+
+def _whole(item, entry, frame, date, code, steady, codes, keep):
+    """名字说的是一种数的（市盈率、行业成交额）：全市场一句话怎么说。series 是每天的中位数或者合计，照着画走势；
+    说涨跌的再记下每天几只涨、几只跌、几只没变（days），最近一天每一档几只（bars，分法和 site/js/market.js 的 splitter 一样）；
+    top 是最大的那个；只有几十个的，名字和数全带上（list）。"""
+    import numpy as np
+    c, told = item["field"], item["all"]
+    how, keep = told.get("middle"), list(keep)
+    names = entry.get("names")
+    now = [(codes[n], names[n] or codes[n], entry["cols"][c][n]) for n in keep] if names else []
+    if names and len(keep) <= FEW:
+        way = 1 if told["sort"] == "asc" else -1
+        told["list"] = [list(x) for x in sorted(now, key=lambda x: (x[2] is None, way * (x[2] or 0)))]
+    if how == "top":
+        best = max((x for x in now if x[2] is not None), key=lambda x: x[2])
+        return item.update(day=entry["day"], count=len(keep), each=told["each"], top=[best[1], best[2]])
+    if how not in ("mid", "sum", "updown"):
+        return item.update(day=entry["day"], count=entry["rows"] if len(keep) == len(codes) else len(keep), each=told.get("each") or "只股票")
+    some = frame if len(keep) == len(codes) else frame[frame[code].isin({codes[n] for n in keep})]
+    by = {d: v[np.isfinite(v)] for d, v in ((d, g.astype(float).to_numpy()) for d, g in some.groupby(date)[c]) if d in set(steady)}
+    item["series"] = [[d, float(f"{(np.sum if how == 'sum' else np.median)(v):.12g}")] for d, v in sorted(by.items()) if len(v)]
+    if how == "updown":
+        told["days"] = [[d, int((v > 0).sum()), int((v < 0).sum()), int((v == 0).sum())] for d, v in sorted(by.items())]
+        v, low, high = by[entry["day"]], [e for e in told["edges"] if e < 0], [e for e in told["edges"] if e > 0]
+        side = lambda x, cuts: np.bincount(np.searchsorted(cuts, x, side="right"), minlength=len(cuts) + 1).tolist()  # 正好在界线上的归离 0 远的那一档
+        told["bars"] = [*side(-v[v < 0], sorted(-e for e in low))[::-1], *([int((v == 0).sum())] if (v == 0).any() else []), *side(v[v > 0], high)]
 
 
 def build(root, shapes, fields, file_map, known):
@@ -416,31 +457,33 @@ def build(root, shapes, fields, file_map, known):
     people = stocks(root, usable.get("stock_basic") or [])
     label = {code: name for table in ("fund_basic", "etf_basic") for code, name in _called(root, usable.get(table) or [])}
     label.update((code, name) for code, name, *_ in people)  # 榜单的第一名可能是股票，也可能是场内基金
-    listed = {p[0] for p in people}
-    published = _published(root, usable.get("eco_cal") or [])
+    published, spec = _published(root, usable.get("eco_cal") or []), groups()
     items = []
     for r in _read("indicators.csv"):
         table, field = r["table"], r["field"]
         own = next((f for f in fields.get(table) or [] if f["field"] == field), None)
         if own is None:
             continue  # 这个库里没登记这张表或这一列（换库、裁剪过的库），清单里就不列
-        pick = _rule(r["pick"])
+        every = r["pick"] == "*"
+        pick = {} if every else _rule(r["pick"])
         named = (known.get(table) or {"fields": {}})["fields"].get(field)
         item = dict(theme=r["theme"], name=r["name"], table=table, field=field, plain=r["plain"],
                     unit=r["unit"] or (named[1] if named else own.get("unit")) or "—",
                     object=r["object"], **({"know": r["know"]} if r["know"] else {}), code=next(iter(pick.values())) if len(pick) == 1 and not r["digest"] else "", alias=r["alias"].split())
         files, date = usable.get(table) or [], shapes[table]["date"]
+        if every:  # 说的是一种数，不是某一个：点进去就是全部
+            item.update(every=True, object=(spec.get(table) or {}).get("whole") or "全部股票", **({} if table in spec else {"stock": True}))
         if files and {field, *pick} <= _columns(root, files):
-            if r["object"] and date:
-                newest = [c for c in NEWEST if c in _columns(root, files)] if shapes[table]["kind"] == "report" else []
-                item["series"] = _series(root, files, date, field, pick, newest) or None
-                over = YOY.get(f"{table}.{field}")
-                if over and item["series"] and (more := usable.get(YOY_IN)) and {over, *pick} <= _columns(root, more):
-                    item["yoy"] = over
-                    rate = dict(_series(root, more, date, over, pick, [c for c in NEWEST if c in _columns(root, more)]) or [])
-                    item["series"] = [[d, v, rate[d]] if d in rate else [d, v] for d, v in item["series"]]
+            newest = [c for c in NEWEST if c in _columns(root, files)] if shapes[table]["kind"] == "report" else []
+            if every:
                 if newest:
-                    item["newest"] = newest  # 页面上换一只股票现读时照同一条规矩挑行
+                    item["newest"] = newest
+                if (over := YOY.get(f"{table}.{field}")) and (more := usable.get(YOY_IN)) and over in _columns(root, more):
+                    item["yoy"] = over  # 从名单里点进一只股票时，和去年同期比用它
+            elif r["object"] and date:
+                item["series"] = _series(root, files, date, field, pick, newest) or None
+                if newest:
+                    item["newest"] = newest  # 页面上现读更早的历史时照同一条规矩挑行
             elif r["digest"]:
                 item.update(_digest(root, files, date, field, r["digest"], label, pick), each=r["each"])
                 if pick:
@@ -448,8 +491,6 @@ def build(root, shapes, fields, file_map, known):
             item["has"] = True
         elif r["stand"] and (stand := _stand(published, r["stand"], item["unit"])):
             item["stand"] = stand
-        if item["code"] in listed:
-            item["stock"] = True  # 默认看的是一只股票：页面上能换成别的股票
         items.append(item)
     words = dict(stocks=people)
     if sw := sectors(root, usable.get("index_member_all") or [], people):

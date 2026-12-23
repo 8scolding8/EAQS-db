@@ -25,10 +25,10 @@ const TOOLS = [
 
 // 每种数据形态一句（与 7 种形态走查用的表相同）
 const ASKS = [
-  ['panel', '面板', '用 eaqs-db 取 600519.SH 在 2026-12-07 至 2026-12-17 的个股日线（daily），列出开高低收和成交量。'],
+  ['panel', '面板', '用 eaqs-db 取全部股票 2026-12-17 的个股日线（daily），数一数涨的、跌的、没变的各有多少只。'],
   ['series', '单条序列', '用 eaqs-db 看中国 10 年期国债收益率（eastmoney.cn_bond_10y）最近 10 个交易日的数，写明来源。'],
   ['wide', '宽表', '用 eaqs-db 取美国国债收益率曲线（us_tycr）最新一天各期限的收益率。'],
-  ['report', '报告期', '用 eaqs-db 查 600519.SH 最近两个报告期利润表（income_vip）里的营业收入和净利润。'],
+  ['report', '报告期', '用 eaqs-db 导出全部公司 2026 年三季报的营业收入和归母净利润（income_vip），同一家有几版的留最后公告的。'],
   ['period', '月度季度', '用 eaqs-db 看国内生产总值（cn_gdp）最新一个季度的数，写明是哪一季。'],
   ['event', '事件', '用 eaqs-db 查 2026-12-07 至 2026-12-17 公布分红送股（dividend）的公司，按公告日列出。'],
   ['snapshot', '快照', '用 eaqs-db 数一数股票名单（stock_basic）里各交易所各有多少只股票。'],
@@ -181,7 +181,7 @@ export async function renderMcp(main, state, alive = () => true) {
   const step = (i, id, title, note, ...body) => el('li', {}, el('div', { class: 'st' }, el('i', { 'aria-hidden': 'true' }, i), el('h2', { id }, title), note ? el('p', {}, note) : null), el('div', { class: 'bd' }, ...body))
   main.replaceChildren(
     el('h1', { class: 'ttl', tabindex: '-1' }, '把这个库接到你的 AI 上'),
-    el('p', { class: 'say-1' }, `这一页是 MCP 配置指南。接好以后，直接问它「茅台最近的市盈率」就行。它只能读，改不了库里的数，一次最多取 20,000 行。`, info ? el('span', { class: 'tag-q' }, local ? '本机服务' : `凭身份访问：${info.who}`) : null),
+    el('p', { class: 'say-1' }, `这一页是 MCP 配置指南。接好以后，直接问它「全部股票最近的市盈率，从低到高排」就行。它只能读，改不了库里的数，一次最多取 20,000 行。`, info ? el('span', { class: 'tag-q' }, local ? '本机服务' : `凭身份访问：${info.who}`) : null),
     el('ol', { class: 'steps' },
       step(1, 'm-p', '把这段交给它', remote ? '令牌单独给' : '能执行命令的 AI，照着这段就能自己接好',
         codeBlock(prompt, '提示词', remote ? '交给你的 AI；令牌单独给' : '交给你的 AI（能执行命令的客户端）', true),

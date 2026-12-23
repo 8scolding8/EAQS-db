@@ -1,9 +1,13 @@
 /* 全部股票、我的名单、全部指数：同一个数，每一个各是多少。令牌都在 app.css 开头。 */
 
-/* 标题下面：贵州茅台｜我的名单｜全部股票 */
+/* 标题下面：全部股票｜我的名单 */
 .which { margin-top: 8px; border-bottom: 1px solid var(--rule); font-size: 16px; } .which > a::after { bottom: -2px; }
 
-.gist { margin-top: 14px; } .g1 { font-size: 18px; line-height: 1.6; }
+.gist { margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 40px; } .said { min-width: 0; } .trend { flex: none; width: 232px; } .trend:empty { display: none; }
+/* 一句话右边：最近几天的中位数或合计；点开是每一天的数 */
+.tr1 { display: block; width: 100%; } .tr-h { display: flex; justify-content: space-between; font-size: 13px; color: var(--link); } .tr-h .ic { width: 13px; height: 13px; transition: transform .16s; } .tr-h .ic.up { transform: rotate(180deg); } .tr1 .sp { position: relative; display: block; inset: auto; height: 34px; margin: 7px 3px 5px 0; } .tr1 .sp.bars { display: flex; justify-content: space-between; } .tr1 .sp.bars i { flex: 0 1 26px; } .tr1 .sp path { stroke: var(--coast); stroke-width: 1.6; } .tr1 .sp > i { width: 6px; height: 6px; top: calc(var(--y) - 3px); } .tr1 .sp.bars > i { width: auto; } .tr-d { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); } .tr1:hover .tr-h { text-decoration: underline 1px var(--ink-3); text-underline-offset: .28em; }
+.days { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.g1 { font-size: 18px; line-height: 1.6; }
 .notes { margin-top: 2px; color: var(--ink-2); line-height: 1.6; } .notes > span { margin-right: .8em; }   /* 几条说明连着排，不一条占一行：清单要尽早露出来 */
 
 /* 哪一天、哪个行业、找谁、再加一个数 */
@@ -21,7 +25,6 @@
 .grid.all { width: 100%; } .grid.all .r { text-align: right; } .grid.all :is(th, td) { vertical-align: baseline; padding: 9px 0 9px 26px; font-size: 15px; } .grid.all tbody tr { cursor: pointer; } .grid.all :is(th, td):first-child { padding-left: 0; }
 .grid.all thead th { padding-block: 8px; vertical-align: bottom; font-size: 13px; } .grid.all thead button { color: inherit; white-space: nowrap; } .grid.all thead small { margin-left: 5px; color: var(--ink-3); } .grid.all thead .ic { width: 12px; height: 12px; margin-left: 3px; vertical-align: -1px; color: var(--ink); } .grid.all thead .ic.up { transform: rotate(180deg); } .grid.all th[aria-sort] button { color: var(--ink); font-weight: 600; }
 .grid.all tbody th small { margin-left: 9px; color: var(--ink-3); font-size: 13px; } .grid.all .tg { color: var(--ink-2); } .grid.all td.no { color: var(--ink-3); } .grid.all .nm1 { font-weight: 500; color: var(--ink); }
-.grid.all tr.me .nm1 { color: var(--marker-ink); background: var(--marker); padding: 1px 5px; margin-left: -5px; }
 .grid.inds .st { width: 52%; min-width: 230px; } .grid.inds th.st > span { display: block; } .grid.inds td.st { padding-block: 0; vertical-align: middle; } .grid.inds .stripe { height: 38px; } .grid.inds .st-box { top: 14px; } .grid.inds .st-mid { top: 10px; } .grid.inds .st-far { top: 10px; }
 .mlist > .acts { align-items: center; }
 
@@ -35,7 +38,6 @@
 
 /* 首页、顶上的入口 */
 .grp h2 .every { font-size: 13px; font-weight: 400; } .grp h2 time + .every { margin-left: 0; } .cap .every { margin-left: 14px; color: var(--link); }
-.who { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .who > .pop { grid-column: 1 / -1; } .who > .whole { padding-left: 18px; align-self: stretch; display: flex; align-items: end; padding-bottom: 15px; border-bottom: 1px solid var(--line-2); color: var(--link); white-space: nowrap; }
 
 .to-take { display: none; margin-left: auto; }
 /* 窄屏：先看表，拿走的那块在表下面；表头旁边有一个直达 */
@@ -45,11 +47,11 @@
   /* 分档柱子在手机上一档一行，占掉大半屏：先收着，标题旁边一点就开 */
   .mlist > .count .muted { display: none; }
   /* 「按股票、按行业」和「几只、下载」并在一行，第一只股票才不会被底下的导航压住 */
-  .gist { margin-top: 10px; } .bands { margin-top: 10px; }
+  .gist { margin-top: 10px; flex-direction: column; } .trend { width: 100%; } .tr1 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; min-height: 36px; } .tr-h { gap: 6px; } .tr1 .sp { height: 22px; margin: 0; } .tr-d { display: none; }
+  .many .ttl .star span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } .bands { margin-top: 10px; }
   .mbar:has(.seg) + .mnote:empty + .mlist:has(> .count) { margin-top: -32px; } .mbar:has(.seg) + .mnote:empty + .mlist > .count { padding-bottom: 10px; width: fit-content; max-width: calc(100% - 124px); margin-left: auto; justify-content: flex-end; }
   .bands .fold { display: inline-block; margin-left: auto; padding: 8px 0; } .bands:not(.open) :is(.spread, .hint) { display: none; } .bands .cap { align-items: center; gap: 0 10px; } .bands .hint { order: 1; flex-basis: 100%; } .bands:not(.open) .cap i { display: none; }
   .mbar { gap: 10px; margin-top: 10px; } .mbar label { flex: 1 1 120px; min-width: 0; } .mbar label:first-child:not(.fd) { flex: 0 0 214px; } .mbar label > span { display: none; } .mbar :is(select, input) { width: 100%; font-size: 16px; } .mbar .fd { order: 1; flex: 1 1 180px; } .mbar .add { order: 2; } .mbar .btn { order: 3; min-height: 44px; } .mbar .seg { order: 4; flex: 1 1 100%; } .add > summary { min-height: 44px; }
   .grid.all tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); padding-right: 10px; }   /* 加了几列要左右滑，名字一直在 */
   .grid.all tbody th small { display: block; margin: 0; } .grid.all .tg, .grid.all th:nth-child(2):not(.r):not(.st) { display: none; } .grid.all :is(th, td) { padding-left: 14px; } .grid.inds .st { min-width: 120px; }
-  .who > .whole { padding: 0 0 11px 14px; border-bottom-color: var(--line); }
 }

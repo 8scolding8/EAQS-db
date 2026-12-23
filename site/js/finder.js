@@ -1,4 +1,5 @@
-// 找数：按人的问法搜（「茅台市盈率」「gzmt pe」「600519 换手率」「两融余额是多少」「10年国债」），不要求知道表名。
+// 找数：按人的问法搜（「市盈率」「银行股的市净率」「沪深300市盈率」「两融余额是多少」「10年国债」，也认「茅台市盈率」），不要求知道表名。
+// 没说是谁的，给的是全部股票；写了名字的才给那一只。
 // 不碰页面（node 里也能用）。数据来自 _site/finder.json（常用指标）、words.json（在市股票）和 index.json（全部表和字段）。
 
 import { TIME } from './asked.js'
@@ -40,7 +41,7 @@ const GROUP = { 基础数据: '名单和日历', 行情数据: '价格和成交'
   ETF专题: 'ETF和基金', 公募基金: 'ETF和基金', 指数专题: '指数和行业', 期货数据: '期货', 现货数据: '汇率和黄金', 期权数据: '期权', 债券专题: '利率和债券', 外汇数据: '汇率和黄金', 官方储备资产: '宏观经济', 港股数据: '海外市场', 美股数据: '海外市场',
   利率数据: '利率和债券', 美国利率: '利率和债券', 国内宏观: '宏观经济', 国际宏观: '海外市场' }
 
-/** 这个指标能不能换一只股票看（默认看的就是一只股票）。 */
+/** 这个指标是不是一只股票一个数（全部股票放在一起看，也能单独看一只）。 */
 export const perStock = c => !!c.stock
 
 const low = s => String(s ?? '').toLowerCase()
@@ -81,7 +82,8 @@ export function createFinder(index, items, stocks = [], sw = []) {
   const themes = new Map(index.tables.map(t => [t.id, new Set()]))
   for (const c of items) { c.t = byId.get(c.table); themes.get(c.table)?.add(c.theme) }   // 每个指标带着它那张表：能不能用、多久更新、数据到哪天都从这里看
   for (const [id, set] of themes) if (!set.size) set.add([...byId.get(id).group].reverse().map(g => GROUP[g]).find(Boolean) ?? '名单和日历')
-  const list = items.map(c => ({ c, key: low(`${c.table}.${c.field}`), name: low(c.name), id: low(c.field), alias: c.alias.map(low), theme: low(c.theme), more: low(`${c.object} ${c.theme} ${c.plain}`) }))
+  const list = items.map(c => ({ c, key: low(`${c.table}.${c.field}`), name: low(c.name), id: low(c.field), alias: c.alias.map(low), theme: low(c.theme), more: low(`${c.object} ${c.theme} ${c.plain} ${(c.all?.list ?? []).map(x => x[1]).join(' ')}`), kin: new Set((c.all?.list ?? []).map(x => low(x[1]))) }))
+  const main = new Set(items.map(c => c.code).filter(Boolean))   // 沪深300 有沪、深两个代码，点位那一条用的是哪个就认哪个
   const taken = new Set(items.map(c => `${c.table}.${c.field}`))
   const fields = index.tables.flatMap(t => (index.fields[t.id] ?? []).filter(f => !f[0].startsWith('_') && !taken.has(`${t.id}.${f[0]}`))
     .map(f => ({ f: { table: t.id, t, field: f[0], name: f[1] || f[0], unit: f[2] || '' }, key: low(`${t.id}.${f[0]}`), name: low(f[1]), id: low(f[0]), alias: [], more: '' })))
@@ -138,12 +140,22 @@ export function createFinder(index, items, stocks = [], sw = []) {
     return { stocks: [], words }
   }
 
+  /** 「沪深300市盈率」「银行 市净率」：清单里是全部指数、全部行业的，词里写了哪一个就是哪一个。 */
+  function whose(c, words) {
+    const l = c?.all?.list ?? [], n = list.find(x => x.c === c)
+    if (!l.length) return {}
+    const got = words.map(w => l.filter(r => low(r[1]) === w || low(r[0]) === w)).find(x => x.length)
+      ?? words.filter(w => w.length > 1 && score(n, w) < 50).map(w => l.filter(r => low(r[1]).includes(w))).find(x => x.length === 1) ?? []
+    const one = got.find(r => main.has(r[0])) ?? got[0]
+    return one ? { whose: { code: one[0], name: one[1] } } : {}
+  }
+
   /** 每个词都要沾边才算；按像的程度从高到低，一样像的照原来的顺序。 */
   function rank(all, words, limit) {
     const out = []
     for (const [i, n] of all.entries()) {
       let sum = 0
-      for (const w of words) { const s = score(n, w) || (has(n.more, w) ? 15 : 0); if (!s) { sum = 0; break } sum += s }
+      for (const w of words) { const s = score(n, w) || (n.kin?.has(w) ? 40 : has(n.more, w) ? 15 : 0); if (!s) { sum = 0; break } sum += s }
       if (sum) out.push([sum, i, n])
     }
     return out.sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, limit).map(x => x[2])
@@ -169,7 +181,8 @@ export function createFinder(index, items, stocks = [], sw = []) {
     if (stock) words = words.map(w => w.replace(/^(?:股票|个股|a股)/, '')).filter(Boolean)   // 「招商银行股票的市净率」
     if (!rank(list, words, 1).length && !rank(fields, words, 1).length && !rank(tables, words, 1).length) words = pair(words)
     if (stock && !words.length) return { stock, stocks, words, items: items.filter(perStock), fields: [], tables: [] }   // 只写了一只股票：把能按它看的指标全列出来
-    return { stock, stocks, words, items: own(rank(list, words, limit), stock, words), fields: rank(fields, words, limit).map(n => n.f), tables: rank(tables, words, limit).map(n => n.t) }
+    const got = own(rank(list, words, limit), stock, words)
+    return { stock, stocks, words, items: got, ...(stock ? {} : whose(got[0], words)), fields: rank(fields, words, limit).map(n => n.f), tables: rank(tables, words, limit).map(n => n.t) }
   }
 
   // sure：打的那个字在所有名字里都没出现过（赢），八成是打错；出现过的（存款利率的「存」）可能真是另一样东西，只问一句，不替人换
@@ -202,7 +215,7 @@ export function createFinder(index, items, stocks = [], sw = []) {
   /** 认出了股票，能按它看的指标排前面，指数、行业那几个靠后。 */
   const own = (got, stock, words) => {
     if (!stock) return got.map(n => n.c)
-    const hit = n => words.every(w => score(n, w) >= 50), at = n => (perStock(n.c) ? (hit(n) ? 0 : 2) : hit(n) && !n.c.series ? 1 : 3)   // 说中了名字的榜单（招商银行 分红 → 每股分红）排在只是说明里沾边的前面
+    const hit = n => words.every(w => score(n, w) >= 50), at = n => (perStock(n.c) ? (hit(n) ? 0 : 2) : hit(n) && !n.c.series && !n.c.every ? 1 : 3)   // 说中了名字的榜单（招商银行 分红 → 每股分红）排在只是说明里沾边的前面
     return got.map((n, i) => [at(n), i, n.c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])
   }
 
@@ -216,7 +229,7 @@ export function createFinder(index, items, stocks = [], sw = []) {
     /** 一张表归在哪几类。 */
     themesOf: id => [...(themes.get(id) ?? [])],
     /**
-     * { stock, stocks, words, items, fields, tables }；什么都没搜就是 null。
+     * { stock, stocks, words, items, fields, tables }；什么都没搜就是 null。whose：第一个指标说的是全部指数、全部行业里的哪一个。
      * 改了一个错字才找到的带 fixed: { from, to }；还是没找到的带 known（问话里认得的那几个词）、near（名字像的股票）、maybe（像的问法）。
      */
     find(q, limit = 60) {
@@ -233,8 +246,8 @@ export function createFinder(index, items, stocks = [], sw = []) {
       const any = r => r.items.length || r.fields.length || r.tables.length, plain = q.replace(NOISE, ' ')
       let got = look(q, limit)
       if (!got.stock && !got.items.length && trades.has(ask.trim())) return batch({ said: ask.trim(), to: trades.get(ask.trim()) })   // 只写了一个行业：「通信」
-      if (any(got) && !vague(got)) return got
       const soft = plain.trim() && plain !== q ? look(plain, limit) : null
+      if (any(got) && !vague(got) && !(!got.items.length && soft?.items.length && timed(q).time)) return got   // 「去年净利润」要的是净利润，不是业绩快报里「去年同期净利润」那一列
       if (soft?.items.length) return { ...soft, ...timed(q) }
       const bare = plain.replace(/股票|个股|a股|涨跌幅/gi, ' ')
       if (bare.trim() && bare !== plain) { const r = look(bare, limit); if (r.items.length && !r.stock) return { ...r, ...timed(q) } }   // 「连板股票」；去掉「股票」才对上一只股票的（新能源股票 → 宝新能源）不算

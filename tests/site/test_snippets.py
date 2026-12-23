@@ -2,7 +2,7 @@
 导出的 CSV 读回与结果相同。
 
 1. Node（snippets.mjs）用看板网页自己的代码，经真正的看板服务（eaqs serve）分段读：详情页的 Trial
-   （打开页面时的默认取法、改条件、勾选字段、取数、三种写法、导出 CSV）。20 张表、7 种形态、24 个取法。
+   （打开页面时的默认取法、改条件、勾选字段、取数、三种写法、导出 CSV）。20 张表、7 种形态、25 个取法。
 2. 页面给的 Python 原样运行：新开一个 Python，在包根目录（写法第一行就这么要求），数据根与看板相同，
    取出它算出的 df。结果超过 20,000 行时页面给的是 export，读它导出的 CSV，前 20,000 行与页面相同。
 3. 页面给的 SQL 用 eaqs_api.query(sql, limit=20000) 运行（写法第一行的注释就这么写），也在那个新开的 Python 里。
@@ -178,7 +178,7 @@ def page_columns(case):
 
 
 def cases(root):
-    """24 个取法（我定）：20 张表、7 种形态。没写的条件保持打开页面时的默认，日期照页面上的写法。
+    """25 个取法（我定）：20 张表、7 种形态。没写的条件保持打开页面时的默认，日期照页面上的写法。
     代码取这张表最新文件里排在前面的；日期取这张表里实际有的。"""
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
@@ -207,7 +207,8 @@ def cases(root):
         out.append(dict(label=label, id=api, **change))
 
     d = dates("daily")
-    add("日线：打开页面时的默认（一只股票、全部字段）", "daily")
+    add("日线：打开页面时的默认（最近一天、全部股票、全部字段）", "daily")
+    add("日线：一只股票、全部日子", "daily", codes=codes("daily", 1), start=page(d[0]), end=page(d[-1]))
     add("日线：两只股票、中间三天、五个字段", "daily", codes=codes("daily"), start=page(d[1]), end=page(d[3]),
         fields=["open", "high", "low", "close", "vol"])
     add("日线：清空字段（只带日期和代码）", "daily", codes=codes("daily"), fields=[])
@@ -223,7 +224,7 @@ def cases(root):
     add("美国国债收益率曲线：默认", "us_tycr")
     add("Shibor：只限起点、三个期限（on、1w 在 SQL 里要加引号）", "shibor", start=page(dates("shibor")[2]), end="",
         fields=["on", "1w", "1y"])
-    add("利润表：默认（一只股票、全部报告期）", "income_vip")
+    add("利润表：默认（最近一期、全部公司）", "income_vip")
     add("财务指标：两只股票、三个字段", "fina_indicator_vip", codes=codes("fina_indicator_vip"),
         fields=["eps", "dt_eps", "gross_margin"])
     add("分红送股：默认（近 30 天）", "dividend")

@@ -12,13 +12,13 @@ export function renderTheme(main, state, name) {
     return null
   }
   const draw = () => {
-    const live = theme.items.filter(c => c.has), none = theme.items.filter(c => !c.has), own = live.filter(perStock).length > live.length / 2 ? state.nameOf(state.me) : '', date = commonDate(live)
+    const live = theme.items.filter(c => c.has), none = theme.items.filter(c => !c.has), many = live.filter(c => perStock(c) && c.all).length > live.length / 2, date = commonDate(live)
     const full = theme.tables.filter(t => t.rows), empty = theme.tables.filter(t => !t.rows)
-    main.replaceChildren(el('nav', { class: 'crumb', 'aria-label': '位置' }, el('a', { class: 'up1', href: '#/', title: '按 Esc 也能退回去' }, icon('right'), '全部的数')), el('h1', { class: 'ttl', tabindex: '-1' }, own ? el('span', { class: 'mine' }, own) : null, name),
+    main.replaceChildren(el('nav', { class: 'crumb', 'aria-label': '位置' }, el('a', { class: 'up1', href: '#/', title: '按 Esc 也能退回去' }, icon('right'), '全部的数')), el('h1', { class: 'ttl', tabindex: '-1' }, name),
       el('div', { class: 'th' },
         el('section', { 'aria-label': '常用的数' },
-          live.length ? el('p', { class: 'cap' }, el('span', {}, `${live.length} 个常用的数`, own ? el('a', { class: 'every', href: everyHref(theme) }, '全部股票放在一张表里') : null), date ? el('span', {}, `没写日期的都是 ${date}`) : null) : null,
-          el('div', { class: 'wide' }, live.map(c => row(state, c, { own, date, note: true }))),
+          live.length ? el('p', { class: 'cap' }, el('span', {}, `${live.length} 个常用的数`, many ? el('a', { class: 'every', href: everyHref(theme) }, '全部股票放在一张表里') : null), date ? el('span', {}, `没写日期的都是 ${date}`) : null) : null,
+          el('div', { class: 'wide' }, live.map(c => row(state, c, { date, note: true }))),
           none.length ? el('p', { class: 'later' }, '还没有数据的：', none.map((c, i) => [i ? '、' : '', el('a', { href: itemHref(c) }, c.name)])) : null),
         el('section', { 'aria-label': '整张表' },
           el('p', { class: 'cap' }, el('span', {}, `${full.length} 张整表`), el('span', {}, '名字下面是「一行是什么」')),
@@ -26,7 +26,7 @@ export function renderTheme(main, state, name) {
           empty.length ? el('p', { class: 'later' }, '还没有数据的表：', empty.map((t, i) => [i ? '、' : '', el('a', { href: tableHref(t.id) }, t.name)])) : null)))
   }
   draw()
-  return { stock: draw }
+  return null
 }
 
 /** 整张表的清单：名字、多少条、一行是什么。 */

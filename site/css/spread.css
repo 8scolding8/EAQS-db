@@ -1,11 +1,10 @@
-/* 分档柱子和行业横条（js/spread.js）。颜色只取 app.css 的令牌；荧光黄只给「你选的那只、你点的那根」。 */
+/* 分档柱子和行业横条（js/spread.js）。颜色只取 app.css 的令牌；荧光黄只给「你点的那根」。 */
 .spread { container-type: inline-size; }
 .sp-row { --bar: 172px; --tall: calc(var(--bar) + 28px); display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 112px)) minmax(0, 132px); position: relative; }
-.sp-row.sp-marked { --tall: calc(var(--bar) + 54px); }
 .sp-col { display: flex; flex-direction: column; min-width: 0; position: relative; }
 .sp-col:focus-visible { outline-offset: -2px; z-index: 1; }
 .sp-track { display: flex; flex-direction: column-reverse; align-items: center; height: var(--tall); border-bottom: 1px solid var(--line-2); position: relative; }
-/* 高度＝只数 ÷ 最多的那根。上面留出只数和「你选的那只」的地方 */
+/* 高度＝只数 ÷ 最多的那根。上面留出只数的地方 */
 .sp-bar { flex: none; width: min(64%, 58px); height: calc(var(--f) * var(--bar)); min-height: 2px; background: var(--coast); transition: height .24s var(--ease), width .24s var(--ease); }
 .sp-bar.sp-zero { min-height: 0; border-width: 0 !important; }
 .sp-bar.sp-up { background: var(--up); } .sp-bar.sp-down { background: var(--down); } .sp-bar.sp-flat { background: var(--ink-3); }
@@ -30,9 +29,6 @@
 .sp-col[aria-pressed="true"] .sp-label > span { color: var(--marker-ink); background: var(--marker); font-weight: 600; padding: 1px 5px; }
 .sp-col[aria-pressed="true"] .sp-n { font-weight: 600; }
 
-/* 选的那只：名字写在最上面，一根细线落到它那一根 */
-.sp-mark { flex: 1 1 0; min-height: 0; width: 1px; margin-top: 23px; background: var(--hot); }
-.sp-mark > span { position: absolute; top: 0; left: 50%; transform: translateX(calc(var(--at) * -100%)); white-space: nowrap; color: var(--hot); background: var(--swipe); font-size: 14px; font-weight: 500; line-height: 1.5; }
 .sp-note { margin-top: 12px; color: var(--ink-3); font-size: 13px; }
 
 /* 窄了（手机）横过来：一档一行，档名、柱子、只数都放得下，手指也点得准 */
@@ -43,8 +39,6 @@
   .sp-track { flex: 1 1 0; min-width: 0; height: auto; align-self: stretch; flex-flow: row wrap; align-items: center; align-content: center; border-bottom: 0; border-left: 1px solid var(--line-2); }
   .sp-bar { width: calc(var(--f) * (100% - 56px)); min-width: 2px; height: 18px; min-height: 0; } .sp-bar.sp-zero { min-width: 0; }
   .sp-n { padding: 0 0 0 7px; }
-  .sp-mine { min-height: 56px; }
-  .sp-mark { flex: 0 0 100%; width: auto; margin: 2px 0 0; padding-left: 7px; background: none; line-height: 1.4; } .sp-mark > span { position: static; transform: none; font-size: 13px; }
   .sp-none { padding-left: 0; margin-top: 14px; } .sp-none .sp-track { border-left-style: dashed; border-bottom: 0; } .sp-none .sp-bar { border: 1.5px dashed var(--line-2); border-left: 0; }
   .sp-cut { margin-top: 21px; } .sp-cut::before { content: none; }
   .sp-cut::after { content: "0"; position: absolute; left: 0; right: 0; top: -21px; height: 14px; border-bottom: 1px dashed var(--line-2); color: var(--ink-3); font-size: 12px; line-height: 1; }

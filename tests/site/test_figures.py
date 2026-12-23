@@ -43,8 +43,10 @@ class Figures(unittest.TestCase):
         split = "（和两期直接相除对不上，多半是送过股，或者公司后来改过去年的数）"
         self.assertEqual(self.got["why"], ["比去年同期多 34.70%" + split, "和去年同期一样" + split, "比去年同期多 21.80%", "比去年同期多 10.00%"])
         if self.bundled:
+            # 全部股票的中位数和前一天比；全部公司的合计不和去年比（两年之间公司换了一批）；点进一家公司才和它自己的去年比
+            self.assertEqual(self.got["one"], {"收盘价": "比前一天跌 0.13%", "市盈率（近12个月）": self.got["one"]["市盈率（近12个月）"], "营业收入": "比去年同期多 1.96%"})
             self.assertEqual(self.got["versus"], {
-                "收盘价": "比前一天跌 0.13%", "营业收入": "比去年同期多 1.96%", "中国10年期国债收益率": self.got["versus"]["中国10年期国债收益率"],
+                "收盘价": "比前一天涨 0.65%", "营业收入": None, "中国10年期国债收益率": self.got["versus"]["中国10年期国债收益率"],
                 "大盘主力净流入": self.got["versus"]["大盘主力净流入"], "两融余额": "比前一天少 0.04%", "GDP 同比": None})
             self.assertRegex(self.got["versus"]["中国10年期国债收益率"], r"^(比前一天[高低] 0\.\d{4} 个百分点|和前一天一样)$")
             self.assertRegex(self.got["versus"]["大盘主力净流入"], r"^比前一天[多少] [\d,.]+ 亿元$")

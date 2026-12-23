@@ -1,5 +1,5 @@
 // 一级证明（第二版计划 6.3）：用浏览器把看板网站走一遍，照来的人的用法：
-// 首页摊开的数 → 搜「茅台市盈率」→ 回车进这个数 → 复制代码、试运行、下载 → 换一只股票 → 全部股票（下载、点一段）→ 全部数据表 → 单张表（选区间试运行、导出、看图、复制提示词）→ 数据质量（搜、点开、下载）。
+// 首页摊开的数→ 搜「茅台市盈率」→ 回车进这个数 → 复制代码、试运行、下载 → 首页点一个数进去看全部股票（下载、点一段）→ 全部数据表 → 单张表（不填代码就是全部、选区间试运行、导出、看图、复制提示词）→ 数据质量（搜、点开、下载）。
 // GitHub 上发布公开网站以后由「公开网站」流程自动跑（Chromium、Firefox 各一遍），本机也能对 eaqs serve 跑。
 // 用法：node tests/site/public_walk.mjs <网站地址> <输出目录> [浏览器…]（默认 chromium firefox）
 //   浏览器自动化库：先找 playwright（GitHub 上装的，带浏览器），再找 playwright-core；位置用 EAQS_PLAYWRIGHT_DIR 指定
@@ -60,11 +60,13 @@ async function walk(name) {
     await page.waitForSelector('.wall .row .v b', { timeout: 60000 })
     const seen = await page.$$eval('.wall .row', t => t.length), themes = await page.$$eval('#cats a', t => t.length)
     step('首页摊开常用的数', seen > 100 && themes === 16, `${seen} 个，${themes} 类`)
+    const named = await page.evaluate(() => /贵州茅台|600519/.test(document.querySelector('main').innerText))
+    step('首页没有替人挑一只股票', !named && !(await page.$('#who')))
     await shot('1-首页.png')
     // 2 搜索：认得股票名，答案直接放大
     await page.fill('#q', '茅台市盈率')
     await page.waitForSelector('.ans .hit .big b', { timeout: 30000 })
-    await page.waitForFunction(() => document.querySelector('#who b')?.textContent === '贵州茅台' && document.querySelector('.ans .mine')?.textContent === '贵州茅台', null, { timeout: 15000 }).catch(() => {})
+    await page.waitForFunction(() => document.querySelector('.ans .mine')?.textContent === '贵州茅台', null, { timeout: 15000 }).catch(() => {})
     const found = (await page.textContent('.ans .hit .big b')).trim(), whose = await page.textContent('.ans .ttl')
     step('搜「茅台市盈率」直接出数', whose.includes('贵州茅台') && whose.includes('市盈率') && Number(found) > 0, `${whose}：${found}`)
     await shot('2-搜索.png')
@@ -87,7 +89,7 @@ async function walk(name) {
     const kept = readFileSync(join(dir, '3-茅台市盈率.csv'), 'utf8').split(/\r?\n/).filter(Boolean).length - 1
     step('下载 CSV', kept === got, `${kept} 行`)
     await shot('3-一个数.png')
-    // 4 按 Esc 退回刚才的搜索；回首页换一只股票，数跟着变
+    // 4 按 Esc 退回刚才的搜索
     await page.keyboard.press('Escape')
     const back = await page.waitForFunction(() => location.hash.startsWith('#/?q=') && document.querySelector('.ans .hit'), null, { timeout: 10000 }).then(() => true).catch(() => false)
     step('按 Esc 退回刚才的搜索', back)
@@ -106,16 +108,12 @@ async function walk(name) {
     await page.click('form[data-runs] button[type=submit]')
     const less = await ran(runs), py = await page.textContent('#tab-panel-python code')
     step('涨停股票去掉「涨停还是跌停」那一列，筛选还在', less === full && /只有「涨停股票」/.test(less) && py.includes('df["limit"] == "U"'), less)
+    // 5 全部股票：从首页点一个数进去就是全部，不用先选一只；说的几只、下载的几行、代码取的是同一批；里面茅台那一行就是前面看到的数
     await page.goto(base + '#/', { waitUntil: 'networkidle' })
-    const before = await page.textContent('.wall .lead .v b')
-    await page.click('#who button')
-    await page.fill('#who-pop input', '宁德时代')
-    await page.waitForSelector('#who-pop li button:has-text("宁德时代")', { timeout: 30000 })
-    await page.press('#who-pop input', 'Enter')
-    await page.waitForFunction(x => { const b = document.querySelector('.wall .lead .v b'); return b && /\d/.test(b.textContent) && b.textContent !== x }, before, { timeout: 30000 }).catch(() => {})
-    const after = await page.textContent('.wall .lead .v b')
-    step('换成宁德时代，首页的数跟着变', after !== before && (await page.textContent('#who b')) === '宁德时代', `收盘价 ${before} → ${after}`)
-    // 5 全部股票：不用先选一只；说的几只、下载的几行、代码取的是同一批；里面茅台那一行就是前面看到的数
+    await page.locator('.wall a[href="#/i/daily_basic.pe_ttm/all"]').first().click()
+    await page.waitForSelector('.grid.all tbody tr', { timeout: 60000 })
+    const heading = (await page.textContent('h1')).trim()
+    step('首页点「市盈率」，进去就是全部股票', page.url().endsWith('/all') && heading.startsWith('全部股票'), heading)
     await page.goto(base + '#/i/daily_basic.pe_ttm/600519.SH', { waitUntil: 'networkidle' })
     await page.locator('.which a', { hasText: '全部股票' }).click()
     await page.waitForSelector('.grid.all tbody tr', { timeout: 60000 })
@@ -141,6 +139,7 @@ async function walk(name) {
     await page.waitForFunction(n => Number(/([\d,]+) 行/.exec(document.querySelector('.take .size')?.textContent ?? '')?.[1]?.replace(/,/g, '') ?? n) < n, market, { timeout: 15000 }).catch(() => {})
     const part = await page.textContent('.take .size')
     step('点一根柱子，只剩那一段', Number(/([\d,]+) 行/.exec(part)?.[1]?.replace(/,/g, '')) < market, part)
+    step('地址跟着变，发给别人打开还是这一段', /[?&]b=\d/.test(page.url()), page.url().split('#')[1])
     await shot('4-全部股票.png')
     // 换了日子还没读完又换回来：晚回来的旧数不能盖在新日子上。把第二个数的文件拖慢，让先选的那天后到
     await page.goto(base + '#/i/daily_basic.pe_ttm/all?w=daily.pct_chg', { waitUntil: 'networkidle' })
@@ -169,7 +168,16 @@ async function walk(name) {
       await page.waitForFunction(() => ['done', 'error'].includes(document.querySelector('form.trial')?.dataset.state), null, { timeout: 90000 }).catch(() => {})
       const title = (await page.textContent('h1'))?.trim()
       step(`详情页打开：${t.id}`, Boolean(title), title)
-      // 选区间试运行：代码（面板表）+ 区间按钮「全部」
+      // 不填代码就是全部：打开时已经取回最近一天的全部股票，表里没有哪一行被挑出来，图是全部股票的，下载一行不少
+      if (t.id === 'daily') {
+        const said = await page.textContent('.result .rfacts > span'), n = Number(/共\s*([\d,]+)\s*行/.exec(said)?.[1]?.replace(/,/g, '') ?? 0), py = await page.textContent('#tab-panel-python code')
+        const chosen = await page.$$eval('.duo .sheet tr[aria-selected="true"]', x => x.length), box = await page.inputValue('#t-codes'), plot = (await page.innerText('#s-chart')).replace(/\s+/g, ' ')
+        const [all] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('.result [data-focus="export"]')])
+        await all.saveAs(join(dir, '3-daily-全部股票.csv'))
+        const got = readFileSync(join(dir, '3-daily-全部股票.csv'), 'utf8').split(/\r?\n/).filter(Boolean).length - 1
+        step('点进一张表，默认就是全部股票', n > 1000 && got === n && box === '' && !chosen && !/codes\s*=/.test(py) && !/贵州茅台|600519/.test(plot), `${said.trim()}；下载 ${got} 行`)
+      }
+      // 选区间试运行：填了代码才只取那一只 + 区间按钮「全部」
       if (t.codes) {
         const hint = (await page.textContent('#t-codes-hint').catch(() => '')) ?? ''
         const code = t.codes === '*' ? /例如\s*([^、\s]+)/.exec(hint)?.[1] : t.codes
@@ -202,7 +210,7 @@ async function walk(name) {
       const text = readFileSync(file, 'utf8').replace(/^﻿/, '')
       const lines = text.split(/\r?\n/).filter(Boolean)
       const columns = lines[0]?.split(',').length ?? 0
-      step(`导出 CSV：${t.id}`, lines.length - 1 === Math.min(total, 20000) && columns === headers,
+      step(`导出 CSV：${t.id}`, lines.length - 1 === total && columns === headers,
         `${lines.length - 1} 行 × ${columns} 列（结果 ${total} 行 × ${headers} 列）`)
       // 看图
       await page.evaluate(() => document.querySelector('#s-chart')?.scrollIntoView({ block: 'start' }))

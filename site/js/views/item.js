@@ -1,26 +1,16 @@
-// 一个数的页：是什么、现在多少、最近怎么走、怎么拿走。左边看，右边拿。
-import { el, num, day, failure, copy, icon, announce } from '../ui.js'
+// 单独一个对象的页（上证指数、螺纹钢；从全部股票里点进来的那一只）：是什么、现在多少、最近怎么走、怎么拿走。左边看，右边拿。
+// 市盈率、成交额这种一只股票一个数的，点进去先到「全部股票」（many.js），不到这一页。
+import { el, num, day, failure, copy, icon } from '../ui.js'
 import { model, verdict as usable, FREQ } from '../model.js'
 import { timeText, movedText, checkText } from '../track.js'
-import { row, big, verdict, sentence, standIn, ledger, long, commonDate, fade } from '../pieces.js'
+import { row, big, verdict, sentence, standIn, ledger, long, commonDate, fade, star } from '../pieces.js'
 import { createTake } from '../take.js'
 import { perStock } from '../finder.js'
-import { themeHref, tableHref, manyHref } from '../state.js'
-import { which, titled } from './many.js'
+import { themeHref, tableHref, manyHref, itemOf } from '../state.js'
+import { which } from './many.js'
 import { ROWS } from '../market.js'
 
 const AUTO = 20 * 1000 * 1000   // 全部历史要打开的文件不超过这么多就自动读，再大等人点
-
-/** 地址里的「表.字段」和代码 → 指标。清单里没有的，按那张表那一列现做一个（从单张表点图标过来）。 */
-export function itemOf(state, key, code) {
-  const cut = key.lastIndexOf('.'), table = key.slice(0, cut), field = key.slice(cut + 1)
-  const same = state.items.filter(c => c.table === table && c.field === field)
-  const own = same.find(c => c.code === (code ?? '')) ?? same.find(perStock)
-  if (own || !code) return own ?? same[0] ?? null
-  // 从「全部指数」「全部期货合约」点进来的别的一个：照这一列自己的叫法和单位
-  const kin = same.find(c => c.all)
-  return kin ? { ...titled(kin), code, object: state.nameOf(code), series: null, other: true, alias: [] } : null
-}
 
 export async function renderItem(main, state, key, code, alive) {
   let c = itemOf(state, key, code)
@@ -36,12 +26,12 @@ export async function renderItem(main, state, key, code, alive) {
     main.replaceChildren(el('div', { class: 'void' }, el('h1', { class: 'none', tabindex: '-1' }, '没找到'), el('p', { class: 'why-1' }, `常用的数里没有「${key}」。`), el('p', { class: 'acts' }, el('a', { class: 'btn', href: '#/' }, '回到全部'))))
     return null
   }
-  const at = code && perStock(c) ? code : state.codeFor(c), who = state.who(c, at), end = state.index.summary.data_end
+  const at = code && perStock(c) ? code : c.code, who = state.who(c, at), end = state.index.summary.data_end
   const hold = el('div', { class: 'hold' }), side = el('div', { class: 'r' }, el('div', { class: 'skel', 'aria-hidden': 'true' }, el('span'), el('span'), el('span')))
   main.replaceChildren(el('article', { class: 'one' },
     el('div', { class: 'l' },
       el('nav', { class: 'crumb', 'aria-label': '位置' }, el('a', { class: 'up1', href: '#/', title: '按 Esc 也能退回去' }, icon('right'), '全部的数'), el('a', { href: themeHref(c.theme) }, c.theme)),
-      el('h1', { class: 'ttl', tabindex: '-1' }, who ? el('span', { class: perStock(c) ? 'mine' : 'whose' }, who) : null, c.name, (perStock(c) ? /^\d{6}\.[A-Z]{2}$/.test(at ?? '') : c.series) ? star(state, c, at) : null),
+      el('h1', { class: 'ttl', tabindex: '-1' }, who ? el('span', { class: 'whose' }, who) : null, c.name, (perStock(c) ? /^\d{6}\.[A-Z]{2}$/.test(at ?? '') : c.series || c.other) ? star(state, c, at) : null),
       el('p', { class: 'say-1' }, c.plain), which(state, c, 'one', at), hold),
     side, alike(state, c, at)))
   let take = null, chart = null, said = null, bare = false
@@ -84,7 +74,7 @@ export async function renderItem(main, state, key, code, alive) {
   if (chart) take.set(...edges(chart))
   if (said) take.latest(said)
   if (c.has) more()
-  return { stock() { if (perStock(c)) location.replace(`#/i/${encodeURIComponent(key)}/${encodeURIComponent(state.me)}`) } }
+  return null
 
   /** 库里还有更早的：文件不大就接着读全，大了放一个按钮，写明要下载多少。 */
   async function more() {
@@ -96,19 +86,6 @@ export async function renderItem(main, state, key, code, alive) {
     const b = el('button', { type: 'button', class: 'btn', onclick: async () => { b.disabled = true; b.textContent = '正在读…'; try { await load() } catch (err) { b.disabled = false; b.textContent = `没读到，再试一次（${err.message}）` } } }, `看 ${day(meta.entry.first)} 以来的（要下载约 ${Math.round(bytes / 1e6)} MB）`)
     hold.append(el('p', { class: 'acts' }, b))
   }
-}
-
-/** 标题后面的星：点一下放进首页的「我常看的」，再点拿出来。 */
-function star(state, c, code) {
-  const b = el('button', { type: 'button', class: 'star', 'aria-pressed': String(state.isFav(c, code)), onclick: () => {
-    const on = state.toggleFav(c, code)
-    if (on === null) { announce('最多放 12 个，先拿掉一个'); b.querySelector('span').textContent = '最多放 12 个，先拿掉一个'; return }
-    b.setAttribute('aria-pressed', String(on))
-    say()
-  } }, icon('star'), el('span', {}))
-  const say = () => { b.querySelector('span').textContent = !state.isFav(c, code) ? '放进我常看的' : state.kept ? '在「我常看的」里' : '在「我常看的」里，但浏览器不让存，刷新后会没有' }
-  say()
-  return b
 }
 
 const edges = chart => { const p = chart.querySelector('.plot'); return [p.dataset.from, p.dataset.to] }
@@ -135,7 +112,7 @@ function about(state, c, meta) {
 function alike(state, c, at) {
   const list = state.finder.themes.find(t => t.name === c.theme)?.items.filter(x => x !== c && x.has) ?? []
   if (!list.length) return null
-  const mine = perStock(c) ? at : null, date = commonDate(list), codeOf = x => (mine && perStock(x) ? mine : state.codeFor(x))
+  const mine = perStock(c) ? at : null, date = commonDate(list), codeOf = x => (mine && perStock(x) ? mine : x.code)
   return el('section', { class: 'same', 'aria-labelledby': 'same-h' }, el('h2', { id: 'same-h' }, el('a', { href: themeHref(c.theme) }, c.theme), date ? el('time', {}, date) : null),
     el('div', { class: 'rows' }, list.map(x => row(state, x, { code: codeOf(x), own: mine ? state.nameOf(mine) : '', date }))))
 }

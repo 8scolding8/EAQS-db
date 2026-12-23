@@ -5,7 +5,8 @@
 //   （青、橙、紫、洋红，令牌 --s1～--s4，深浅两套各验过；按这个顺序分给字段，不随筛选重排），
 //   另用实线、虚线、点线、点划线区分；图例就是图上面那排勾选框（带同样颜色和线型），线尾直接写名字。
 // - K 线：红涨绿跌（A 股习惯，涨红 #f0645f、跌绿 #3fb37a，读令牌）。
-// - 事件：按日计数的细柱。
+// - 全部股票每天的中位数（band）：中位数一条线，中间一半的股票在哪一段画成很淡的带子。
+// - 事件、每天多少条：按日计数的细柱。
 // - 一根纵轴，不做双轴；网格和坐标轴退后；提示框是抬升底、灰蓝细边；下方可拖的缩放条，另有「重置」。
 // - 少于 4 个点不画线，改写读数（ui-ux-pro-max 的规则）。图下的结果表就是这张图的表格视图。
 
@@ -125,7 +126,7 @@ function base(labels) {
 }
 
 /**
- * 按形态出图。spec：{ kind: 'line'|'lines'|'kline'|'count', labels, series: [{name, data}], ohlc }
+ * 按形态出图。spec：{ kind: 'line'|'lines'|'kline'|'count'|'band', labels, series: [{name, data}], ohlc, low, high }
  * 返回 ECharts 的 option。
  */
 export function option(spec) {
@@ -141,12 +142,20 @@ export function option(spec) {
   }
   if (spec.kind === 'count') {
     o.xAxis.boundaryGap = true
+    Object.assign(o.xAxis.axisLabel, { alignMinLabel: null, alignMaxLabel: null })   // 柱子两边留着空，首尾日期就在柱子正下方
     o.yAxis.minInterval = 1
     o.yAxis.scale = false
     o.series = [{
       type: 'bar', name: spec.series[0].name, data: spec.series[0].data, barMaxWidth: 28,
       itemStyle: { color: token('--have', '#7fd4ff') },
     }]
+    return o
+  }
+  if (spec.kind === 'band') {   // 带子是两条看不见的线叠出来的：下边那条，加上中间差多少；有负数时也照叠（stackStrategy）
+    const have = token('--have', '#7fd4ff'), hide = { type: 'line', stack: 'mid', stackStrategy: 'all', symbol: 'none', lineStyle: { opacity: 0 }, silent: true }, s = spec.series[0], say = spec.say ?? String
+    o.tooltip.formatter = list => { const i = list[0].dataIndex; return [spec.labels[i], `${s.name} <b>${say(s.data[i])}</b>`, `中间一半 ${say(spec.low[i])} ～ ${say(spec.high[i])}`].join('<br>') }
+    o.series = [{ ...hide, name: '低', data: spec.low }, { ...hide, name: '高', data: spec.high.map((v, i) => v - spec.low[i]), areaStyle: { color: alpha(have, 0.13) } },
+      { type: 'line', name: s.name, data: s.data, showSymbol: spec.labels.length <= 40, symbolSize: 6, z: 3, lineStyle: { color: have, width: 2 }, itemStyle: { color: have } }]
     return o
   }
   if (spec.kind === 'lines') {
