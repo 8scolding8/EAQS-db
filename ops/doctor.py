@@ -29,7 +29,7 @@ REQUIRED = ["eaqs.py", "eaqs", "eaqs.cmd", "requirements.lock", "config/eaqs.tom
             "site/js/state.js", "site/js/finder.js", "site/js/series.js", "site/js/figures.js", "site/js/pieces.js", "site/js/sheet.js",
             "site/js/take.js", "site/js/shell.js", "site/js/asked.js", "site/js/hint.js", "site/js/many-code.js",
             "site/js/market.js", "site/js/spread.js", "site/js/track.js",
-            "site/js/views/home.js", "site/js/views/find.js", "site/js/views/theme.js", "site/js/views/item.js", "site/js/views/tables.js", "site/js/views/many.js",
+            "site/js/views/home.js", "site/js/views/overview.js", "site/js/views/find.js", "site/js/views/theme.js", "site/js/views/item.js", "site/js/views/tables.js", "site/js/views/many.js",
             "site/js/views/detail.js", "site/js/views/quality.js", "site/js/views/sources.js", "site/js/views/mcp.js",
             "eaqs_db/finder.py", "eaqs_db/track.py", "config/site/indicators.csv", "config/site/names.csv", "config/site/usable.csv",
             "config/site/groups.csv", "config/site/market.csv", "config/site/values.csv",

@@ -1,5 +1,5 @@
 // 一级证明（第二版计划 6.3）：用浏览器把看板网站走一遍，照来的人的用法：
-// 首页摊开的数→ 搜「茅台市盈率」→ 回车进这个数 → 复制代码、试运行、下载 → 首页点一个数进去看全部股票（下载、点一段）→ 全部数据表 → 单张表（不填代码就是全部、选区间试运行、导出、看图、复制提示词）→ 数据质量（搜、点开、下载）。
+// 首页（全市场怎样、数据库什么时候更新和检查的、摊开的数）→ 搜「茅台市盈率」→ 回车进这个数 → 复制代码、试运行、下载 → 首页点一个数进去看全部股票（下载、点一段）→ 全部数据表 → 单张表（不填代码就是全部、选区间试运行、导出、看图、复制提示词）→ 数据质量（搜、点开、下载）。
 // GitHub 上发布公开网站以后由「公开网站」流程自动跑（Chromium、Firefox 各一遍），本机也能对 eaqs serve 跑。
 // 用法：node tests/site/public_walk.mjs <网站地址> <输出目录> [浏览器…]（默认 chromium firefox）
 //   浏览器自动化库：先找 playwright（GitHub 上装的，带浏览器），再找 playwright-core；位置用 EAQS_PLAYWRIGHT_DIR 指定
@@ -60,6 +60,11 @@ async function walk(name) {
     await page.waitForSelector('.wall .row .v b', { timeout: 60000 })
     const seen = await page.$$eval('.wall .row', t => t.length), themes = await page.$$eval('#cats a', t => t.length)
     step('首页摊开常用的数', seen > 100 && themes === 16, `${seen} 个，${themes} 类`)
+    // 最上面是全市场和数据库的样子，不是某一只股票：涨跌平加起来就是全部；更新、检查各写着什么时候
+    const n = x => Number(x.replace(/[^\d]/g, '')), split = (await page.$$eval('.ov-n dd', x => x.map(d => d.textContent))).map(n), stocks = n(await page.textContent('.ov-m h2 .go')), piles = (await page.$$eval('.ov-b li b', x => x.map(b => b.textContent))).map(n)
+    const sum = l => l.reduce((a, b) => a + b, 0), db = (await page.innerText('.ov-q')).replace(/\s+/g, ' ')
+    step('首页最上面是全市场', stocks > 1000 && sum(split) === stocks && sum(piles) === stocks, `涨跌平 ${split.join('、')}，一共 ${stocks} 只`)
+    step('首页写着数据库什么时候更新、检查的', /最近更新 ?\d{4}-\d\d-\d\d/.test(db) && /最近检查 ?\d{4}-\d\d-\d\d/.test(db), db.slice(0, 120))
     const named = await page.evaluate(() => /贵州茅台|600519/.test(document.querySelector('main').innerText))
     step('首页没有替人挑一只股票', !named && !(await page.$('#who')))
     await shot('1-首页.png')

@@ -1,0 +1,49 @@
+/* 首页最上面两块：全市场、数据库（js/views/overview.js）。令牌都在 app.css 开头。只用细线分块，不套卡片。 */
+.ov { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 0 52px; align-items: stretch; margin: 2px 0 36px; } .ov.alone { grid-template-columns: minmax(0, 1fr); }
+.ov h2 { display: flex; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 600; padding-bottom: 9px; border-bottom: 1px solid var(--line-2); } .ov h2 time { font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.go { margin-left: auto; font-size: 13.5px; font-weight: 400; color: var(--link); white-space: nowrap; } .go .ic { width: 13px; height: 13px; margin-left: 3px; vertical-align: -2px; }
+.ov .cap > span:first-child, .ov p.cap { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.ov figure { margin: 0; min-width: 0; } .ov figcaption { font-size: 13px; color: var(--ink-3); }
+
+/* 涨跌：几只涨几只跌、各段多少只、最近几天 */
+.ov-a { display: grid; grid-template-columns: auto minmax(0, 1fr) 208px; gap: 0 40px; padding: 12px 0 12px; }
+.ov-n { display: grid; align-content: center; gap: 4px; } .ov-n > div { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; } .ov-n dt { width: 2em; color: var(--ink-2); font-size: 15px; } .ov-n dd { color: var(--ink-3); font-size: 13px; }
+.ov-n b { font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -.01em; } .ov-n .up b { color: var(--up); } .ov-n .down b { color: var(--down); } .ov-n .flat dd, .ov-n .flat dt { font-size: 14px; color: var(--ink-3); }
+.ov-b ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 6px; } .ov-b li > * { display: block; text-align: center; border-radius: 2px; }
+.ov-b .tk { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 112px; border-bottom: 1px solid var(--line-2); } .ov-b b { font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink); } .ov-b i { width: min(70%, 40px); height: calc(var(--f) * 88px); min-height: 2px; }
+.ov-b .up i { background: var(--up); } .ov-b .down i { background: var(--down); } .ov-b .flat i { background: var(--ink-3); } .ov-b small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.3; color: var(--ink-3); }
+.ov-d ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 6px; } .ov-d a { display: block; border-radius: 2px; } .ov-d .tk { position: relative; display: block; height: 112px; background: linear-gradient(var(--line-2), var(--line-2)) 0 50% / 100% 1px no-repeat; }
+.ov-d i { position: absolute; left: 22%; right: 22%; height: calc(var(--f) * 55px); min-height: 1px; } .ov-d .up { bottom: 50%; background: var(--up); } .ov-d .down { top: calc(50% + 1px); background: var(--down); }
+.ov-d li:not(:last-child) i { opacity: .55; } .ov-d time { display: block; margin-top: 6px; font-size: 12px; line-height: 1.3; color: var(--ink-3); text-align: center; white-space: nowrap; } .ov-d .mid { visibility: hidden; } .ov-d li:first-child time { text-align: left; } .ov-d li:last-child time { display: flex; justify-content: flex-end; color: var(--ink); }
+
+/* 指数、几个数 */
+.ov-i, .ov-k { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 22px; border-top: 1px solid var(--line); padding: 11px 0 12px; } .ov-i, .ov-k { grid-template-columns: none; }
+.ov-i a, .ov-k li > * { display: grid; border-radius: 2px; white-space: nowrap; } .ov-i .n, .ov-k .n { color: var(--ink-2); font-size: 14px; line-height: 20px; } .ov-k .n time { margin-left: 6px; font-size: 12.5px; color: var(--ink-3); }
+.ov-i b { font-size: 20px; font-weight: 500; line-height: 27px; } .ov-i .d { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; height: 18px; font-size: 13px; } .ov-i .sp { position: relative; inset: auto; height: 14px; }
+.ov-k .v { display: flex; align-items: baseline; gap: 5px; line-height: 27px; } .ov-k b { font-size: 20px; font-weight: 500; } .ov-k small { font-size: 13px; color: var(--ink-3); } .ov-k .v a + a::before { content: "/"; margin-right: 5px; color: var(--line-2); } .ov-k .d { font-size: 13px; line-height: 18px; color: var(--ink-3); }
+
+/* 31 个行业：深浅按涨跌多少 */
+.ov-s { border-top: 1px solid var(--line); padding-top: 11px; } .ov-s ul { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; margin-top: 8px; }
+.ov-s li a { display: grid; padding: 4px 8px 5px; border-radius: 2px; background: color-mix(in srgb, var(--tone) var(--p), var(--surface)); --tone: var(--ink-3); white-space: nowrap; } .ov-s .up { --tone: var(--up); color: inherit; } .ov-s .down { --tone: var(--down); color: inherit; } .ov-s .flat { --p: 14% !important; color: inherit; }
+.ov-s li span { font-size: 13px; line-height: 18px; color: var(--ink); overflow: hidden; } .ov-s li b { font-size: 13px; font-weight: 500; line-height: 17px; color: var(--ink); }
+
+/* 数据库 */
+.ov-q { display: flex; flex-direction: column; } .ov-l { display: grid; } .ov-l > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 10px; padding: 8px 0 9px; border-bottom: 1px solid var(--line); } .ov-l:last-child > div:last-child { border-bottom: 0; }
+.ov-l dt { color: var(--ink-3); font-size: 14px; line-height: 24px; } .ov-l dd { color: var(--ink-2); line-height: 24px; } .ov-l dd > b, .ov-l dd > a > b { font-size: 17px; font-weight: 500; color: var(--ink); } .ov-l dd > a { color: var(--link); } .ov-l small { display: block; font-size: 13px; line-height: 1.6; color: var(--ink-3); } .ov-l small a { color: var(--ink-2); white-space: nowrap; }
+.ov-l .st { margin-left: 12px; white-space: nowrap; } .ov-l .st.bad { color: var(--up); } .ov-l .st.bad::before { background: var(--up); box-shadow: none; }
+.ov-t { padding: 9px 0 10px; border-bottom: 1px solid var(--line); } .ov-t table { width: 100%; margin-top: 4px; border-collapse: collapse; table-layout: fixed; } .ov-t :is(th, td) { padding: 1px 0; text-align: right; font-size: 13px; font-weight: 400; line-height: 20px; } .ov-t thead th { font-size: 11.5px; color: var(--ink-3); } .ov-t tr > :first-child { width: 30px; text-align: left; color: var(--ink-3); } .ov-t tbody td { font-size: 14px; } .ov-t .no td { color: var(--ink-3); } .ov-t .no td.has { color: var(--up); font-weight: 500; }
+
+/* 首页自己写了更新和检查，右上角就不再说一遍 */
+@media (min-width: 821px) { body[data-view="home"] .now { display: none; } }
+.ov :is(a:hover .n, .go:hover, .ov-n a:hover b, .ov-b a:hover small, .ov-s a:hover span, .ov-l a:hover, .ov-k .v a:hover b) { text-decoration: underline 1px var(--ink-3); text-underline-offset: .28em; }
+
+@media (max-width: 1280px) { .ov { grid-template-columns: minmax(0, 1fr) 320px; gap: 0 40px; } .ov-a { grid-template-columns: auto minmax(0, 1fr) 160px; gap: 0 26px; } .ov-n b { font-size: 30px; line-height: 38px; } .ov-i, .ov-k { gap: 0 14px; } .ov-i b, .ov-k b { font-size: 18px; } .ov-s li a { padding-inline: 6px; } }
+@media (max-width: 1120px) { .ov { grid-template-columns: minmax(0, 1fr); } .ov-q { margin-top: 34px; } }
+@media (max-width: 860px) { .ov-s ul { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .ov { margin-bottom: 30px; } .ov h2 { font-size: 18px; } .ov-a { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 10px 0 14px; }
+  .ov-n { display: flex; align-items: baseline; gap: 16px; } .ov-n > div { gap: 5px; } .ov-n dt { width: auto; } .ov-n b { font-size: 26px; line-height: 34px; } .ov-n .flat { margin-left: auto; }
+  .ov-b .tk { height: 96px; } .ov-b i { height: calc(var(--f) * 72px); } .ov-b b { font-size: 12px; } .ov-b small { font-size: 11px; } .ov-d .tk { height: 72px; } .ov-d i { height: calc(var(--f) * 35px); } .ov-d .mid { visibility: visible; }
+  .ov-i, .ov-k { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; } .ov-i li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ov-s ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ov-s li a { min-height: 44px; align-content: center; } .go { font-size: 13px; }
+}

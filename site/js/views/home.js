@@ -1,4 +1,4 @@
-// 首页：常用的数按 16 类摊开，名字后面直接是最新的数。
+// 首页：最上面是全市场和数据库现在怎样（overview.js），下面常用的数按 16 类摊开，名字后面直接是最新的数。
 // 一只股票一个数的写全部股票的中位数或合计，不替人挑一只。
 import { el, copy, icon, day, num } from '../ui.js'
 import { verdict } from '../model.js'
@@ -6,6 +6,7 @@ import { row, nameOnly, commonDate, fade } from '../pieces.js'
 import { scale, when, written, sumUp } from '../figures.js'
 import { perStock } from '../finder.js'
 import { itemHref, themeHref, manyHref } from '../state.js'
+import { overview } from './overview.js'
 
 const columnsFor = w => (w >= 1720 ? 5 : w >= 1340 ? 4 : w >= 860 ? 3 : w >= 600 ? 2 : 1)
 let first = true   // 打开网站第一次看到首页时各列依次淡入；从别的页回来不再演
@@ -87,7 +88,7 @@ export function renderHome(main, state) {
     wall.replaceChildren(...cols.map(c => c.box))
     return cols.map(c => c.box)
   }
-  main.replaceChildren(el('h1', { class: 'sr', tabindex: '-1' }, '常用的数，按分类排好'), bar, wall)
+  main.replaceChildren(el('h1', { class: 'sr', tabindex: '-1' }, '全市场和数据库现在怎样，常用的数按分类排好'), overview(state), bar, wall)
   draw()
   if (first) fade(wall)
   first = false
