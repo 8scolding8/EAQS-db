@@ -371,6 +371,8 @@ def market(root, usable, shapes, items, people, known):
             frame = frame.sort_values(newest, kind="stable", na_position="first").drop_duplicates([date, code], keep="last")
         if frame.duplicated([date, code]).any():
             continue  # 一个代码一天有好几行，不是一张「一行一个」的表，不给「全部」
+        if not len(frame):
+            continue  # 这张表里没有一只在名单上
         sizes = frame.groupby(date).size()
         full = [d for d in days if sizes.get(d, 0) * 2 >= sizes.median()]
         day = full[-1]
@@ -420,14 +422,15 @@ def market(root, usable, shapes, items, people, known):
                     keep = entry["usual"] if first == "*" else [n for n, t in enumerate(entry["tags"]) if t == first]
                 else:
                     keep = range(len(codes))
-                _whole(i, entry, frame, date, code, steady, codes, keep)
+                _whole(i, entry, frame, date, code, full if i["all"].get("middle") == "updown" else steady, codes, keep)
     return out
 
 
-def _whole(item, entry, frame, date, code, steady, codes, keep):
+def _whole(item, entry, frame, date, code, use, codes, keep):
     """名字说的是一种数的（市盈率、行业成交额）：全市场一句话怎么说。series 是每天的中位数或者合计，照着画走势；
     说涨跌的再记下每天几只涨、几只跌、几只没变（days），最近一天每一档几只（bars，分法和 site/js/market.js 的 splitter 一样）；
-    top 是最大的那个；只有几十个的，名字和数全带上（list）。"""
+    top 是最大的那个；只有几十个的，名字和数全带上（list）。
+    use 是算哪几天：中位数、合计只用到齐的；数涨跌几只的，最近一天到了一半以上就算上，不然首页的只数和日期对不上。"""
     import numpy as np
     c, told = item["field"], item["all"]
     how, keep = told.get("middle"), list(keep)
@@ -437,12 +440,12 @@ def _whole(item, entry, frame, date, code, steady, codes, keep):
         way = 1 if told["sort"] == "asc" else -1
         told["list"] = [list(x) for x in sorted(now, key=lambda x: (x[2] is None, way * (x[2] or 0)))]
     if how == "top":
-        best = max((x for x in now if x[2] is not None), key=lambda x: x[2])
-        return item.update(day=entry["day"], count=len(keep), each=told["each"], top=[best[1], best[2]])
+        best = max((x for x in now if x[2] is not None), key=lambda x: x[2], default=None)
+        return item.update(day=entry["day"], count=len(keep), each=told["each"], **({"top": [best[1], best[2]]} if best else {}))
     if how not in ("mid", "sum", "updown"):
         return item.update(day=entry["day"], count=entry["rows"] if len(keep) == len(codes) else len(keep), each=told.get("each") or "只股票")
     some = frame if len(keep) == len(codes) else frame[frame[code].isin({codes[n] for n in keep})]
-    by = {d: v[np.isfinite(v)] for d, v in ((d, g.astype(float).to_numpy()) for d, g in some.groupby(date)[c]) if d in set(steady)}
+    by = {d: v[np.isfinite(v)] for d, v in ((d, g.astype(float).to_numpy()) for d, g in some.groupby(date)[c]) if d in set(use)}
     item["series"] = [[d, float(f"{(np.sum if how == 'sum' else np.median)(v):.12g}")] for d, v in sorted(by.items()) if len(v)]
     if how == "updown":
         told["days"] = [[d, int((v > 0).sum()), int((v < 0).sum()), int((v == 0).sum())] for d, v in sorted(by.items())]
@@ -472,7 +475,7 @@ def build(root, shapes, fields, file_map, known):
                     object=r["object"], **({"know": r["know"]} if r["know"] else {}), code=next(iter(pick.values())) if len(pick) == 1 and not r["digest"] else "", alias=r["alias"].split())
         files, date = usable.get(table) or [], shapes[table]["date"]
         if every:  # 说的是一种数，不是某一个：点进去就是全部
-            item.update(every=True, object=(spec.get(table) or {}).get("whole") or "全部股票", **({} if table in spec else {"stock": True}))
+            item.update(every=True, object=(spec.get(table) or {}).get("whole") or "全部股票", **({} if table in spec or not people else {"stock": True}))  # 库里没有股票名单的，认不出哪些还在市：点进去开那张整表
         if files and {field, *pick} <= _columns(root, files):
             newest = [c for c in NEWEST if c in _columns(root, files)] if shapes[table]["kind"] == "report" else []
             if every:

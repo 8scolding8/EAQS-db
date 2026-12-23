@@ -20,6 +20,13 @@ export function dueText(t) {
 }
 /** 时刻写法：2026-12-18 02:46（UTC，表头上写）。人工放进来的文件只记了哪天，没有钟点。 */
 export const timeText = s => (s ? `${s.slice(0, 10)} ${s.slice(11, 16)}`.trim() : '')
+/** 最近一次更新；一次都没更新过的库（刚建好、只放了文件的）是 null。 */
+export const lastUpdate = index => (index.summary.last_update?.utc ? index.summary.last_update : null)
+/** 最近一次检查查到了几张：按每张表取数和检查的先后数，检查以后又取过的不算。 */
+export function checkedSay(index) {
+  const s = index.summary, wait = index.tables.filter(t => picked(t, 'unchecked', s.last_check?.utc)).length
+  return wait ? `${n(s.with_data - wait)} 张表查过，${n(wait)} 张取完还没检查` : `${n(s.with_data)} 张有数据的表都查过`
+}
 /** 最近一轮为什么没去取，短的一句（全句在点开以后）。 */
 export const skipText = t => (t.skip ?? '').split(/[：，]/)[0]
 

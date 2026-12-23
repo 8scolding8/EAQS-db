@@ -222,6 +222,20 @@ class Finder(unittest.TestCase):
             self.assertLessEqual({"mid", "sum", "updown", "top"}, set(seen))
             self.assertEqual(len(self.by_name["行业市盈率"]["all"]["list"]), 31)
 
+    def test_part_of_a_day(self):
+        """最近一天只到了六成：涨跌几只照当天到了的数，日期和只数是同一天；中位数、合计不拿它顶数，走势停在到齐的那天。"""
+        import pandas as pd
+        from eaqs_db.finder import _whole
+        codes = [f"{n:06d}.SZ" for n in range(10)]
+        frame = pd.DataFrame([dict(d=d, c=c, v=float(n - 3)) for d, k in (("20261216", 10), ("20261217", 6)) for n, c in enumerate(codes[:k])])
+        entry, days = dict(day="20261217", rows=6), ["20261216", "20261217"]
+        a = dict(field="v", all=dict(middle="updown", sort="desc", edges=[-2, 0, 2]))
+        _whole(a, entry, frame, "d", "c", days, codes, range(10))
+        self.assertEqual((a["all"]["days"][-1], a["all"]["bars"]), (["20261217", 2, 3, 1], [2, 1, 1, 1, 1]))
+        b = dict(field="v", all=dict(middle="sum", sort="desc"))
+        _whole(b, entry, frame, "d", "c", days[:1], codes, range(10))
+        self.assertEqual(b["series"], [["20261216", 15.0]])
+
     def test_lists(self):
         """榜单：数的条数、最大的那一条是谁，从数据文件另算一遍要相同；最大的是一行，不是几行加起来的（点进去第一行就是它）。
         机构席位只算「机构专用」，游资不算机构和沪深股通的席位；「不等于」「等于」两种只看一部分行的写法都要验到。"""

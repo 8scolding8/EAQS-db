@@ -56,7 +56,7 @@ export const periodOf = event => /[（(]([^（()）]+)[)）]$/.exec(event ?? '')
 const HOW = { mid: '从低到高排，正中间的那个', updown: '从低到高排，正中间的那个', sum: '全部加起来' }
 /** 一行里几样东西的说明，悬停时显示。 */
 function about(c, who, series) {
-  if (c.whole) {
+  if (c.whole && (series?.length || c.count != null)) {
     const a = c.all, unit = c.stock ? '只股票' : a?.each ?? '条', s = series?.at(-1)
     return [`${c.all?.whole ?? '全部股票'}的${c.name}`, c.plain, `${when(c, s?.[0] ?? c.day)}，${s ? `${fixed(a.have, 0)} ${unit}有数，这里写的是${HOW[a.middle] ?? '最近的一个'}` : `${counted(c)}${c.top ? `，${most(c)}的是${c.top[0]}` : '，每一个各是多少点进去看'}`}`]
   }
@@ -64,7 +64,7 @@ function about(c, who, series) {
   const s = series?.at(-1), k = s && scale(c, s[1]), w = s && versus(c, series)
   return [`${who ? `${who} ` : ''}${c.name}`, c.plain,
     s ? `${when(c, s[0])}${w ? `，${signed(c) && !isReport(c) ? `${w.than}是 ${written(c, k, w.was)} ${k.u}` : against(c, k, w)}` : ''}`
-      : c.count ? `${c.day ? `${when(c, c.day)}，` : ''}${counted(c)}${c.top ? `，最多的是 ${c.top[0]}` : ''}` : '库里还没有这个数']
+      : c.count ? `${c.day ? `${when(c, c.day)}，` : ''}${counted(c)}${c.top ? `，最多的是 ${c.top[0]}` : ''}` : c.has ? '点进去是整张表' : '库里还没有这个数']
 }
 
 /**
@@ -105,7 +105,7 @@ export function row(state, c, { code = c.code, lead = false, own = '', date = ''
   } else {
     a.classList.add('list')
     if (!c.has) a.classList.add('none')
-    value.append(el('em', {}, c.has ? counted(c) : '还没有数据'))
+    value.append(el('em', {}, c.has ? (c.count == null ? '看整张表' : counted(c)) : '还没有数据'))
   }
   return a
 

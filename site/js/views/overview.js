@@ -5,7 +5,7 @@ import { verdict } from '../model.js'
 import { scale, written, versus, short, signed, tone, when, brief, weekday, asWhole, sumUp, fixed } from '../figures.js'
 import { splitter } from '../market.js'
 import { spark, hint, counted } from '../pieces.js'
-import { picked, lately, timeText } from '../track.js'
+import { picked, lately, timeText, lastUpdate, checkedSay } from '../track.js'
 import { itemHref, manyHref, tableHref, keyOf } from '../state.js'
 
 const RISE = 'daily.pct_chg', SECTOR = 'sw_daily.pct_change'
@@ -88,15 +88,15 @@ function sectors(c, rise) {
 // ---------------------------------------------------------------- 数据库
 
 function database(state) {
-  const { summary: s, tables } = state.index, u = s.last_update, k = s.last_check, idle = u?.utc ? Math.floor((Date.now() - Date.parse(u.utc)) / 864e5) : 0
-  const care = tables.filter(t => t.rows && picked(t, 'part')), late = tables.filter(t => t.rows && picked(t, 'late')), wait = tables.filter(t => picked(t, 'unchecked', k?.utc)).length, none = tables.length - s.with_data
+  const { summary: s, tables } = state.index, u = lastUpdate(state.index), k = s.last_check?.utc ? s.last_check : null, idle = u ? Math.floor((Date.now() - Date.parse(u.utc)) / 864e5) : 0
+  const care = tables.filter(t => t.rows && picked(t, 'part')), late = tables.filter(t => t.rows && picked(t, 'late')), none = tables.length - s.with_data
   const line = (name, ...x) => el('div', {}, el('dt', {}, name), el('dd', {}, x)), names = l => [l.slice(0, 3).map((t, i) => [i ? '、' : '', el('a', { href: tableHref(t.id) }, t.name.replace(/（.*?）/g, ''))]), l.length > 3 ? ' 等' : '']
   return el('section', { class: 'ov-q', 'aria-labelledby': 'ov-q' },
     el('h2', { id: 'ov-q' }, '数据库', el('a', { class: 'go', href: '#/quality' }, '每张表什么时候更新、检查的', icon('right'))),
     el('dl', { class: 'ov-l' },
       line('数据到', el('b', {}, day(s.data_end)), ` ${weekday(s.data_end)}`),
       u ? line('最近更新', el('b', {}, timeText(u.utc)), ' UTC', el('span', { class: u.ok === false ? 'st bad' : 'st good' }, u.ok === false ? '没有成功' : '成功'), el('small', {}, [idle >= 3 ? `之后 ${num(idle)} 天没有更新` : '', u.fails?.length ? `有 ${u.fails.length} 张表没更新成` : '', u.revised_cells ? `来源改过的旧数跟着改了 ${num(u.revised_cells)} 处` : ''].filter(Boolean).join('，'))) : line('最近更新', '还没有更新过'),
-      k ? line('最近检查', el('b', {}, timeText(k.utc)), ' UTC', el('small', {}, wait ? `${num(s.with_data - wait)} 张表查过，${num(wait)} 张取完还没检查` : `${num(s.with_data)} 张有数据的表都查过`)) : line('最近检查', '还没有检查过')),
+      k ? line('最近检查', el('b', {}, timeText(k.utc)), ' UTC', el('small', {}, checkedSay(state.index))) : line('最近检查', '还没有检查过')),
     arrivals(state.index),
     el('dl', { class: 'ov-l' },
       line('能取数', el('b', {}, num(s.with_data)), ' 张表', el('small', {}, `一共 ${num(s.rows)} 行${none ? `，另有 ${num(none)} 张还没下载` : ''}`)),

@@ -1,7 +1,7 @@
 // 每一页顶上都在的几样：搜索框、16 个分类、数据到哪天、深浅色。
 import { el, icon, num, day } from './ui.js'
 import { verdict } from './model.js'
-import { timeText } from './track.js'
+import { timeText, lastUpdate, checkedSay } from './track.js'
 import { EXAMPLES } from './views/find.js'
 import { tableHref, themeHref } from './state.js'
 
@@ -66,11 +66,11 @@ export function createShell(state, go) {
   // ---------------------------------------------------------------- 数据到哪天、最近更新、最近检查
 
   function freshness() {
-    const { summary: s, tables } = state.index, u = s.last_update, idle = u?.utc ? Math.floor((Date.now() - Date.parse(u.utc)) / 864e5) : 0
+    const { summary: s, tables } = state.index, u = lastUpdate(state.index), idle = u ? Math.floor((Date.now() - Date.parse(u.utc)) / 864e5) : 0
     const care = tables.map(t => ({ t, v: verdict(t) })).filter(x => ['part', 'ask', 'fail'].includes(x.v.can))
     const pop = el('div', { class: 'pop', id: 'now-pop', hidden: true },
       u ? el('p', {}, el('b', {}, `最近一次更新：${timeText(u.utc)}（UTC），${u.ok === false ? '没有成功' : '成功'}`), idle >= 3 ? `之后 ${num(idle)} 天没有更新` : '', u.fails?.length ? `有 ${u.fails.length} 张表没更新成` : '') : null,
-      s.last_check ? el('p', {}, el('b', {}, `最近一次检查：${timeText(s.last_check.utc)}（UTC）`), `${num(s.with_data)} 张有数据的表都查过`) : null,
+      s.last_check?.utc ? el('p', {}, el('b', {}, `最近一次检查：${timeText(s.last_check.utc)}（UTC）`), checkedSay(state.index)) : null,
       care.length ? el('p', {}, el('b', {}, `${care.length} 张表有几处不能用，用之前看一眼`), care.map((x, i) => [i ? '、' : '', el('a', { href: tableHref(x.t.id) }, x.t.name)])) : null,
       (s.failover ?? []).map(n => el('p', { class: 'hot' }, icon('warn'), n)),
       el('p', {}, el('a', { href: '#/quality' }, '看每张表的数据质量')))
