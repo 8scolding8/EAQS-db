@@ -89,7 +89,8 @@ export function createMarket(state) {
  */
 export function steady(days, { total = false, report = false } = {}) {
   const all = days.map((_, i) => i), have = days.map(m => { const o = new Map(); for (const [k, v] of m) if (v !== null && v !== undefined) o.set(k, v); return o })
-  const half = l => { const s = [...l].sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 }, late = have.slice(-12), seen = new Set(late.flatMap(m => [...m.keys()]))
+  // 平常有几个。一个数都没有的那几天不算进来：一列断供以后，接连几个 0 会把平常拉低，断供前残缺的那天就混过去了
+  const half = l => { const s = l.filter(n => n > 0).sort((a, b) => a - b); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : 0 }, late = have.slice(-12), seen = new Set(late.flatMap(m => [...m.keys()]))
   if (!days.length || seen.size > 2 * half(late.map(m => m.size))) return all
   let last = null, away = 0
   return all.filter(i => {

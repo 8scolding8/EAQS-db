@@ -87,6 +87,7 @@ def steady_cases():
         ("连板那样每天换一批的名单，忽多忽少也是全的", [{f"d{d}n{n}": 2.0 for n in range(size)} for d, size in enumerate((10, 20, 18, 12, 15, 10, 7, 5, 8))], False, False, list(range(9))),
         ("一只大的再也没有回来：连着 5 天以后，当它真的不在了", [big] + [blank] * 7, True, False, [0, 6, 7]),
         ("几十年里越来越多，早年的不算没给全", [{f"c{n}": 1.0 for n in range(200 + 6 * d)} for d in range(60)], True, True, list(range(60))),
+        ("一列断供了：最后有数的那天只剩一成，后面整列都空。那天不画，空着的也不画", [even] * 4 + [{k: v if n < 13 else None for n, (k, v) in enumerate(even.items())}] + [dict.fromkeys(even)] * 4, False, False, [0, 1, 2, 3]),
         ("一天都没有", [], True, False, []),
     ]
 

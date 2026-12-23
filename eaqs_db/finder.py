@@ -342,7 +342,9 @@ def _steady(days, by, total, report):
     total 是要加起来的，report 是财报（没公布的连行都没有）。site/js/market.js 的 steady 是同一条规矩，两边要一起改。"""
     have = {d: {k: v for k, v in by.get(d, {}).items() if v == v} for d in days}
     counts, late = [len(have[d]) for d in days], days[-12:]
-    half = lambda x: (sorted(x)[(len(x) - 1) // 2] + sorted(x)[len(x) // 2]) / 2
+    def half(x):  # 平常有几个。一个数都没有的那几天不算进来：一列断供以后，接连几个 0 会把平常拉低，断供前残缺的那天就混过去了
+        x = sorted(filter(None, x)) or [0]
+        return (x[(len(x) - 1) // 2] + x[len(x) // 2]) / 2
     if not days or len(set().union(*(have[d] for d in late))) > 2 * half([len(have[d]) for d in late]):
         return list(days)  # 连板、龙虎榜这类名单，每天都换一批，本来就忽多忽少
     out, last, away = [], None, 0
