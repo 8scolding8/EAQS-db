@@ -471,6 +471,14 @@ export class Trial {
       act('恢复默认条件', () => { this.q = defaults(this.meta); this.chosen = new Set(this.business) })]
   }
 
+  /** 财报的结果里，同一家同一期有好几版（重述过、更新过）的：一共几家；一家一行的不用说，给 0。取了好几期的数的是「哪家哪一期」，不说。 */
+  versions(r) {
+    const s = this.shape, extra = (s.key ?? []).filter(k => k !== s.date && k !== s.code)
+    if (s.kind !== 'report' || r.start !== r.end || !extra.length || !extra.every(k => /ann_date$|^update_flag$|type$/.test(k))) return 0
+    const at = r.columns.indexOf(s.code), n = new Set(r.rows.map(x => x[at])).size
+    return n < r.rows.length ? n : 0
+  }
+
   renderResult() {
     const r = this.result
     this.out.closest('.desk')?.classList.toggle('brief', r.tooBig || r.rows.length <= 12)
@@ -500,6 +508,8 @@ export class Trial {
       this.out.replaceChildren(head, el('div', { class: 'empty' }, this.emptyState()))
       return
     }
+    const twice = this.versions(r)
+    if (twice) head.append(el('span', { class: 'twice' }, `同一家改过的几版都在：${num(twice)} 家 ${num(r.rows.length)} 行。要加总，先一家只留公告日最晚的那一行（同一天公告的留更新标识是 1 的），不然会重复算`))
     const actions = el('div', { class: 'bank actions' },
       el('button', { type: 'button', class: 'btn', 'data-focus': 'export', onclick: async e => {
         // 先把「正在导出…」画出来，下一帧再拼 CSV、下载。几千行拼起来要 100 毫秒上下（S5 实测：股票列表 5,929 行，92–151 毫秒），
