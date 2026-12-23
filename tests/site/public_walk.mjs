@@ -239,6 +239,11 @@ async function walk(name) {
       step(`复制提示词：${t.id}`, label === '已复制' && same !== false,
         `按钮显示「${label}」` + (same === null ? '' : same ? '，剪贴板与页面上的提示词逐字相同' : '，剪贴板与页面不同'))
     }
+    // 一个月有很多行的表：列最近一个月的全部，不当成一期一行，也不挑一家券商
+    await page.goto(base + '#/t/broker_recommend', { waitUntil: 'networkidle' })
+    await page.waitForSelector('.duo .sheet tbody tr', { timeout: 60000 })
+    const cap = (await page.textContent('.duo .sheet .cap')).trim(), card = (await page.textContent('.duo .slip')).trim()
+    step('券商每月荐股列的是最近一个月的全部', /^\d{4}-\d\d，[\d,]+ 条/.test(cap) && card.startsWith('全部') && !(await page.$('.duo .sheet tr[aria-selected="true"]')), cap.slice(0, 30))
     // 7 数据质量：搜一个数找到它那张表，点开看最近去取，下载的就是列出来的那几行
     await page.goto(base + '#/quality', { waitUntil: 'networkidle' })
     await page.waitForSelector('.dq:not([aria-busy]) .dq-row', { timeout: 60000 })

@@ -105,16 +105,16 @@ function database(state) {
       (s.failover ?? []).map(n => line('换了来源', el('small', {}, n)))))
 }
 
-/** 每天更新的表，最近每个交易日到了几张、还有几张没到。 */
+/** 每天更新的表，最近每个交易日到了几张、该到没到几张。还没到时候的（周线、第二天才公布的）不算没到，和下面「该到没到」是同一个说法。 */
 function arrivals(index) {
   const by = new Map()
-  for (const t of index.tables) for (const x of lately(t, index)) { const d = by.get(x.d) ?? by.set(x.d, { has: 0, rest: 0, no: [] }).get(x.d); if (x.is === 'has') d.has++; else if (x.is === 'rest') d.rest++; else if (['miss', 'wait'].includes(x.is)) d.no.push(t.name) }
+  for (const t of index.tables) for (const x of lately(t, index)) { const d = by.get(x.d) ?? by.set(x.d, { has: 0, rest: 0, no: [] }).get(x.d); if (x.is === 'has') d.has++; else if (x.is === 'rest') d.rest++; else if (x.is === 'miss') d.no.push(t.name) }
   const l = [...by].filter(([, d]) => d.has > d.rest).slice(-9), all = index.tables.filter(t => lately(t, index).length).length
   const from = l.findIndex(([, d]) => d.has > all / 2), days = from < 0 ? [] : l.slice(from)
   if (days.length < 2) return null
-  return el('div', { class: 'ov-t' }, el('p', { class: 'cap' }, `每天更新的 ${num(all)} 张表，哪天到了几张`),
-    el('table', {}, el('caption', { class: 'sr' }, '最近每个交易日到了几张表、几张没到'),
+  return el('div', { class: 'ov-t' }, el('p', { class: 'cap' }, `每天更新的 ${num(all)} 张表，到了几张、该到没到几张`),
+    el('table', {}, el('caption', { class: 'sr' }, '最近每个交易日到了几张表、几张该到没到'),
       el('thead', {}, el('tr', {}, el('td', {}), days.map(([d]) => el('th', { scope: 'col' }, day(d).slice(5))))),
       el('tbody', {}, el('tr', {}, el('th', { scope: 'row' }, '到了'), days.map(([, d]) => el('td', {}, num(d.has)))),
-        el('tr', { class: 'no' }, el('th', { scope: 'row' }, '没到'), days.map(([, d]) => (d.no.length ? hint(el('td', { class: 'has' }, num(d.no.length)), () => [`没到的 ${d.no.length} 张`, d.no.join('、')]) : el('td', {}, '0')))))))
+        el('tr', { class: 'no' }, el('th', { scope: 'row' }, '没到'), days.map(([, d]) => (d.no.length ? hint(el('td', { class: 'has' }, num(d.no.length)), () => [`该到没到的 ${d.no.length} 张`, d.no.join('、')]) : el('td', {}, '0')))))))
 }

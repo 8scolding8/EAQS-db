@@ -9,6 +9,8 @@ import { itemHref, manyHref, tableHref, isStock } from './state.js'
 import { perStock, tidy } from './finder.js'
 
 const LINES = new Set(['series', 'wide', 'period'])   // 一期一行：列最近几期，不列「这一天的全部行」
+/** 真的一期只有一行才算：券商每月荐股、每月发布日程一个月有很多行，照样列最近一期的全部。 */
+const oneEach = s => LINES.has(s.kind) && (s.key ?? []).every(k => k === s.date)
 const WHOLE = 8 * 1000 * 1000   // 要打开的文件不超过这么多，所有列一起读；再大只读列出来的几列，点了哪行再读那一行
 const nameOf = f => f?.name || f?.meaning || f?.field || ''
 /** 说代码叫什么的那一列：各表叫法不一样，排在前面的先用。 */
@@ -87,7 +89,7 @@ export function choose(meta, rows, columns, focus, most, liked = [], skip = null
  * 返回 { root, card }：左边的表，右边的一栏（mini 没有）。
  */
 export function createSheet(state, meta, field, { mini = false, onPick = null, onReady = null, onEmpty = null, alive = () => true, at: open = {} } = {}) {
-  const e = meta.entry, s = meta.shape, F = new Map(meta.fields.map(f => [f.field, f])), solo = s.code && open.k ? open.k : null, lines = (!!solo || LINES.has(s.kind)) && !!s.date
+  const e = meta.entry, s = meta.shape, F = new Map(meta.fields.map(f => [f.field, f])), solo = s.code && open.k ? open.k : null, lines = (!!solo || oneEach(s)) && !!s.date
   const known = state.items.filter(c => c.table === meta.id), first = known.find(c => !field || c.field === field) ?? known[0]
   let focus = F.has(field) ? field : F.has(first?.field) ? first.field : F.has(s.chart?.field) ? s.chart.field : null
   const root = el('div', { class: `sheet${mini ? ' mini' : ''}` }), card = mini ? null : el('aside', { class: 'slip', 'aria-live': 'polite', 'aria-label': '每一列是什么样' })

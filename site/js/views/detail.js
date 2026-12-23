@@ -811,7 +811,7 @@ export class Trial {
     const byCode = ci >= 0 && s.kind !== 'event'
     const st = this.chartState
     if (byCode && !d.codes.includes(st.code)) st.code = d.codes[0]
-    if (s.kind !== 'event' && !d.nums.length) return empty('结果里没有能画图的数值字段。多勾几个字段再运行。')
+    if (s.kind !== 'event' && !d.nums.length) return empty('这几列里没有数字，画不了图。')
     const valid = d.nums.map(x => x.field)
     const ohlc = s.kind !== 'event' && s.kind !== 'wide' && (s.chart?.ohlc ?? []).every(c => r.columns.includes(c)) && s.chart?.ohlc
     if (s.kind === 'wide') {
@@ -908,7 +908,7 @@ export class Trial {
   async drawEvery(d, keep, empty) {
     const box = this.chartBox, st = this.chartState, s = this.shape, valid = d.nums.map(x => x.field), turn = this.turnOf = (this.turnOf ?? 0) + 1
     st.code = null; st.kline = false
-    if (!valid.length) return empty('结果里没有能画图的数值字段。多勾几个字段再运行。')
+    if (!valid.length) return empty('这几列里没有数字，画不了图。')
     if (!valid.includes(st.field)) st.field = valid.includes(s.chart?.field) ? s.chart.field : valid[0]
     const same = keep && this.ctl && this.ctl.parentNode === box && this.ctlTag === 'every'
     if (same) this.syncControls()
