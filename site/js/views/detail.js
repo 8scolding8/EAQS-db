@@ -252,12 +252,24 @@ export class Trial {
       this.form.querySelector('#t-end')?.setAttribute('aria-invalid', 'true')
     }
     const codes = this.form.querySelector('#t-codes')
-    if (codes) this.q.codes = codes.value.split(/[\s,，、;；]+/).map(s => s.trim()).filter(Boolean)
+    if (codes) {
+      const had = this.q.codes.length > 0, list = codes.value.split(/[\s,，、;；]+/).map(s => s.trim()).filter(Boolean)
+      this.q.codes = list
+      if (ok && had !== list.length > 0) this.respan(had, list.length > 0)
+    }
     for (const b of this.form.querySelectorAll('.presets button')) {
       b.setAttribute('aria-pressed', String(b.dataset.a === this.q.start && b.dataset.b === this.q.end))
     }
     if (!strict) this.renderSnippets()
     return ok
+  }
+
+  /** 填上了代码、起止还是默认的最新一天：换成近 1 年（照旧只看一天，就只有一行，也没有走势）；代码清空了，换回最新一天的全部。自己改过起止的不动。 */
+  respan(had, has) {
+    const was = defaults(this.meta, had ? '-' : null), to = defaults(this.meta, has ? '-' : null)
+    if (this.q.start !== was.start || this.q.end !== was.end || was.start === to.start && was.end === to.end) return
+    Object.assign(this.q, { start: to.start, end: to.end })
+    this.fillInputs()
   }
 
   renderForm() {
@@ -324,8 +336,8 @@ export class Trial {
   codeHint() {
     if (!this.sample?.rows?.length) return ''
     const i = this.sample.columns.indexOf(this.shape.code)
-    const seen = [...new Set(this.sample.rows.map(r => r[i]).filter(v => v !== null))].slice(0, 3)
-    return seen.length ? `例如 ${seen.join('、')}` : ''
+    const one = this.sample.rows.map(r => r[i]).find(v => v !== null)
+    return one ? `只想看某几个的时候才填，写法像 ${one}` : ''
   }
 
   /** 传给取数的字段：勾了的业务字段；一个都没勾时只带日期列、代码列（快照表没有这两列时取全部业务字段）。 */

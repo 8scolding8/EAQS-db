@@ -24,7 +24,7 @@ const require = createRequire(resolve(process.env.EAQS_PLAYWRIGHT_DIR || process
 let pw
 try { pw = require('playwright') } catch { pw = require('playwright-core') }
 
-// codes 为 '*'：取页面代码框下「例如 …」的第一个代码（样例里有的代码）
+// codes 为 '*'：取页面代码框下「写法像 …」的那个代码（样例里有的代码）
 const TABLES = [
   { id: 'daily', codes: '600519.SH', kind: '面板（个股日线）' },
   { id: 'shibor', codes: null, kind: '宽表曲线（各期限）' },
@@ -185,10 +185,18 @@ async function walk(name) {
       // 选区间试运行：填了代码才只取那一只 + 区间按钮「全部」
       if (t.codes) {
         const hint = (await page.textContent('#t-codes-hint').catch(() => '')) ?? ''
-        const code = t.codes === '*' ? /例如\s*([^、\s]+)/.exec(hint)?.[1] : t.codes
+        const code = t.codes === '*' ? /写法像\s*(\S+)/.exec(hint)?.[1] : t.codes
         if (!code) throw new Error(`${t.id} 的代码框下没有例子`)
         await page.fill('#t-codes', code)
         await page.dispatchEvent('#t-codes', 'change')
+      }
+      // 填一只、直接点「运行」：日期自己换成近一年，出来的是它每一天的数和线，不是最新一天那一行
+      if (t.id === 'daily') {
+        const before = await page.getAttribute('form.trial', 'data-runs')
+        await page.click('form.trial button[type=submit]')
+        await page.waitForFunction(n => { const f = document.querySelector('form.trial'); return f.dataset.runs !== n && f.dataset.state === 'done' && !/正在读/.test(document.querySelector('.chart-box').textContent) }, before, { timeout: 90000 })
+        const said = await page.textContent('.result .rfacts > span'), n = Number(/共\s*([\d,]+)\s*行/.exec(said)?.[1]?.replace(/,/g, '') ?? 0)
+        step('单张表填一只代码，直接运行就有走势', n > 3 && await page.waitForSelector('.chart-box .chart canvas, .chart-box .chart svg', { timeout: 20000 }).then(() => true, () => false), `${said.trim()}，${await page.inputValue('#t-start')} 至 ${await page.inputValue('#t-end')}`)
       }
       const runs = await page.getAttribute('form.trial', 'data-runs')
       const all = page.locator('.presets button', { hasText: '全部' })
