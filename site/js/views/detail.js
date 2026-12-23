@@ -198,7 +198,7 @@ export class Trial {
     const hint = kind === 'month' ? '2026-12' : kind === 'quarter' ? '2026Q3' : '2026-12-07'
     const input = el('input', { id, name: id.replace('t-', ''), type: 'text', inputmode: kind === 'quarter' ? 'text' : 'numeric', autocomplete: 'off',
       value: snip.showDate(kind, value), placeholder: `例如 ${hint}`, 'aria-describedby': `${id}-err`, spellcheck: 'false' })
-    input.addEventListener('change', () => this.readForm(false))
+    input.addEventListener('change', () => { this.spanned = true; this.readForm(false) })
     return el('label', { class: 'fld' }, el('span', { class: 'lab' }, label), input,
       el('span', { class: 'err', id: `${id}-err` }))
   }
@@ -217,6 +217,7 @@ export class Trial {
     return el('div', { class: 'seg presets', role: 'group', 'aria-label': '区间' }, [...same.values()].map(([label, a, b]) =>
       el('button', { type: 'button', 'aria-pressed': String(this.q.start === a && this.q.end === b), dataset: { a, b, focus: `preset-${label}` },
         onclick: () => {
+          this.spanned = true
           for (const [id, v] of [['t-start', a], ['t-end', b]]) {
             const input = this.form.querySelector(`#${id}`)
             if (input) input.value = snip.showDate(kind, v)
@@ -264,8 +265,9 @@ export class Trial {
     return ok
   }
 
-  /** 填上了代码、起止还是默认的最新一天：换成近 1 年（照旧只看一天，就只有一行，也没有走势）；代码清空了，换回最新一天的全部。自己改过起止的不动。 */
+  /** 填上了代码、起止还是默认的最新一天：换成近 1 年（照旧只看一天，就只有一行，也没有走势）；代码清空了，换回最新一天的全部。自己选过区间、改过起止的不动。 */
   respan(had, has) {
+    if (this.spanned) return
     const was = defaults(this.meta, had ? '-' : null), to = defaults(this.meta, has ? '-' : null)
     if (this.q.start !== was.start || this.q.end !== was.end || was.start === to.start && was.end === to.end) return
     Object.assign(this.q, { start: to.start, end: to.end })
@@ -740,14 +742,16 @@ export class Trial {
         if (old && by.length) { const i = by.findIndex(j => String(x[j] ?? '') !== String(old[j] ?? '')); if (i >= 0 && String(x[by[i]] ?? '') < String(old[by[i]] ?? '')) continue }
         day1.set(x[ci], x)
       }
-      const list = [...days].sort((a, b) => (a[0] < b[0] ? -1 : 1)), zero = zeroed(this.meta.fields.find(f => f.field === field)), number = x => { const v = toNumber(x[fi]); return zero && v === 0 ? null : v }
+      const list = [...days].sort((a, b) => (a[0] < b[0] ? -1 : 1)), zero = zeroed(this.meta.fields.find(f => f.field === field))
+      let nil = 0
+      const number = x => { const v = toNumber(x[fi]); return zero && v === 0 ? (nil++, null) : v }
       const read = how === 'count' ? list : list.map(([d, m]) => [d, new Map([...m].map(([k, x]) => [k, number(x)]))])
       // 数还不全的那一期不画（刚公布一半，或者有一批有行没有数）：和首页同一条规矩
       const kept = how === 'count' ? null : new Set(steady(read.map(x => x[1]), { total: how === 'sum', report: s.kind === 'report' }))
       const rows = read.filter((_, i) => !kept || kept.has(i)).map(([d, m]) => (how === 'count' ? { d, n: m.n } : { d, ...gist([...m.values()]) })).filter(x => x.n)
       // 只数条数的照画，最近一期比上一期少了一成的说一声；每天换一批的名单不说
-      const [a, b] = read.slice(-2).map(x => x[1]), less = how === 'count' && b && a.who.size && [...a.who].filter(c => b.who.has(c)).length > a.who.size / 2 && b.n < a.n * .95 ? a.n - b.n : 0
-      return { how, stocks, zero, less, rowsOnly: how === 'count' && this.meta.fields.every(f => this.manner(f.field, stocks) === 'count'), rows: rows.slice(-(s.kind === 'report' ? 12 : one ? 60 : rows.length)), short: kept ? read.filter((_, i) => !kept.has(i)).map(x => x[0]) : [] }
+      const [a, b] = read.slice(-2).map(x => x[1]), less = how === 'count' && b && a.n >= 50 && [...a.who].filter(c => b.who.has(c)).length > a.who.size / 2 && b.n < a.n * .95 ? a.n - b.n : 0
+      return { how, stocks, zero: nil > 0, less, rowsOnly: how === 'count' && this.meta.fields.every(f => this.manner(f.field, stocks) === 'count'), rows: rows.slice(-(s.kind === 'report' ? 12 : one ? 60 : rows.length)), short: kept ? read.filter((_, i) => !kept.has(i)).map(x => x[0]) : [] }
     }
   }
 
@@ -952,7 +956,7 @@ export class Trial {
     const item = { unit: f?.unit, name, field: st.field, theme: this.theme }, v = rows.map(x => (how === 'sum' ? x.sum : how === 'mid' ? x.mid : x.n)), k = how === 'count' ? { f: num, u: '条', k: 1 } : scale(item, v.at(-1), v), n = x => +(x * k.k).toPrecision(12), say = x => how === 'count' ? `${num(x)} 条` : `${written(item, { ...k, f: y => k.f(y / k.k) }, x)}${k.u ? `${k.u === '%' ? '' : ' '}${k.u}` : ''}`
     const labels = rows.map(x => snip.showDate(s.date_kind, x.d)), word = { mid: '中位数', sum: '合计', count: '条数' }[how], few = rows.length < 4
     const spec = how === 'mid' ? { kind: 'band', labels, series: [{ name: word, data: v.map(n) }], low: rows.map(x => n(x.q1)), high: rows.map(x => n(x.q3)), say } : { kind: how === 'sum' ? 'line' : 'count', labels, series: [{ name: word, data: v.map(n) }] }
-    const summary = `${how === 'count' ? '这张表' : `${name}：${who}`}每${unit1}的${word}，${labels[0]} 至 ${labels.at(-1)}，${num(rows.length)} ${unit1}，最新 ${say(n(v.at(-1)))}${how === 'mid' ? `；淡色是中间一半，最新 ${say(spec.low.at(-1))} ～ ${say(spec.high.at(-1))}` : ''}${zero ? '；写 0 的当成没有，没算进去' : ''}${less ? `；比上一${unit1}少 ${num(less)} 条，可能还没有给全` : ''}${short.length ? `；${short.length > 3 ? `另有 ${num(short.length)} ${unit1}` : short.map(d => snip.showDate(s.date_kind, d)).join('、')} 有一批没有数，没画` : ''}`
+    const summary = `${how === 'count' ? '这张表' : `${name}：${who}`}每${unit1}的${word}，${labels[0]} 至 ${labels.at(-1)}，${num(rows.length)} ${unit1}，最新 ${say(n(v.at(-1)))}${how === 'mid' ? `；淡色是中间一半，最新 ${say(spec.low.at(-1))} ～ ${say(spec.high.at(-1))}` : ''}${zero ? '；写 0 的当成没有，没算进去' : ''}${less ? `；比上一${unit1}少 ${num(less)} 条，可能还没有给全` : ''}${short.length ? `；${short.length > 3 ? `${short[0] > rows.at(-1).d ? `${snip.showDate(s.date_kind, short[0])} 起的` : '另有'} ${num(short.length)} ${unit1}数不全` : `${short.map(d => snip.showDate(s.date_kind, d)).join('、')} 有一批没有数`}，没画` : ''}`
     const note = how === 'count' ? `${(s.key ?? []).length > 2 ? `一个代码一${unit1}有好几行` : '一行一个单位，放在一起取中间没有意思'}，所以画的是条数。` : '', hint1 = `${note}要看单独一个怎么走：点上面表里的一行，或者在「代码」里填。`
     box.classList.toggle('few', few)
     for (const x of controls.querySelectorAll('.seg, [data-focus="reset"]')) x.hidden = few
