@@ -150,10 +150,10 @@ export async function renderMany(main, state, key, scope, at, alive) {
     const mid = !g.n ? '' : middle === 'sum' ? `，加起来 ${sumSay(own, g.sum)}` : middle === 'updown' ? `，涨 ${n1(g.up)}、跌 ${n1(g.down)}${g.flat ? `、没变 ${n1(g.flat)}` : ''}，正中间那只 ${at(g.mid)}`
       : middle === 'top' && g.n > 1 ? `，${signed(c) || c.unit === '%' ? '最高' : '最多'}的是${base.names[i1(g.hi)]} ${at(g.hi)}，${signed(c) || c.unit === '%' ? '最低' : '最少'}的是${base.names[i1(g.lo)]} ${at(g.lo)}`
       : middle === 'mid' && g.n > 4 ? `，从低到高排，正中间那${unitOf}是 ${at(g.mid)}` : ''
-    // 这一天有一批还没有数，加起来会少一截：说清楚，别拿它和前一天比。走势里也没有画这一天（eaqs_db/finder.py 的 _steady）
+    // 这一天有一批没有数，加起来会少一截：说清楚，别拿它和前一天比。走势里也没有画这一天（eaqs_db/finder.py 的 _steady）
     const short = past && !group && past[0][0] < on && !past.some(x => x[0] === on) ? past.filter(x => x[0] < on).at(-1)[0] : null
     say.replaceChildren(el('p', { class: 'g1' }, `${when(own, on)}，${who}${none || gone.length && scope === 'list' ? `里 ${n1(g.n)}有数` : '，都有数'}${mid}。`),
-      short ? el('p', { class: 'mend' }, `这一天有一批还没有数，${middle === 'sum' ? '加起来比实际少' : '正中间那个不准'}，不要和前一天比。最近数齐的是 ${when(own, short)}，`, el('a', { href: manyHref(own, 'all', { d: short }) }, '看那一天')) : '',
+      short ? el('p', { class: 'mend' }, `这一天有一批没有数，${middle === 'sum' ? '加起来比实际少' : '正中间那个不准'}，不要和前一天比。最近数齐的是 ${when(own, short)}，`, el('a', { href: manyHref(own, 'all', { d: short }) }, '看那一天')) : '',
       el('p', { class: 'notes' }, none > 0 ? el('span', {}, el('button', { type: 'button', class: 'lk', 'data-focus': 'none', onclick: () => hold(() => { band = band === 'none' ? null : 'none'; shown = PAGE; draw() }) }, `没有数的 ${n1(none)}`), `：${reason(shares.none) || '来源这一天没有给'}。`) : null,
       gone.length && (scope === 'list' || gone.length < all.length / 2) ? el('span', {}, `另有 ${n1(gone.length)}${rowSay(own)[1]}${rowSay(own)[3] ?? ''}${gone.length <= 6 ? `：${gone.map(i => base.names[i]).join('、')}` : ''}。`) : null,
       shares.know && !group && scope !== 'list' ? el('span', {}, shares.know) : null))
