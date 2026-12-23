@@ -207,7 +207,13 @@ class Finder(unittest.TestCase):
                     self.assertEqual([x[2] for x in told["list"] if x[2] is not None], sorted(now.values(), reverse=told["sort"] != "asc"))
                 if way == "top":
                     self.assertEqual((item["count"], item["top"][1]), (len(some), max(now.values())))
-                for d, v in item.get("series") or []:
+                line = item.get("series") or []
+                if way == "sum":  # 加起来的数，涨跌不能是缺数造成的：两天都有数的那些自己比，和写出来的差不到 3%
+                    for (d0, v0), (d1, v1) in zip(line, line[1:]):
+                        a, b = have(d0), have(d1)
+                        both, size = a.keys() & b.keys(), sum(map(abs, a.values()))
+                        self.assertLess(abs((v1 - v0) - (sum(b[c] for c in both) - sum(a[c] for c in both))) / size, .03, d1)
+                for d, v in line:
                     self.assertAlmostEqual(v / ((sum if way == "sum" else statistics.median)(have(d).values()) or 1), 1 if v else 0, 9, d)
                 if way == "updown":
                     for d, up, down, flat in told["days"]:
@@ -230,11 +236,20 @@ class Finder(unittest.TestCase):
         frame = pd.DataFrame([dict(d=d, c=c, v=float(n - 3)) for d, k in (("20261216", 10), ("20261217", 6)) for n, c in enumerate(codes[:k])])
         entry, days = dict(day="20261217", rows=6), ["20261216", "20261217"]
         a = dict(field="v", all=dict(middle="updown", sort="desc", edges=[-2, 0, 2]))
-        _whole(a, entry, frame, "d", "c", days, codes, range(10))
+        _whole(a, entry, frame, "d", "c", days, days, codes, range(10))
         self.assertEqual((a["all"]["days"][-1], a["all"]["bars"]), (["20261217", 2, 3, 1], [2, 1, 1, 1, 1]))
         b = dict(field="v", all=dict(middle="sum", sort="desc"))
-        _whole(b, entry, frame, "d", "c", days[:1], codes, range(10))
+        _whole(b, entry, frame, "d", "c", days, days, codes, range(10))
         self.assertEqual(b["series"], [["20261216", 15.0]])
+
+    def test_blank_is_not_a_fall(self):
+        """2026-12-17 有 70 只 ETF 有行、没有规模：合计停在 12-16，不能写成一天跌了 4.45%。"""
+        item = self.by_name.get("ETF 规模")
+        if not self.bundled or not item.get("series"):
+            self.skipTest("不是随库带的那份数据")
+        line = dict(item["series"])
+        self.assertNotIn("20261217", line)
+        self.assertAlmostEqual(line["20261216"] / 531922472.212, 1, 9)
 
     def test_lists(self):
         """榜单：数的条数、最大的那一条是谁，从数据文件另算一遍要相同；最大的是一行，不是几行加起来的（点进去第一行就是它）。

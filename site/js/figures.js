@@ -51,6 +51,8 @@ export const asGiven = (k, v) => (k.k === 1 ? fixed(v, 0, 4) : k.f(v))
 /** 本身就有正负的数（涨跌幅、净流入、同比）：正数前面写 +，按正负上色。 */
 export const signed = item => /涨跌幅|净流入|净买入|同比|增速|增幅/.test(item.name ?? '')
 export const isReport = item => item.t?.kind === 'report'
+/** 市盈率、市净率不会正好是 0：来源写 0 的意思是没有（每日股票资料快照里，亏损的写 0），取中位数时不算它。f 是表里的一列。 */
+export const zeroed = f => f?.unit === '倍' && /市[盈净销]率/.test(f.name ?? '')
 export const tone = n => (n > 0 ? 'up' : n < 0 ? 'down' : 'flat')
 /** 带正号的写法。 */
 export const written = (item, k, v) => (signed(item) && v > 0 ? '+' : '') + k.f(v)

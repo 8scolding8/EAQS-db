@@ -3,7 +3,7 @@
 import { el, svg, append, icon, announce } from './ui.js'
 import { scale, versus, against, diff, say, short, when, brief, weekday, tone, signed, written, isReport, streak, lasting, paint, LOST, fixed, asGiven, sumUp, asWhole, most } from './figures.js'
 import { perStock, spans } from './finder.js'
-import { itemHref, tableHref } from './state.js'
+import { itemHref, manyHref, tableHref } from './state.js'
 import { eventHref } from './take.js'
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -58,7 +58,7 @@ const HOW = { mid: '从低到高排，正中间的那个', updown: '从低到高
 function about(c, who, series) {
   if (c.whole && (series?.length || c.count != null)) {
     const a = c.all, unit = c.stock ? '只股票' : a?.each ?? '条', s = series?.at(-1)
-    return [`${c.all?.whole ?? '全部股票'}的${c.name}`, c.plain, `${when(c, s?.[0] ?? c.day)}，${s ? `${fixed(a.have, 0)} ${unit}有数，这里写的是${HOW[a.middle] ?? '最近的一个'}` : `${counted(c)}${c.top ? `，${most(c)}的是${c.top[0]}` : '，每一个各是多少点进去看'}`}`]
+    return [`${c.all?.whole ?? '全部股票'}的${c.name}`, c.plain, `${when(c, s?.[0] ?? c.day)}，${s ? `${s[0] === c.all?.day ? `${fixed(a.have, 0)} ${unit}有数，` : ''}这里写的是${HOW[a.middle] ?? '最近的一个'}` : `${counted(c)}${c.top ? `，${most(c)}的是${c.top[0]}` : '，每一个各是多少点进去看'}`}`]
   }
   if (c.stand) return [c.name, c.plain, `${periodOf(c.stand.event)}的数，${when(c, c.stand.day)} 公布。每一期的历史还没有数据`]
   const s = series?.at(-1), k = s && scale(c, s[1]), w = s && versus(c, series)
@@ -77,7 +77,8 @@ export function row(state, c, { code = c.code, lead = false, own = '', date = ''
   const who = state.who(c, code), how = c.whole ? sumUp(c) : ''
   const by = how ? el('i', { class: 'o' }, how) : who && who !== own ? el('i', { class: 'o' }, marked(who, words)) : null, name = el('span', { class: 'n' }, whose && by ? (how ? [el('b', { class: 'w' }, c.all.whole ?? '全部股票'), c.name, by] : [el('b', { class: 'w' }, by.textContent), c.name]) : [marked(c.name, words), by])
   const line = el('span', { class: 'm' }), value = el('span', { class: 'v' })
-  const a = el('a', { class: `row${lead ? ' lead' : ''}`, href: solo ? tableHref(c.table, c.field, { k: solo.code }) : itemHref(c, code), 'data-k': `${c.table}.${c.field}|${code}` }, name, line, value)
+  const a = el('a', { class: `row${lead ? ' lead' : ''}`, href: solo ? tableHref(c.table, c.field, { k: solo.code }) : how && c.series.at(-1)[0] < c.all.day ? manyHref(c, 'all', { d: c.series.at(-1)[0] }) : itemHref(c, code),   // 最近一天的数还不全时，写的是前一天的，点进去也开在那一天
+    'data-k': `${c.table}.${c.field}|${code}` }, name, line, value)
   if (note) a.append(el('span', { class: 'note-1' }, c.plain))
   let series = null
   hint(a, () => about(c, who, series))

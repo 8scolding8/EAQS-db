@@ -25,7 +25,9 @@ CONFIG = HOME / "config" / "site"
 POINTS = 40      # 走势最多带几期；更长的历史由页面打开时现读
 SHORT = 12       # 每只股票的小份里每个指标带几期
 FEW = 60         # 「全部」只有这么多个以内的（31 个行业、38 个指数），名字和数直接写进 finder.json：首页摆得出来，搜「中证500市盈率」也认得
-STEADY = .9      # 每天的中位数、合计只用行数够平常九成的日子：财报刚公布一半就加起来，会像是大跌
+STEADY = .9      # 每天的中位数、合计只用到齐的日子（_steady）：有数的个数够前后几期平常的九成。财报刚公布一半就加起来，会像是大跌
+GONE = .01, .03  # 加起来的数再看少掉的那些上一期占多少：有行没有数的到 1%，连行都没有的（停牌的本来就没有行）到 3%，这一天也不用
+AWAY = 5         # 连着几期都少，就当它们是真的不在了
 # 财报的累计数和去年同一期比，用来源公布的同比（公司后来改过去年的数，拿库里去年那一行去除会算错）。{表.字段: 同比在哪一列}
 YOY = {"income_vip.revenue": "or_yoy", "income_vip.n_income_attr_p": "netprofit_yoy", "income_vip.basic_eps": "basic_eps_yoy",
        "fina_indicator_vip.profit_dedt": "dt_netprofit_yoy", "cashflow_vip.n_cashflow_act": "ocf_yoy"}
@@ -334,6 +336,33 @@ def _usual(root, usable, rule, day, entry):
     return [i for i in keep if not tags or entry["tags"][i] in tags]
 
 
+def _steady(days, by, total, report):
+    """哪几天到齐了，能和别的日子比。by 是 {日期: 这一天有行的 {代码: 数，没有数的是 nan}}。看的是有数的个数，不是行数：
+    2026-12-17 有 70 只 ETF 有行、没有规模，照行数算是齐的，加起来却像是一天跌了 4.45%。
+    total 是要加起来的，report 是财报（没公布的连行都没有）。site/js/market.js 的 steady 是同一条规矩，两边要一起改。"""
+    have = {d: {k: v for k, v in by.get(d, {}).items() if v == v} for d in days}
+    counts, late = [len(have[d]) for d in days], days[-12:]
+    half = lambda x: (sorted(x)[(len(x) - 1) // 2] + sorted(x)[len(x) // 2]) / 2
+    if not days or len(set().union(*(have[d] for d in late))) > 2 * half([len(have[d]) for d in late]):
+        return list(days)  # 连板、龙虎榜这类名单，每天都换一批，本来就忽多忽少
+    out, last, away = [], None, 0
+    for n, d in enumerate(days):
+        ok = counts[n] >= half(counts[max(0, n - 5):n + 6]) * STEADY
+        if ok and total and last is not None:
+            gone = [k for k in have[last] if k not in have[d]]
+            whole, blank, none = sum(map(abs, have[last].values())), 0, 0
+            for k in gone:
+                if report or k in by[d]:
+                    blank += abs(have[last][k])
+                none += abs(have[last][k])
+            ok = blank <= whole * GONE[0] and none <= whole * GONE[1] or away >= AWAY
+            away = 0 if ok else away + 1
+        if ok:
+            out.append(d)
+            last = d
+    return out
+
+
 def market(root, usable, shapes, items, people, known):
     """「全部股票」「全部指数」那一页要的数：{表: {"day", "days", "codes", "names", "tags", "cols": {字段: [数…]}}}，各串按 codes 的先后。
     个股的表只留在市的 A 股（两融表里还有 ETF，资金流表里还有退市的和 B 股），名字和行业在 words.json，这里不重复。
@@ -400,7 +429,6 @@ def market(root, usable, shapes, items, people, known):
             v = last[c].astype(float).to_numpy()
             entry["cols"][c] = [x if ok else None for x, ok in zip(v.tolist(), np.isfinite(v).tolist())]
         out[table] = entry
-        steady = [d for d in days if sizes.get(d, 0) >= sizes.median() * STEADY]
         for i in mine:
             c = i["field"]
             v = last[c].astype(float).to_numpy()
@@ -422,15 +450,15 @@ def market(root, usable, shapes, items, people, known):
                     keep = entry["usual"] if first == "*" else [n for n, t in enumerate(entry["tags"]) if t == first]
                 else:
                     keep = range(len(codes))
-                _whole(i, entry, frame, date, code, full if i["all"].get("middle") == "updown" else steady, codes, keep)
+                _whole(i, entry, frame, date, code, full, days, codes, keep)
     return out
 
 
-def _whole(item, entry, frame, date, code, use, codes, keep):
+def _whole(item, entry, frame, date, code, full, days, codes, keep):
     """名字说的是一种数的（市盈率、行业成交额）：全市场一句话怎么说。series 是每天的中位数或者合计，照着画走势；
     说涨跌的再记下每天几只涨、几只跌、几只没变（days），最近一天每一档几只（bars，分法和 site/js/market.js 的 splitter 一样）；
     top 是最大的那个；只有几十个的，名字和数全带上（list）。
-    use 是算哪几天：中位数、合计只用到齐的；数涨跌几只的，最近一天到了一半以上就算上，不然首页的只数和日期对不上。"""
+    算哪几天：中位数、合计只用到齐的（_steady）；数涨跌几只的，最近一天到了一半以上就算上（full），不然首页的只数和日期对不上。"""
     import numpy as np
     c, told = item["field"], item["all"]
     how, keep = told.get("middle"), list(keep)
@@ -445,7 +473,9 @@ def _whole(item, entry, frame, date, code, use, codes, keep):
     if how not in ("mid", "sum", "updown"):
         return item.update(day=entry["day"], count=entry["rows"] if len(keep) == len(codes) else len(keep), each=told.get("each") or "只股票")
     some = frame if len(keep) == len(codes) else frame[frame[code].isin({codes[n] for n in keep})]
-    by = {d: v[np.isfinite(v)] for d, v in ((d, g.astype(float).to_numpy()) for d, g in some.groupby(date)[c]) if d in set(use)}
+    each = {d: dict(zip(g[code], g[c].astype(float).to_numpy().tolist())) for d, g in some.groupby(date)}
+    use = set(full if how == "updown" else _steady(days, each, how == "sum", bool(item.get("newest"))))
+    by = {d: v[np.isfinite(v)] for d, v in ((d, np.array(list(x.values()), dtype=float)) for d, x in each.items()) if d in use}
     item["series"] = [[d, float(f"{(np.sum if how == 'sum' else np.median)(v):.12g}")] for d, v in sorted(by.items()) if len(v)]
     if how == "updown":
         told["days"] = [[d, int((v > 0).sum()), int((v < 0).sum()), int((v == 0).sum())] for d, v in sorted(by.items())]

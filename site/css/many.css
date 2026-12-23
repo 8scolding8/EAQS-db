@@ -7,7 +7,7 @@
 /* 一句话右边：最近几天的中位数或合计；点开是每一天的数 */
 .tr1 { display: block; width: 100%; } .tr-h { display: flex; justify-content: space-between; font-size: 13px; color: var(--link); } .tr-h .ic { width: 13px; height: 13px; transition: transform .16s; } .tr-h .ic.up { transform: rotate(180deg); } .tr1 .sp { position: relative; display: block; inset: auto; height: 34px; margin: 7px 3px 5px 0; } .tr1 .sp.bars { display: flex; justify-content: space-between; } .tr1 .sp.bars i { flex: 0 1 26px; } .tr1 .sp path { stroke: var(--coast); stroke-width: 1.6; } .tr1 .sp > i { width: 6px; height: 6px; top: calc(var(--y) - 3px); } .tr1 .sp.bars > i { width: auto; } .tr-d { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); } .tr1:hover .tr-h { text-decoration: underline 1px var(--ink-3); text-underline-offset: .28em; }
 .days { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
-.g1 { font-size: 18px; line-height: 1.6; }
+.g1 { font-size: 18px; line-height: 1.6; } .said .mend { margin: 8px 0 10px; } .said .mend a { white-space: nowrap; }
 .notes { margin-top: 2px; color: var(--ink-2); line-height: 1.6; } .notes > span { margin-right: .8em; }   /* 几条说明连着排，不一条占一行：清单要尽早露出来 */
 
 /* 哪一天、哪个行业、找谁、再加一个数 */

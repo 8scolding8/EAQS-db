@@ -4,7 +4,7 @@
 import { el, icon, num, day, copy, download, announce, failure } from './ui.js'
 import { toCSV, isBusiness, text, asNumbers, fits } from './eaqs-data.js'
 import { loose } from './model.js'
-import { scale, when, signed, tone, written } from './figures.js'
+import { scale, when, signed, tone, written, zeroed } from './figures.js'
 import { itemHref, manyHref, tableHref, isStock } from './state.js'
 import { perStock, tidy } from './finder.js'
 
@@ -310,8 +310,10 @@ export function createSheet(state, meta, field, { mini = false, onPick = null, o
     if (kinds.size === 1) return [`${v.length > 1 && !lack ? '都是 ' : ''}${w(v[0])}`, gap]
     if (numeric(v[0]) && !word(f, v[0])) {
       if (PER_ROW[`${meta.id}.${c}`] || loose(f.unit)) return [`${num(v.length)} 条有数`, ['单位各行不同，不放在一起算', gap].filter(Boolean).join('，')]
-      const n = v.map(Number).sort((a, b) => a - b), mid = n.length % 2 ? n[n.length >> 1] : (n[n.length / 2 - 1] + n[n.length / 2]) / 2, range = `${w(n[0])} ～ ${w(n.at(-1))}`
-      return stocks ? [el('span', {}, el('i', {}, '中位数 '), w(mid)), [range, gap].filter(Boolean).join('，')] : [range, gap]
+      const nil = stocks && zeroed(f) ? v.filter(x => Number(x) === 0).length : 0, n = v.map(Number).filter(x => !nil || x !== 0).sort((a, b) => a - b)
+      if (!n.length) return ['都是 0', gap]
+      const mid = n.length % 2 ? n[n.length >> 1] : (n[n.length / 2 - 1] + n[n.length / 2]) / 2, range = `${w(n[0])} ～ ${w(n.at(-1))}`
+      return stocks ? [el('span', {}, el('i', {}, '中位数 '), w(mid)), [range, nil ? `${num(nil)} 条写的是 0，当成没有` : '', gap].filter(Boolean).join('，')] : [range, gap]
     }
     if (v.every(x => /^\d{8}$/.test(x)) && /date|_dt$/.test(c)) { const n = [...kinds.keys()].sort(); return [`${w(n[0])} ～ ${w(n.at(-1))}`, gap] }
     const [top, n] = [...kinds].sort((a, b) => b[1] - a[1])[0]

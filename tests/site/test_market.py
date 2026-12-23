@@ -71,12 +71,32 @@ class Market(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "没有 Node")
+def steady_cases():
+    """[(说的是什么, [每一天 {代码: 数，有行没有数的是 None}], 要不要加起来, 是不是财报, 该留下第几天)]"""
+    even = {f"c{n}": 10.0 for n in range(100)}
+    but = lambda *gone, **new: {k: v for k, v in {**even, **new}.items() if k not in gone}
+    big, blank = {**even, "big": 60.0}, {**even, "big": None}
+    return [
+        ("一只大的有行没有数，加起来会少 5.7%：2026-12-17 的 ETF 规模就是这样", [big, big, blank], True, False, [0, 1]),
+        ("同一天取中位数，不受影响", [big, big, blank], False, False, [0, 1, 2]),
+        ("少了的那天过去，又齐了", [big, blank, big, big], True, False, [0, 2, 3]),
+        ("停牌的连行都没有，占 2.4%：那天的成交额本来就没有它，照画", [{**even, "big": 25.0}] * 2 + [even], True, False, [0, 1, 2]),
+        ("财报没公布的连行都没有，占 2.4%：不画", [{**even, "big": 25.0}] * 2 + [even], True, True, [0, 1]),
+        ("只公布了一半", [even, even, dict(list(even.items())[:50])], False, True, [0, 1]),
+        ("行数一样，有数的只有八成", [even, even, {k: v if n < 80 else None for n, (k, v) in enumerate(even.items())}], False, False, [0, 1]),
+        ("连板那样每天换一批的名单，忽多忽少也是全的", [{f"d{d}n{n}": 2.0 for n in range(size)} for d, size in enumerate((10, 20, 18, 12, 15, 10, 7, 5, 8))], False, False, list(range(9))),
+        ("一只大的再也没有回来：连着 5 天以后，当它真的不在了", [big] + [blank] * 7, True, False, [0, 6, 7]),
+        ("几十年里越来越多，早年的不算没给全", [{f"c{n}": 1.0 for n in range(200 + 6 * d)} for d in range(60)], True, True, list(range(60))),
+        ("一天都没有", [], True, False, []),
+    ]
+
+
 class Page(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not (SITE / "market").is_dir():
             raise unittest.SkipTest("数据根里还没有「全部股票」的站点数据")
-        r = subprocess.run([NODE, str(HERE / "market.mjs"), str(SITE)], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        r = subprocess.run([NODE, str(HERE / "market.mjs"), str(SITE)], input=json.dumps([c[1:4] for c in steady_cases()]), capture_output=True, text=True, encoding="utf-8", timeout=60)
         assert r.returncode == 0, r.stderr[-2000:]
         cls.got = json.loads(r.stdout)
 
@@ -100,6 +120,14 @@ class Page(unittest.TestCase):
             m = json.loads(path.read_text("utf-8"))
             if "codes" not in m and len(m["day"]) == 8 and m["day"][4:] not in ("0331", "0630", "0930", "1231") and set(m["gone"]) - quoted:
                 self.assertIn(path.stem, self.got["rows"])
+
+    def test_whole_days(self):
+        """哪几天的数是齐的、能和别的天比：建站的（finder.py）和页面的（market.js）是同一条规矩，同一批例子两边都要对。"""
+        from eaqs_db.finder import _steady
+        for (name, days, total, report, want), page in zip(steady_cases(), self.got["steady"], strict=True):
+            with self.subTest(name):
+                by = {n: {k: math.nan if v is None else v for k, v in d.items()} for n, d in enumerate(days)}
+                self.assertEqual((_steady(list(by), by, total, report), page), (want, want))
 
     def test_names_of_the_gone(self):
         """那天有、今天没有的指数：名字和类别去指数名单里查，和代码取回来的一样；名单里也没有的才空着。"""

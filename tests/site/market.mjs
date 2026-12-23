@@ -1,7 +1,7 @@
 // tests/site/test_market.py 调用：在 Node 里跑「全部股票」的算法（site/js/market.js）。用法：node market.mjs <站点数据目录>
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createMarket, gist, edgesFor, splitter, readList, ROWS } from '../../site/js/market.js'
+import { createMarket, gist, edgesFor, splitter, readList, steady, ROWS } from '../../site/js/market.js'
 
 const get = f => JSON.parse(readFileSync(join(process.argv[2], f), 'utf8')), words = get('words.json')
 // 换到别的日子要读数据文件，这里给几行假的：同一家有两版的留后公告的，没有行的算停牌
@@ -20,6 +20,7 @@ console.log(JSON.stringify({
   group: ['AAA.CSI', 'BBB.CSI'].map(x => group.codes.indexOf(x)).map(i => [group.names[i], group.tags[i], group.cols.close[i]]), known: group.names[group.codes.indexOf(index)],
   cut: [cut([10, 20], [9.9, 10, 19.9, 20, -3], false), cut([-3, 0, 3], [-5, -3, -1, 0, 1, 3, 5], true), cut([-3, 0, 3], [-1, 1], true)],
   rows: Object.keys(ROWS),
+  steady: JSON.parse(readFileSync(0, 'utf8') || '[]').map(([days, total, report]) => steady(days.map(d => new Map(Object.entries(d))), { total, report })),
   edges: edgesFor(Array.from({ length: 101 }, (_, i) => i)), few: edgesFor([1, 2, 3]),
   even: gist([4, 1, null, 3, 2]),
   list: [readList('贵州茅台\n宁德时代', roster), readList('600519, sz300750；某某公司', roster), readList('600519.SH 300750.sz 600519', roster), readList('sz600519', roster), readList('万 科A', roster), readList('', roster)],

@@ -81,6 +81,30 @@ export function createMarket(state) {
   }
 }
 
+/**
+ * 哪几期到齐了，能和别的期比（返回第几期）。days 按先后排好，每期是 Map(代码 → 数，有行没有数的是 null)。
+ * 看的是有数的个数，不是行数：不到前后几期平常九成的不算。要加起来的（total），再看少掉的那些上一期占多少：
+ * 有行没有数的到 1%（财报没公布的连行都没有，也算在这里），连行都没有的到 3%，也不算。连着 5 期都少的，当它们是真的不在了。
+ * 连板、龙虎榜这类名单每天都换一批，本来就忽多忽少，全都算。eaqs_db/finder.py 的 _steady 是同一条规矩，两边要一起改。
+ */
+export function steady(days, { total = false, report = false } = {}) {
+  const all = days.map((_, i) => i), have = days.map(m => { const o = new Map(); for (const [k, v] of m) if (v !== null && v !== undefined) o.set(k, v); return o })
+  const half = l => { const s = [...l].sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 }, late = have.slice(-12), seen = new Set(late.flatMap(m => [...m.keys()]))
+  if (!days.length || seen.size > 2 * half(late.map(m => m.size))) return all
+  let last = null, away = 0
+  return all.filter(i => {
+    let ok = have[i].size >= half(have.slice(Math.max(0, i - 5), i + 6).map(m => m.size)) * .9
+    if (ok && total && last) {
+      let whole = 0, blank = 0, none = 0
+      for (const [k, v] of last) { const a = Math.abs(v); whole += a; if (!have[i].has(k)) { none += a; if (report || days[i].has(k)) blank += a } }
+      ok = blank <= whole * .01 && none <= whole * .03 || away >= 5
+      away = ok ? 0 : away + 1
+    }
+    if (ok) last = have[i]
+    return ok
+  })
+}
+
 /** 一列数里有数的几个、正中间的那个、加起来是多少、几个涨几个跌。 */
 export function gist(values) {
   const v = values.filter(x => x !== null && x !== undefined).sort((a, b) => a - b), n = v.length, at = p => { const i = (n - 1) * p, a = Math.floor(i); return v[a] + (v[Math.min(n - 1, a + 1)] - v[a]) * (i - a) }

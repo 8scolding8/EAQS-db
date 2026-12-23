@@ -2,8 +2,8 @@
 // 试运行和页面给的 Python 用同一组参数，取到的数逐值相同。
 import { MAX_ROWS, MAX_BYTES, toCSV, text, normalizeDate, isBusiness, asNumbers } from '../eaqs-data.js'
 import { el, icon, levelPill, rolePill, tip, num, bytes, utc, day, skeleton, failure, copy, download, announce, keepFocus, nextFrame } from '../ui.js'
-import { gist } from '../market.js'
-import { scale, written } from '../figures.js'
+import { gist, steady } from '../market.js'
+import { scale, written, zeroed } from '../figures.js'
 import { model, verdict, reasons, zeroNote, stateOf, unitText, loose, STATES, STATE_HINTS, FREQ } from '../model.js'
 import * as snip from '../snippets.js'
 import { draw, loadECharts, numericColumns, toNumber, MAX_LINES, SERIES, DASHES } from '../chart.js'
@@ -707,7 +707,8 @@ export class Trial {
    * 同一个代码一天有好几行的（每个营业部一行），也只数条数。
    */
   manner(field, stocks) {
-    const more = (this.shape.key ?? []).filter(k => k !== this.shape.date && k !== this.shape.code && k !== 'update_flag' && !(this.newest ?? []).includes(k))
+    // 三张报表的主键里还有公告日、报表类型：清单里登记了怎么挑最后公告的那一行（newest），挑完就是一家一行
+    const more = this.newest ? [] : (this.shape.key ?? []).filter(k => k !== this.shape.date && k !== this.shape.code && k !== 'update_flag')
     if (more.length) return 'count'
     const known = this.known?.(field)
     if (known) return { mid: 'mid', updown: 'mid', top: 'mid', sum: 'sum' }[known.all.middle] ?? (stocks ? 'mid' : 'count')
@@ -733,16 +734,20 @@ export class Trial {
       const how = this.manner(field, stocks), listed = stocks && how !== 'count' ? await this.roster?.() : null, days = new Map()   // 个股的只算在市的 A 股，和「全部股票」那一页是同一批
       for (const x of r.rows) {
         if (listed && !listed.has(x[ci])) continue
-        const day1 = days.get(x[di]) ?? days.set(x[di], how === 'count' ? { n: 0 } : new Map()).get(x[di])
-        if (how === 'count') { day1.n++; continue }
+        const day1 = days.get(x[di]) ?? days.set(x[di], how === 'count' ? { n: 0, who: new Set() } : new Map()).get(x[di])
+        if (how === 'count') { day1.n++; day1.who.add(x[ci]); continue }
         const old = day1.get(x[ci])
         if (old && by.length) { const i = by.findIndex(j => String(x[j] ?? '') !== String(old[j] ?? '')); if (i >= 0 && String(x[by[i]] ?? '') < String(old[by[i]] ?? '')) continue }
         day1.set(x[ci], x)
       }
-      const sizes = [...days.values()].map(d => d.size ?? d.n).sort((a, b) => a - b), usual = sizes.length % 2 ? sizes[sizes.length >> 1] : (sizes[sizes.length / 2 - 1] + sizes[sizes.length / 2]) / 2
-      const list = [...days].sort((a, b) => (a[0] < b[0] ? -1 : 1)), full = how === 'count' ? list : list.filter(([, d]) => d.size >= usual * .9)   // 刚公布一半的那一期不画：和首页同一条规矩
-      const rows = full.map(([d, m]) => (how === 'count' ? { d, n: m.n } : { d, ...gist([...m.values()].map(x => toNumber(x[fi]))) })).filter(x => x.n)
-      return { how, stocks, rowsOnly: how === 'count' && this.meta.fields.every(f => this.manner(f.field, stocks) === 'count'), rows: rows.slice(-(s.kind === 'report' ? 12 : one ? 60 : rows.length)), short: list.length - full.length }
+      const list = [...days].sort((a, b) => (a[0] < b[0] ? -1 : 1)), zero = zeroed(this.meta.fields.find(f => f.field === field)), number = x => { const v = toNumber(x[fi]); return zero && v === 0 ? null : v }
+      const read = how === 'count' ? list : list.map(([d, m]) => [d, new Map([...m].map(([k, x]) => [k, number(x)]))])
+      // 数还不全的那一期不画（刚公布一半，或者有一批有行没有数）：和首页同一条规矩
+      const kept = how === 'count' ? null : new Set(steady(read.map(x => x[1]), { total: how === 'sum', report: s.kind === 'report' }))
+      const rows = read.filter((_, i) => !kept || kept.has(i)).map(([d, m]) => (how === 'count' ? { d, n: m.n } : { d, ...gist([...m.values()]) })).filter(x => x.n)
+      // 只数条数的照画，最近一期比上一期少了一成的说一声；每天换一批的名单不说
+      const [a, b] = read.slice(-2).map(x => x[1]), less = how === 'count' && b && a.who.size && [...a.who].filter(c => b.who.has(c)).length > a.who.size / 2 && b.n < a.n * .95 ? a.n - b.n : 0
+      return { how, stocks, zero, less, rowsOnly: how === 'count' && this.meta.fields.every(f => this.manner(f.field, stocks) === 'count'), rows: rows.slice(-(s.kind === 'report' ? 12 : one ? 60 : rows.length)), short: kept ? read.filter((_, i) => !kept.has(i)).map(x => x[0]) : [] }
     }
   }
 
@@ -932,6 +937,9 @@ export class Trial {
     st.code = null; st.kline = false
     if (!valid.length) return empty('这几列里没有数字，画不了图。')
     if (!valid.includes(st.field)) st.field = valid.includes(s.chart?.field) ? s.chart.field : valid[0]
+    // 来源整列都没有给的（柜台债的收益率）：先画有数的那一列；人自己挑了它，再说这一列是空的
+    const r = this.result, full = f => { const i = r.columns.indexOf(f); return r.rows.some(x => x[i] !== null && x[i] !== undefined && x[i] !== '') }
+    if (!keep && r?.rows.length && !full(st.field)) st.field = valid.find(full) ?? st.field
     const same = keep && this.ctl && this.ctl.parentNode === box && this.ctlTag === 'every'
     if (same) this.syncControls()
     else { box.replaceChildren(this.chartControls(d, valid, null, false, false), el('p', { class: 'muted small' }, '正在读…')); this.ctlTag = 'every' }
@@ -939,13 +947,13 @@ export class Trial {
     let got
     try { got = await this.overall(st.field) } catch (err) { if (turn === this.turnOf && box.isConnected) put(failure(`走势没有读到：${err.message}`, () => this.renderChart())); return }
     if (turn !== this.turnOf || !box.isConnected) return
-    const { how, rows, stocks, short } = got, f = this.meta.fields.find(x => x.field === st.field), name = label(f) || st.field, unit1 = s.kind === 'report' ? '期' : '天', who = stocks && how !== 'count' ? '全部股票' : '全部代码'
-    if (!rows.length) return put(el('div', { class: 'empty' }, el('p', {}, '这一段没有可画的点。')))
+    const { how, rows, stocks, short, zero, less } = got, f = this.meta.fields.find(x => x.field === st.field), name = label(f) || st.field, unit1 = s.kind === 'report' ? '期' : '天', who = stocks && how !== 'count' ? '全部股票' : '全部代码'
+    if (!rows.length) return put(el('div', { class: 'empty' }, el('p', {}, r?.rows.length && !full(st.field) ? `「${name}」这一列来源没有给数，都是空的。换一列看。` : '这一段没有可画的点。')))
     const item = { unit: f?.unit, name, field: st.field, theme: this.theme }, v = rows.map(x => (how === 'sum' ? x.sum : how === 'mid' ? x.mid : x.n)), k = how === 'count' ? { f: num, u: '条', k: 1 } : scale(item, v.at(-1), v), n = x => +(x * k.k).toPrecision(12), say = x => how === 'count' ? `${num(x)} 条` : `${written(item, { ...k, f: y => k.f(y / k.k) }, x)}${k.u ? `${k.u === '%' ? '' : ' '}${k.u}` : ''}`
     const labels = rows.map(x => snip.showDate(s.date_kind, x.d)), word = { mid: '中位数', sum: '合计', count: '条数' }[how], few = rows.length < 4
     const spec = how === 'mid' ? { kind: 'band', labels, series: [{ name: word, data: v.map(n) }], low: rows.map(x => n(x.q1)), high: rows.map(x => n(x.q3)), say } : { kind: how === 'sum' ? 'line' : 'count', labels, series: [{ name: word, data: v.map(n) }] }
-    const summary = `${how === 'count' ? '这张表' : `${name}：${who}`}每${unit1}的${word}，${labels[0]} 至 ${labels.at(-1)}，${num(rows.length)} ${unit1}，最新 ${say(n(v.at(-1)))}${how === 'mid' ? `；淡色是中间一半，最新 ${say(spec.low.at(-1))} ～ ${say(spec.high.at(-1))}` : ''}${short ? `；另有 ${num(short)} ${unit1}还没有公布全，没画` : ''}`
-    const note = how === 'count' ? `${(s.key ?? []).length > 2 ? '一个代码一天有好几行' : '一行一个单位，放在一起取中间没有意思'}，所以画的是条数。` : '', hint1 = `${note}要看单独一个怎么走：点上面表里的一行，或者在「代码」里填。`
+    const summary = `${how === 'count' ? '这张表' : `${name}：${who}`}每${unit1}的${word}，${labels[0]} 至 ${labels.at(-1)}，${num(rows.length)} ${unit1}，最新 ${say(n(v.at(-1)))}${how === 'mid' ? `；淡色是中间一半，最新 ${say(spec.low.at(-1))} ～ ${say(spec.high.at(-1))}` : ''}${zero ? '；写 0 的当成没有，没算进去' : ''}${less ? `；比上一${unit1}少 ${num(less)} 条，可能还没有给全` : ''}${short.length ? `；${short.length > 3 ? `另有 ${num(short.length)} ${unit1}` : short.map(d => snip.showDate(s.date_kind, d)).join('、')} 有一批还没有数，没画` : ''}`
+    const note = how === 'count' ? `${(s.key ?? []).length > 2 ? `一个代码一${unit1}有好几行` : '一行一个单位，放在一起取中间没有意思'}，所以画的是条数。` : '', hint1 = `${note}要看单独一个怎么走：点上面表里的一行，或者在「代码」里填。`
     box.classList.toggle('few', few)
     for (const x of controls.querySelectorAll('.seg, [data-focus="reset"]')) x.hidden = few
     controls.querySelector('.fld').hidden = got.rowsOnly   // 只数条数的表，换哪一列都一样，不放挑列的框
