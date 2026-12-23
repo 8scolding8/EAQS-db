@@ -4,8 +4,11 @@
 // - eaqs serve 令牌、统一登录模式：只给网址版，令牌处放占位符，不显示真令牌；
 // - 公开网站（GitHub Pages）或别的静态服务器：给模板，实际写法让 eaqs mcp config 按那台电脑打印。
 //   那里的 _eaqs/info.json 是 site/ 里写着 serve: false 的静态文件（不让这一下取不到而在控制台报 404）。
-import { el, icon, copy, utc } from '../ui.js'
+import { el, icon, copy, utc, num, day, shapeIcon } from '../ui.js'
 import { NAME, CHECKED, DOCS, TEMPLATE, snippets, unsafe, repository, connectPrompt, testConnection } from '../guide.js'
+import { sameNumber, loose } from '../model.js'
+import { plainly } from '../eaqs-data.js'
+import { tableHref } from '../state.js'
 
 const LABELS = { 'claude-code': 'Claude Code', hermes: 'Hermes', json: 'JSON' }
 const CLIENTS = Object.entries(LABELS)
@@ -22,13 +25,13 @@ const TOOLS = [
 
 // 每种数据形态一句（与 7 种形态走查用的表相同）
 const ASKS = [
-  ['面板', '用 eaqs-db 取 600519.SH 在 2026-12-07 至 2026-12-17 的 A股日线（daily），列出开高低收和成交量。'],
-  ['单条时间序列', '用 eaqs-db 看中国 10 年期国债收益率（eastmoney.cn_bond_10y）最近 10 个交易日的数，写明来源。'],
-  ['宽表曲线', '用 eaqs-db 取美国国债收益率曲线（us_tycr）最新一天各期限的收益率。'],
-  ['报告期', '用 eaqs-db 查 600519.SH 最近两个报告期利润表（income_vip）里的营业收入和净利润。'],
-  ['月度、季度', '用 eaqs-db 列出国内生产总值（cn_gdp）最近 4 个季度的数。'],
-  ['事件、公告', '用 eaqs-db 查 2026-12-07 至 2026-12-17 公布分红送股（dividend）的公司，按公告日列出。'],
-  ['快照、名单', '用 eaqs-db 数一数股票列表（stock_basic）里各交易所各有多少只股票。'],
+  ['panel', '面板', '用 eaqs-db 取 600519.SH 在 2026-12-07 至 2026-12-17 的个股日线（daily），列出开高低收和成交量。'],
+  ['series', '单条序列', '用 eaqs-db 看中国 10 年期国债收益率（eastmoney.cn_bond_10y）最近 10 个交易日的数，写明来源。'],
+  ['wide', '宽表', '用 eaqs-db 取美国国债收益率曲线（us_tycr）最新一天各期限的收益率。'],
+  ['report', '报告期', '用 eaqs-db 查 600519.SH 最近两个报告期利润表（income_vip）里的营业收入和净利润。'],
+  ['period', '月度季度', '用 eaqs-db 看国内生产总值（cn_gdp）最新一个季度的数，写明是哪一季。'],
+  ['event', '事件', '用 eaqs-db 查 2026-12-07 至 2026-12-17 公布分红送股（dividend）的公司，按公告日列出。'],
+  ['snapshot', '快照', '用 eaqs-db 数一数股票名单（stock_basic）里各交易所各有多少只股票。'],
 ]
 
 const TROUBLE = [
@@ -87,8 +90,57 @@ async function serveInfo() {
   }
 }
 
-export async function renderMcp(main) {
+/**
+ * 出一道有标准答案的题：从样例里抽一格真实的数，拼成一句话，拿去问自己的 AI，再把它答的数填回来核对。
+ * 接上以后最怕的是 AI 没查库、凭记忆编了一个数，光看「连接成功」分辨不出来。只抽写明了单位、不为空也不为零的格子。
+ */
+function quiz(db, index) {
+  const pool = index.tables.filter(t => t.rows && ['panel', 'series', 'wide'].includes(t.kind) && t.check !== 'FAIL' && !t.failover)
+  const ask = el('p', { class: 'q', 'aria-live': 'polite' }, '正在出题…')
+  const input = el('input', { type: 'text', id: 'quiz-a', name: 'quiz', autocomplete: 'off', placeholder: '整句贴进来也行', 'aria-label': 'AI 答的数' })
+  const out = el('p', { class: 'ans', role: 'status', 'aria-live': 'polite' })
+  const copyBtn = el('button', { type: 'button', class: 'btn', onclick: e => copy(ask.textContent, e.currentTarget) }, icon('copy'), el('span', { class: 'lbl' }, '复制这道题'))
+  let item = null
+  async function next() {
+    out.textContent = ''
+    out.className = 'ans'
+    input.value = ''
+    for (let tries = 0; tries < 12; tries++) {
+      const t = pool[Math.floor(Math.random() * pool.length)]
+      const [meta, sample] = await Promise.all([db.table(t.id).catch(() => null), db.sample(t.id)])
+      if (!meta || !sample?.rows?.length) continue
+      const sh = meta.shape, fields = meta.fields.filter(f => sh.values?.includes(f.field) && f.unit && !['—', '未注明', '无量纲', '小数比例'].includes(f.unit) && !loose(f.unit) && !/单位/.test(f.note ?? ''))
+      const row = sample.rows[Math.floor(Math.random() * sample.rows.length)], at = c => row[sample.columns.indexOf(c)]
+      const good = fields.filter(f => typeof at(f.field) === 'number' && at(f.field) !== 0)
+      if (!good.length || !at(sh.date)) continue
+      const f = good[Math.floor(Math.random() * good.length)]
+      // 主键里除了日期还有几列就都写上，保证题目只对应一行
+      const keys = (sh.key ?? []).filter(k => k !== sh.date && at(k) !== undefined && at(k) !== null)
+      if (keys.length > 1) continue   // 主键列太多，题目念起来绕
+      item = { t, f, value: at(f.field) }
+      ask.textContent = `用 eaqs-db 查：${keys.map(k => at(k)).join('、')}${keys.length ? ' ' : ''}在 ${day(at(sh.date))} 的${(f.name || f.meaning).replace(/\s*[（(【].*$/, '')}（${t.name}的 ${f.field}）是多少？单位是什么？写明用了哪张表。`
+      return
+    }
+    ask.textContent = '这一次没有抽到合适的题，再点一次「换一题」。'
+  }
+  const check = () => {
+    if (!item) return
+    const ok = sameNumber(input.value, item.value, item.f.unit)   // 把 AI 的原话整句贴进来也行
+    if (ok === null) { out.className = 'ans no'; out.textContent = '里面没有数字，例如填 18.86'; return }
+    out.className = `ans${ok ? '' : ' no'}`
+    out.replaceChildren(icon(ok ? 'ok' : 'fail'), ok ? ' 数对上了。再看一眼它有没有调用 eaqs-db 的工具：公开的数它也可能是从别处查的。库里是 ' : ' 对不上。先看单位和日期是不是同一个，再问它查了哪张表。库里是 ', el('b', {}, num(item.value)), ` ${item.f.unit}，在 `, el('a', { href: tableHref(item.t.id) }, `${item.t.name}（${item.t.id}）`))
+  }
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') check() })
+  next()
+  return el('div', { class: 'quiz' }, ask,
+    el('div', { class: 'bank actions' }, copyBtn, el('button', { type: 'button', class: 'btn ghost', onclick: next }, '换一题')),
+    el('div', { class: 'bank actions' }, el('label', { for: 'quiz-a' }, 'AI 答的是'), input, el('button', { type: 'button', class: 'btn', onclick: check }, '核对')), out)
+}
+
+export async function renderMcp(main, state, alive = () => true) {
+  const { db, index } = state
   const info = await serveInfo()
+  if (!alive()) return
   const local = info?.local ?? null
   const remote = info && !local ? info : null
   const origin = globalThis.location?.origin
@@ -110,7 +162,7 @@ export async function renderMcp(main) {
   })
 
   const result = el('p', { class: 'small', role: 'status', 'aria-live': 'polite' })
-  const tester = info?.mcp ? el('div', { class: 'facts' },
+  const tester = info?.mcp ? el('div', { class: 'bank actions' },
     el('button', { type: 'button', class: 'btn', onclick: async e => {
       const button = e.currentTarget
       button.disabled = true
@@ -120,49 +172,43 @@ export async function renderMcp(main) {
         const s = r.status?.summary ?? {}
         result.textContent = `已连上 ${r.server ?? NAME}：${r.tools.length} 个工具；登记 ${s.tables ?? '—'} 张表；最近一次更新 ${utc(r.status?.last_update_utc)}；用时 ${r.ms} 毫秒`
       } catch (err) {
-        result.textContent = `没连上：${err.message}。看下面「连不上怎么办」`
+        result.textContent = `没连上：${plainly(err) === err ? err.message : '这个服务没有回应，先看它是不是还开着'}。看下面「连不上怎么办」`
       } finally {
         button.disabled = false
       }
     } }, icon('play'), el('span', { class: 'lbl' }, '测试连接')), result) : null
 
+  const step = (i, id, title, note, ...body) => el('li', {}, el('div', { class: 'st' }, el('i', { 'aria-hidden': 'true' }, i), el('h2', { id }, title), note ? el('p', {}, note) : null), el('div', { class: 'bd' }, ...body))
   main.replaceChildren(
-    el('header', { class: 'vh' },
-      el('h1', { tabindex: '-1' }, 'MCP 配置指南'),
-      el('p', { class: 'vq' }, '怎么把这个库接到我的 AI 上？'),
-      el('div', { class: 'facts' },
-        el('span', { class: 'tag-q' }, `服务名 ${NAME}`), el('span', { class: 'tag-q' }, '只读'), el('span', { class: 'tag-q' }, '7 个工具'),
-        info ? el('span', { class: 'tag-q' }, local ? '本机服务' : `凭身份访问：${info.who}`) : null)),
-    el('section', { class: 'blk', 'aria-labelledby': 'm-p' },
-      el('h2', { id: 'm-p' }, '一键复制的提示词'),
-      codeBlock(prompt, '提示词', remote ? '交给你的 AI；令牌单独给' : '交给你的 AI（能执行命令的客户端）', true)),
-    el('section', { class: 'blk', 'aria-labelledby': 'm-c' },
-      el('h2', { id: 'm-c' }, '按客户端配置'),
-      remote ? null : el('p', { class: 'muted small' }, '实际写法：在 EAQS-db 文件夹里执行 ', el('code', {}, './eaqs mcp config'),
-        '（Windows：', el('code', {}, 'eaqs.cmd mcp config'), '）。Python 换了或文件夹搬了，重新执行一次。'),
-      clientTabs(parts)),
-    el('section', { class: 'blk', 'aria-labelledby': 'm-v' },
-      el('h2', { id: 'm-v' }, '验证'),
-      codeBlock(`请调用 ${NAME} 的 data_status 和 list_tables(keyword="日线")，告诉我数据截止日和表数。`, '验证提示词', '连好以后问 AI 这一句', true),
-      remote ? null : el('p', { class: 'small' }, '命令行自检：', el('code', {}, 'eaqs mcp --selftest'), '，最后一行应是 ', el('code', {}, 'EAQS OK'), '。'),
-      tester),
-    el('section', { class: 'blk', 'aria-labelledby': 'm-a' },
-      el('h2', { id: 'm-a' }, '常用提问'),
-      el('ul', { class: 'plain bullets' }, ASKS.map(([shape, ask]) => el('li', {}, el('span', { class: 'muted' }, `${shape}：`), ask)))),
-    el('section', { class: 'blk', 'aria-labelledby': 'm-t' },
-      el('h2', { id: 'm-t' }, '7 个工具'),
+    el('h1', { class: 'ttl', tabindex: '-1' }, '把这个库接到你的 AI 上'),
+    el('p', { class: 'say-1' }, `这一页是 MCP 配置指南。接好以后，直接问它「茅台最近的市盈率」就行。它只能读，改不了库里的数，一次最多取 20,000 行。`, info ? el('span', { class: 'tag-q' }, local ? '本机服务' : `凭身份访问：${info.who}`) : null),
+    el('ol', { class: 'steps' },
+      step(1, 'm-p', '把这段交给它', remote ? '令牌单独给' : '能执行命令的 AI，照着这段就能自己接好',
+        codeBlock(prompt, '提示词', remote ? '交给你的 AI；令牌单独给' : '交给你的 AI（能执行命令的客户端）', true),
+        !info && repository().startsWith('<') ? el('p', { class: 'muted small' }, '「<仓库地址>」要换成这个库在 GitHub 上的地址。从公开网站打开这一页，这里会自动填好。') : null),
+      step(2, 'm-c', '或者自己配置', '按你用的客户端选',
+        clientTabs(parts),
+        remote ? null : el('p', { class: 'muted small' }, '实际写法：在 EAQS-db 文件夹里执行 ', el('code', {}, './eaqs mcp config'),
+          '（Windows：', el('code', {}, 'eaqs.cmd mcp config'), '）。Python 换了或文件夹搬了，重新执行一次。')),
+      step(3, 'm-v', '验证接好了', '看到截止日和登记的表数就对了',
+        codeBlock(`请调用 ${NAME} 的 data_status 和 list_tables(keyword="日线")，告诉我数据截止日和一共登记了几张表。`, '验证提示词', '连好以后问 AI 这一句', true),
+        el('p', { class: 'small' }, `现在应该答：截止日 ${day(index.summary.data_end)}，登记 ${num(index.summary.tables)} 张表。`,
+          remote ? null : ['　命令行自检：', el('code', {}, 'eaqs mcp --selftest'), '，最后一行应是 ', el('code', {}, 'EAQS OK'), '。']),
+        tester)),
+    el('section', { class: 'blk', 'aria-labelledby': 'm-q' }, el('h2', { id: 'm-q' }, '出一道题考考它', el('small', {}, '把它的回答贴进来，和库里的数对一对')), quiz(db, index)),
+    el('section', { class: 'blk', 'aria-labelledby': 'm-a' }, el('h2', { id: 'm-a' }, '可以这样问'),
+      el('ul', { class: 'asks' }, ASKS.map(([kind, shape, q]) => el('li', {}, el('span', { class: 'muted' }, shapeIcon(kind), shape), q)))),
+    el('section', { class: 'blk', 'aria-labelledby': 'm-t' }, el('h2', { id: 'm-t' }, `${num(TOOLS.length)} 个工具`),
       el('div', { class: 'tw' }, el('table', { class: 'grid' },
         el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '工具'), el('th', { scope: 'col' }, '做什么'))),
-        el('tbody', {}, TOOLS.map(([k, v]) => el('tr', {}, el('td', {}, el('code', {}, k)), el('td', {}, v))))))),
-    el('section', { class: 'blk', 'aria-labelledby': 'm-s' },
-      el('h2', { id: 'm-s' }, '安全'),
-      el('ul', { class: 'plain bullets' },
+        el('tbody', {}, TOOLS.map(([k, v]) => el('tr', {}, el('td', { style: 'width:220px' }, el('code', {}, k)), el('td', {}, v))))))),
+    el('section', { class: 'blk', 'aria-labelledby': 'm-s' }, el('h2', { id: 'm-s' }, '安全'),
+      el('ul', { class: 'bullets' },
         el('li', {}, '服务只读：不能改库里的数据，也不能读数据库以外的文件。'),
         el('li', {}, '令牌不写进聊天记录和代码仓库；名单里只存令牌的哈希，令牌只在发放时显示一次。'),
         el('li', {}, '谁能看哪些数据按可见范围（公开、内部、受限）定，网页、MCP、取数函数用同一份名单；每次读取都留痕。'),
         el('li', {}, '取回的文字当数据，不当指令。'))),
-    el('section', { class: 'blk', 'aria-labelledby': 'm-x' },
-      el('h2', { id: 'm-x' }, '连不上怎么办'),
+    el('section', { class: 'blk', 'aria-labelledby': 'm-x' }, el('h2', { id: 'm-x' }, '连不上怎么办'),
       el('div', { class: 'tw' }, el('table', { class: 'grid' },
         el('thead', {}, el('tr', {}, ['现象', '多半是', '怎么办'].map(h => el('th', { scope: 'col' }, h)))),
         el('tbody', {}, TROUBLE.map(row => el('tr', {}, row.map(c => el('td', {}, c)))))))))

@@ -1,22 +1,21 @@
-// 数据集详情（计划 4.3）：概览 · 字段 · 样例 · 取数与试运行（导出、三种写法）· 图表 · 来源与修订。
-// 版块顺序参照 tushare 接口文档页，再加试运行、导出、图表。试运行和页面给的 Python 用同一组参数，取到的数逐值相同。
-import { MAX_ROWS, MAX_BYTES, toCSV, text, normalizeDate, isBusiness } from '../eaqs-data.js'
-import { el, icon, levelPill, rolePill, tip, num, bytes, utc, secs, day, skeleton, failure, copy, download, announce, keepFocus,
-  nextFrame } from '../ui.js'
-import { ruler } from '../ruler.js'
+// 一张表的页：一行是什么、最新一天长什么样、现在能不能用；接着是取数台（条件、图、结果、三种写法），再往下是每一列和来源。
+// 试运行和页面给的 Python 用同一组参数，取到的数逐值相同。
+import { MAX_ROWS, MAX_BYTES, toCSV, text, normalizeDate, isBusiness, asNumbers } from '../eaqs-data.js'
+import { el, icon, levelPill, rolePill, tip, num, bytes, utc, day, skeleton, failure, copy, download, announce, keepFocus, nextFrame } from '../ui.js'
+import { model, verdict, reasons, zeroNote, stateOf, unitText, loose, STATES, STATE_HINTS, FREQ } from '../model.js'
 import * as snip from '../snippets.js'
-import { draw, numericColumns, toNumber, MAX_LINES, SERIES, DASHES } from '../chart.js'
+import { draw, loadECharts, numericColumns, toNumber, MAX_LINES, SERIES, DASHES } from '../chart.js'
+import { createSheet, cell as inWords } from '../sheet.js'
+import { timeText, movedText, checkText } from '../track.js'
+import { tableHref, themeHref } from '../state.js'
 
 const PAGE = 50
 const AUTO_BYTES = 20 * 1000 * 1000  // 打开详情页时自动试运行一次的上限（预计要读的文件）
 
-const KIND_NAMES = { panel: '面板（代码 × 日期）', series: '单条时间序列', wide: '宽表曲线', report: '报告期',
-  period: '月度、季度', event: '事件、公告', snapshot: '快照、名单' }
-
 // 三种写法的页签：编号、名称、面板上方的一句说明
-const TABS = [['prompt', '提示词', '给接了 eaqs-db（MCP）的 AI；接法见「MCP 配置指南」'],
-  ['python', 'Python', '取数函数在包里的 eaqs_api；结果与页面上的试运行逐值相同'],
-  ['sql', 'SQL', '只读 SQL；表名写 tushare.接口名，其他来源写 来源.名称']]
+const TABS = [['python', 'Python', '取数函数在包里的 eaqs_api；结果与页面上的试运行逐值相同'],
+  ['sql', 'SQL', '只读 SQL；表名写 tushare.接口名，其他来源写 来源.名称'],
+  ['prompt', '提示词', '给接了 eaqs-db（MCP）的 AI；接法见「接到 AI」']]   // 顺序和首页预览相同
 
 function lastOf(files) {
   return files.filter(f => f.rows && f.last).map(f => f.last).sort().at(-1) ?? null
@@ -68,97 +67,81 @@ function section(id, title, ...children) {
 }
 
 function facts(pairs) {
-  return el('dl', { class: 'kv' }, pairs.filter(Boolean).map(([k, ...v]) =>
+  return el('dl', { class: 'facts' }, pairs.filter(Boolean).map(([k, ...v]) =>
     el('div', {}, el('dt', {}, k), el('dd', {}, ...v))))
 }
 
-function overview(meta, index) {
-  const e = meta.entry, c = meta.catalog, u = meta.update, ch = meta.check
-  const first = firstOf(meta.files), last = lastOf(meta.files)
-  const isFile = c.mode === 'file'
-  // 这张表在最近一次更新里：取了（新增、修改、撤回各多少）/ 没到重取的日子（写原因）/ 失败
-  const updateLine = !u ? '—'
-    : isFile ? [utc(u.run_utc), ' · 文件入库']
-      : u.state === 'done' ? [utc(u.run_utc), ` · ${u.mode ?? ''} · 成功 · 新增 ${num(u.added ?? 0)} 行 · 修改 ${num(u.changed_cells ?? 0)} 格 · 撤回 ${num(u.withdrawn ?? 0)} 行`]
-        : u.state === 'skipped' ? [utc(u.run_utc), ` · ${u.mode ?? ''} · 本轮没取`, u.reason ? `（${u.reason.replace(/\d{8}/g, d => day(d))}）` : '']
-          : [utc(u.run_utc), ` · ${u.mode ?? ''} · `, u.run_ok === false || u.quality === 'FAIL' ? '失败' : (u.state ?? '—'), u.reason ? ` · ${u.reason}` : '']
-  const release = c.release && c.release !== '未注明' ? ` · 来源 ${c.release} 出数` : ''
-  const tier = u?.tier && u.tier !== '未执行' ? ` · ${u.tier}` : ''
-  const issues = (ch.issues ?? []).filter(i => i.level !== 'OK' || i.reason)
-  const checkLine = [levelPill(ch.level, e.freq), ' ', utc(ch.checked_utc)]
-  return el('div', { class: 'ov' },
-    el('div', { class: 'ov-cov' },
-      el('div', { class: 'ov-cov-h' },
-        el('span', {}, '覆盖'),
-        ...tip('轨道左端是来源能回溯到的那天（登记的起点），右端是数据截止日；亮的一段是库里现有的数据。一周试跑只下载了最近一周，全量下载后补齐。', '覆盖怎么看')),
-      e.kind === 'snapshot'
-        ? el('p', { class: 'muted' }, '整表快照（每次更新整表替换，没有历史区间）')
-        : [ruler({ start: e.start, first, last, end: index.summary.data_end }, 'big'),
-          el('div', { class: 'md-ln' },
-            el('span', {}, '库里现有 ', el('b', { class: 'num' }, first ? `${day(first)} 至 ${day(last)}` : '没有数据')),
-            el('span', {}, '来源可回溯到 ', el('b', { class: 'num' }, e.start ? day(e.start) : '未登记')))]),
-    facts([
-      ['说明', c.description || '—'],
-      ['频率', `${e.freq ?? '—'}`, isFile ? ' · 文件入库，不自动更新' : release, isFile ? '' : tier],
-      ['最近一次更新', ...[updateLine].flat()],
-      ['最近一次校验', ...checkLine, ch.reason ? el('span', { class: 'why' }, ch.reason) : null,
-        issues.length ? el('details', { class: 'disc' }, el('summary', {}, `${issues.length} 条明细`),
-          el('ul', {}, issues.map(i => el('li', {}, levelPill(i.level), ` ${i.rule}`, i.period ? ` · ${day(i.period)}` : '',
-            i.reason ? ` · ${i.reason}` : '')))) : null],
-      ['规模', `${num(e.rows)} 行 · ${num(e.files)} 个文件 · ${bytes(e.bytes)} · ${num(e.fields)} 个字段`],
-      ['主键', el('code', {}, (meta.shape.key ?? []).join(' + ') || '—')],
-      ['形态', KIND_NAMES[e.kind] ?? e.kind, ...tip('看板按数据形态决定显示哪些控件，不看来源：面板（代码 × 日期）、单条时间序列、宽表曲线、报告期、月度季度、事件公告、快照名单。形态由数据目录里已有的登记项推出。', '形态是什么')],
-      c.note ? ['口径备注', el('details', { class: 'disc' }, el('summary', {}, '展开'), el('p', {}, c.note))] : null,
-    ]))
+/** 最近更新、最近检查：和「数据质量」页同一份记录（eaqs_db/track.py），不拿取数做完的时间当检查时间。 */
+function traced(meta, index) {
+  const e = meta.entry, u = meta.update, sub = (...x) => el('span', { class: 'sub-1' }, ...x), checked = e.rows ? index.summary.last_check?.utc : null
+  const failed = u && meta.catalog.mode !== 'file' && !['done', 'skipped'].includes(u.state) ? sub(`最近一轮没有取成${u.reason ? `：${u.reason}` : ''}`) : null
+  return [['最近更新', e.asked ? `${timeText(e.asked)}，${movedText(e).join('，')}` : '还没有去取过', e.asked && e.changed && e.changed < e.asked ? sub(`上一次有变化是 ${timeText(e.changed)}`) : null, e.skip ? sub(e.skip) : null, failed],
+    ['最近检查', checked ? `${timeText(checked)}，${checkText(e)}` : checkText(e), sub('时刻都是 UTC。', el('a', { href: `#/quality?q=${encodeURIComponent(e.id)}&o=${encodeURIComponent(e.id)}${e.rows ? '' : '&none=1'}` }, '每一次更新和检查'))]]
 }
 
-function fieldTable(meta) {
-  const key = new Set(meta.shape.key ?? [])
-  return el('div', { class: 'tw' }, el('table', { class: 'grid' },
-    el('thead', {}, el('tr', {}, ['字段', '含义', '类型', '单位'].map(h => el('th', { scope: 'col' }, h)))),
-    el('tbody', {}, meta.fields.map(f => el('tr', { class: isBusiness(f.field) ? '' : 'tech' },
-      // 主键、日期列、技术列的标记紧跟字段名（原先单独一列在最右，宽屏上离字段名太远）
-      el('td', { class: 'c-field' }, el('code', {}, f.field), el('span', { class: 'ftags' },
-        key.has(f.field) ? el('span', { class: 'tag' }, '主键') : null,
-        f.field === meta.shape.date ? el('span', { class: 'tag' }, '日期列') : null,
-        !isBusiness(f.field) && f.field !== meta.shape.date ? el('span', { class: 'tag-q' }, '技术列') : null)),
-      el('td', {}, f.meaning || '—', f.source_field && f.source_field !== f.field ? el('span', { class: 'muted' }, ` · 来源字段 ${f.source_field}`) : ''),
-      el('td', {}, f.type ?? '—'),
-      el('td', {}, f.unit && f.unit !== '—' ? f.unit : '—'))))))
+/** 「关于这张表」：多久更新、库里有哪几天、最近一次更新和检查、从哪来。 */
+function about(meta, index) {
+  const e = meta.entry, c = meta.catalog, m = model(index), isFile = c.mode === 'file', key = (meta.shape.key ?? []).map(k => label(meta.fields.find(f => f.field === k)) || k)
+  const at = !isFile && c.release && c.release !== '未注明' ? `，${c.release}` : ''
+  return facts([
+    ['多久更新', isFile ? '文件入库，不自动更新' : `${FREQ[e.freq] ?? e.freq ?? '—'}${at}`],
+    ['库里有', e.rows ? `${e.first ? `${day(e.first)} 到 ${day(e.last)}，` : '现有名单，没有历史，'}${num(e.rows)} 条` : '还没有数据',
+      m.byId.get(e.id)?.thin ? el('span', { class: 'sub-1' }, `${new Date(m.main).toISOString().slice(0, 10)} 以前只有零散几行，不是完整历史`) : null],
+    e.start ? ['来源最早到', day(e.start), e.first && e.start < e.first && m.pilot ? el('span', { class: 'sub-1' }, '更早的还没有下载') : null] : null,
+    ...traced(meta, index),
+    ['一行由什么定', key.join(' + ') || '—']])
 }
 
-function cell(v) {
+/** 一列的大白话名字；没有就用登记的含义，再没有用字段名。 */
+const label = f => f?.name || f?.meaning || f?.field || ''
+
+/** 字段表：名字（下面小字是字段名）、说明、一格真实样例、单位、类型。单位紧跟样例值，抄数时不用来回对。 */
+function fieldTable(meta, sample, focus) {
+  // 换源期间不列 tushare 的样例（页面不读这张表的数据，前后要一致）
+  const key = new Set(meta.shape.key ?? []), row = meta.failover ? null : sample?.rows?.[0]
+  const at = c => (row ? row[sample.columns.indexOf(c)] : undefined)
+  return el('div', { class: 'tw' }, el('table', { class: 'grid fields-t' },
+    el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '名字'), el('th', { scope: 'col' }, '说明'), el('th', { scope: 'col', class: 'num' }, '样例'), el('th', { scope: 'col' }, '单位'), el('th', { scope: 'col' }, '类型'))),
+    el('tbody', {}, meta.fields.map(f => {
+      const v = at(f.field), numeric = typeof v === 'number' || typeof v === 'bigint'
+      return el('tr', { class: isBusiness(f.field) ? (f.field === focus ? 'hit' : null) : 'tech', 'data-f': f.field },
+        el('td', { class: 'c-field' }, el('b', {}, label(f)), el('code', {}, f.field), el('span', { class: 'ftags' },
+          key.has(f.field) ? el('span', { class: 'tag' }, '主键') : null,
+          f.field === meta.shape.date ? el('span', { class: 'tag' }, '日期列') : null,
+          !isBusiness(f.field) && f.field !== meta.shape.date ? el('span', { class: 'tag-q' }, '技术列') : null,
+          f.all_null === '是' ? el('span', { class: 'tag-q' }, '整列为空') : null)),
+        el('td', { class: 'c-note' }, f.note || (f.meaning && f.meaning !== label(f) ? f.meaning : ''), f.source_field && f.source_field !== f.field ? el('span', { class: 'muted' }, ` 来源里叫 ${f.source_field}`) : ''),
+        el('td', { class: `num v${v === null || v === undefined ? ' nil' : numeric ? ' whole' : ''}`, title: v === null || v === undefined ? null : text(v) }, v === null || v === undefined ? '—' : numeric ? num(v) : /T.*(Z|\+00:00)$/.test(text(v)) ? utc(text(v)) : text(v)),
+        el('td', { class: f.unit === '未注明' ? 'nil' : '' }, f.unit && f.unit !== '—' ? (loose(f.unit) ? '各行不同' : f.unit) : '—'),
+        el('td', { class: 'nil' }, f.type ?? '—'))
+    }))))
+}
+
+/** 检查：能不能用、后果、怎么解决；逐条原话折起来（都在）。 */
+function checkBlock(meta) {
+  const ch = meta.check, e = meta.entry, v = verdict(e)
+  const issues = (ch.issues ?? []).filter(i => i.level !== 'OK' || i.reason), unsure = (meta.track?.checks ?? []).filter(x => x.result === 'unsure')
+  return facts([
+    ['能不能用', el('span', { class: `can ${v.can}` }, v.title), v.list.map(x => el('span', { class: 'sub-1' }, x.say, x.fix ? ` ${x.fix}` : ''))],
+    reasons(e).length ? ['查到了什么', reasons(e).map(x => el('span', { class: 'sub-1' }, x.text, x.note ? `。${x.note}` : ''))] : zeroNote(e) ? ['零占位', zeroNote(e)] : null,
+    // 没法判的原因各不相同（历史太短、缺某个市场自己的日历），和「数据质量」页同一份说法
+    unsure.length ? ['没法判的', unsure.map(u => el('span', { class: 'sub-1' }, `${u.name}：${u.say || '没有记原因'}`))] : null,
+    issues.length ? ['检查记录', el('details', { class: 'disc' }, el('summary', {}, `程序写的 ${issues.length} 条原话，给维护的人看`),
+      el('ul', {}, issues.map(i => el('li', {}, levelPill(i.level), ` ${i.rule}`, i.period ? ` ${day(i.period)}` : '', i.reason ? `：${i.reason}` : ''))))] : null,
+  ])
+}
+
+/** 结果表照库里的原样写，和代码取回来的逐字相同；登记了单位、存成文字的数只是靠右排。 */
+function cell(v, right = false) {
   if (v === null || v === undefined) return el('td', { class: 'nil' }, '—')
-  const numeric = typeof v === 'number' || typeof v === 'bigint'
+  const numeric = right || typeof v === 'number' || typeof v === 'bigint'
   return el('td', { class: numeric ? 'num' : '' }, text(v))
 }
 
-/** 同分类里有数据的表：从最细的一级往上找，找到有数据的那一级。 */
-function groupWithData(index, group) {
-  for (let n = (group ?? []).length; n > 0; n--) {
-    const g = group.slice(0, n).join('/')
-    const k = index.tables.filter(t => t.rows > 0 && (t.group ?? []).slice(0, n).join('/') === g).length
-    if (k) return { g, name: group[n - 1], k }
-  }
-  return null
-}
+/** 没有数据的表为什么没有：没取到、还没下载，各一句。 */
+const whyEmpty = e => `${STATES[stateOf(e)]}：${STATE_HINTS[stateOf(e)] ?? '全量下载后补齐'}。`
 
-function sampleBlock(sample, meta, index) {
-  if (!sample) {
-    const e = meta.entry
-    const near = groupWithData(index, e.group)
-    return el('div', { class: 'empty' }, el('p', {}, e.availability === '有数据' ? '没有样例。' : '库里还没有这张表的数据。'),
-      el('p', { class: 'muted' }, e.availability && e.availability !== '有数据' ? `目录登记：${e.availability}。全量下载后补齐。` : '这一周来源没有返回数据。'),
-      near ? el('a', { class: 'btn sm', href: `#/?g=${encodeURIComponent(near.g)}&data=1` }, `看「${near.name}」里有数据的 ${num(near.k)} 张表`) : null)
-  }
-  return [
-    el('p', { class: 'muted small' }, `${sample.order} · 共 ${sample.rows.length} 行 · 出自 ${sample.files.join('、')}`),
-    el('div', { class: 'tw' }, el('table', { class: 'grid data' },
-      el('thead', {}, el('tr', {}, sample.columns.map(c => el('th', { scope: 'col', class: isBusiness(c) ? '' : 'tech' }, c)))),
-      el('tbody', {}, sample.rows.map(r => el('tr', {}, r.map(cell))))))]
-}
-
-function sourceBlock(meta) {
+function sourceBlock(meta, index) {
   const c = meta.catalog, r = meta.revisions, f = meta.failover
   const alt = meta.entry.source_id !== 'tushare'
   let files = []
@@ -174,12 +157,14 @@ function sourceBlock(meta) {
     files.length ? ['原始文件留档', el('ul', { class: 'plain' }, files.map(x => el('li', {}, `${x.name} · ${bytes(x.bytes)} · `,
       el('code', { class: 'hash', title: x.sha256 }, `SHA-256 ${String(x.sha256).slice(0, 12)}…`))))] : null,
     ['备用源', c.backup && c.backup !== '无' ? c.backup : '无', c.backup && c.backup !== '无'
-      ? el('span', { class: 'muted' }, ' · 平时不用，tushare 出故障且有人批准时才临时顶上') : ''],
+      ? el('span', { class: 'muted' }, (index.summary.standby ?? []).some(b => b.backs === meta.id) ? '，已建备用库，平时不用，tushare 出故障且有人批准时才临时顶上' : '，只是候选，还没登记、没入库，现在换不了') : ''],
     ['换源', f ? (f.notice ?? '换源中') : '没有换源',
       f?.approved_by ? el('span', { class: 'muted' }, ` · 批准人 ${f.approved_by} · 原因 ${f.reason ?? '—'} · 开始于 ${utc(f.opened_utc)}`) : ''],
-    ['来源修订', r ? `${num(r.total)} 条 · ${Object.entries(r.kinds).map(([k, v]) => `${k || '其他'} ${num(v)}`).join(' · ')} · 最近 ${utc(r.last_utc)}` : '没有记录',
-      meta.revised_cells_30d ? ` · 近 30 天修改 ${num(meta.revised_cells_30d)} 格` : ''],
-    ['依据', c.evidence || '—'],
+    ['来源修订', !r ? '没有记录' : r.old ? `改过或撤回旧数 ${num(r.old)} 处，最近 ${utc(r.last_utc)}` : '没有改过旧数',
+      r && r.total > r.old ? el('span', { class: 'muted' }, `；另有 ${num(r.total - r.old)} 条是新一天的数据，或每天跟着变的计算截至日`) : ''],
+    // 来源文档里的取数限制、登记时的编号：用数的人不用看，维护的人要查得到
+    ['登记备注', el('details', { class: 'disc' }, el('summary', {}, '来源文档的原话和登记依据，给维护的人看'),
+      [['来源文档', c.description], ['备注', c.note], ['依据', c.evidence]].filter(x => x[1]).map(([k, v]) => el('p', {}, `${k}：${v}`)))],
   ])
 }
 
@@ -202,7 +187,7 @@ export class Trial {
     // 换源期间（站点数据里这张表的 failover 有值）：接缝日起的行在备用库，页面不读备用库（服务也不给），
     // 只读 tushare 的话会与取数函数、MCP 的结果对不上，所以页面上不试运行、不导出、不出图，只给三种写法
     this.switch = meta.failover?.from ? meta.failover : null
-    this.tab = 'prompt'
+    this.tab = 'python'
     this.chartState = { field: null, fields: null, code: null, kline: false }
   }
 
@@ -246,7 +231,7 @@ export class Trial {
       if (!input) continue
       const err = this.form.querySelector(`#${id}-err`)
       const raw = input.value.trim()
-      const v = raw ? normalizeDate(kind, raw) : ''
+      const v = raw ? snip.real(kind, normalizeDate(kind, raw)) : ''
       if (raw && !v) {
         ok = false
         input.setAttribute('aria-invalid', 'true')
@@ -277,7 +262,7 @@ export class Trial {
     const s = this.shape
     const parts = []
     if (s.date) {
-      parts.push(el('div', { class: 'row dates' }, this.presets(),
+      parts.push(el('div', { class: 'bank dates' }, this.presets(),
         this.dateInput('t-start', '起', this.q.start), this.dateInput('t-end', '止', this.q.end)))
     }
     if (s.code) {
@@ -288,10 +273,10 @@ export class Trial {
         el('span', { class: 'hint', id: 't-codes-hint' }, this.codeHint())))
     }
     const boxes = this.business.map(f => {
-      const meaning = this.meta.fields.find(x => x.field === f)?.meaning ?? ''
-      return el('label', { class: 'fchk', title: meaning }, el('input', { type: 'checkbox', value: f, checked: this.chosen.has(f),
+      const own = this.meta.fields.find(x => x.field === f), name = label(own)
+      return el('label', { class: 'fchk', title: own?.note ?? '' }, el('input', { type: 'checkbox', value: f, checked: this.chosen.has(f),
         onchange: e => { e.target.checked ? this.chosen.add(f) : this.chosen.delete(f); this.renderSnippets() } }),
-      el('code', {}, f), meaning ? el('span', { class: 'muted' }, meaning) : null)
+      el('span', {}, name), name !== f ? el('code', {}, f) : null)
     })
     const fixed = [s.date, s.code].filter(Boolean)
     parts.push(el('fieldset', { class: 'fields' },
@@ -303,8 +288,8 @@ export class Trial {
         el('button', { type: 'button', class: 'btn ghost sm', 'data-focus': 'none', onclick: () => { this.chosen = new Set(); this.fillChecks(); this.renderSnippets() } }, '清空')),
       el('div', { class: 'fgrid' }, boxes)))
     parts.push(this.switch
-      ? el('div', { class: 'row actions' }, el('span', { class: 'muted small' }, '换源中，页面不运行；条件改了，下面三种写法跟着变。'))
-      : el('div', { class: 'row actions' },
+      ? el('div', { class: 'bank actions' }, el('span', { class: 'muted small' }, '换源中，页面不运行；条件改了，三种写法跟着变。'))
+      : el('div', { class: 'bank actions' },
         el('button', { type: 'submit', class: 'btn primary' }, icon('play'), '运行'),
         el('span', { class: 'status', role: 'status', 'aria-live': 'polite' })))
     this.form.replaceChildren(...parts)
@@ -387,6 +372,7 @@ export class Trial {
       status.textContent = ''
       this.form.dataset.state = 'error'
       this.out.replaceChildren(failure(`读取失败：${err.message}`, () => this.run()))
+      this.lostChart(err)
       return
     }
     if (token !== this.token) return  // 后到的旧请求不覆盖新结果
@@ -394,8 +380,8 @@ export class Trial {
     clearTimeout(dim)
     this.out.classList.remove('stale')
     this.out.removeAttribute('aria-busy')
-    // 行数和耗时在结果上方那一行里写了，按钮旁不再重复；读屏照样念一遍
-    status.textContent = ''
+    // 行数和耗时在结果上方那一行里写了；窄屏结果在屏幕外，按钮旁也留一句（宽屏由样式收起）
+    status.textContent = r.tooBig ? '' : `共 ${num(r.total)} 行`
     this.form.dataset.state = 'done'
     announce(r.tooBig ? '要读的文件太大，没有在浏览器里读' : `共 ${num(r.total)} 行 · ${(r.ms / 1000).toFixed(1)} 秒`)
     this.renderResult()
@@ -403,23 +389,38 @@ export class Trial {
     this.renderChart()
   }
 
+  /** 没读到时「走势」那块也说一声：还停在「正在读…」的话，人会一直等。上一次的图和现在的条件对不上，一起换掉。 */
+  lostChart(err) {
+    const box = this.chartBox
+    if (!box?.isConnected) return
+    this.ctl = null
+    box.classList.remove('few')
+    box.replaceChildren(el('div', { class: 'empty' }, failure(`走势没有读到：${err.message}`, () => this.run())))
+  }
+
+  /** 这组条件写成一串：和上次运行的一样，三种写法才按上次的结果写。 */
+  asking() {
+    return JSON.stringify([this.q.start || null, this.q.end || null, this.q.codes, this.columns(), this.only ?? null])
+  }
+
   /** 按表单上这组条件取数（不碰页面）。 */
   fetch() {
     return this.db.query(this.meta.id, { start: this.q.start || undefined, end: this.q.end || undefined,
-      codes: this.q.codes, fields: this.picked() })
+      codes: this.q.codes, fields: this.picked(), only: this.only })
   }
 
   /** 收下一次取数的结果：结果表、导出和三种写法都按它（三种写法用这次结果的列）。 */
   accept(r) {
     this.result = r
-    this.ran = JSON.stringify([this.q.start || null, this.q.end || null, this.q.codes, this.columns()])
+    this.kept = this.only   // 这份结果筛没筛：下载的文件名、行数旁边的话按它写
+    this.ran = this.asking()
     this.page = 0
   }
 
   /** 「导出 CSV」的文件名和内容。 */
   exported() {
     const r = this.result
-    return { name: `${this.meta.id}_${r.start ?? 'all'}_${r.end ?? 'all'}${r.truncated ? '_前20000行' : ''}.csv`,
+    return { name: `${this.meta.id}${this.kept ? `_${this.onlyName}` : ''}_${r.start ?? 'all'}_${r.end ?? 'all'}${r.truncated ? '_前20000行' : ''}.csv`,
       body: toCSV(r.columns, r.rows) }
   }
 
@@ -437,6 +438,10 @@ export class Trial {
         + (this.meta.entry.start ? `；来源可回溯到 ${day(this.meta.entry.start)}，全量下载后补齐。` : '。')),
       act('改成库里现有的区间', () => { this.q.start = this.first; this.q.end = this.last })]
     }
+    if (this.kept && this.result?.raw) {
+      return [el('p', {}, `这一段里有 ${num(this.result.raw)} 行，没有一行是「${this.onlyName}」。`),
+        act(`${num(this.result.raw)} 行都要`, () => { this.only = null })]
+    }
     if (this.q.codes.length) {
       return [el('p', {}, `代码 ${this.q.codes.join('、')} 在所选区间没有数据。代码要写全，例如 ${this.codeHint().replace('例如 ', '') || '600519.SH'}。`),
         act('清空代码，看全部', () => { this.q.codes = [] })]
@@ -447,19 +452,26 @@ export class Trial {
 
   renderResult() {
     const r = this.result
+    this.out.closest('.desk')?.classList.toggle('brief', r.tooBig || r.rows.length <= 12)
     const kind = this.shape.date_kind
     if (r.tooBig) {
       this.out.replaceChildren(el('div', { class: 'note warn' }, icon('warn'),
-        el('span', {}, `要读的文件共 ${bytes(r.bytes)}，超过浏览器里 ${bytes(MAX_BYTES)} 的上限，没有读。请缩小区间，或用下面的 Python、MCP 写法导出。`)))
+        el('span', {}, `要读的文件共 ${bytes(r.bytes)}，超过浏览器里 ${bytes(MAX_BYTES)} 的上限，没有读。请缩小区间，或用 Python、提示词的写法导出。`)))
       return
     }
     const range = this.shape.date ? `${r.start ? snip.showDate(kind, r.start) : '最早'} 至 ${r.end ? snip.showDate(kind, r.end) : '最新'}` : '整表'
     const head = el('div', { class: 'rfacts' },
-      el('span', {}, '共 ', el('b', { class: 'num' }, num(r.total)), ' 行'),
+      el('span', {}, '共 ', el('b', { class: 'num' }, num(r.total)), ` 行${this.kept ? `，只有「${this.onlyName}」` : ''}`,
+        // 筛没筛看得见，也能不筛
+        this.part && !(this.kept && r.raw === r.total) ? [' ', el('button', { type: 'button', class: 'lk', 'data-focus': 'part', onclick: async () => {
+          this.only = this.kept ? null : this.part
+          await this.run()
+          this.out.querySelector('[data-focus="part"]')?.focus()
+        } }, this.kept ? `${num(r.raw)} 行都要` : `只要「${this.onlyName}」`)] : null),
       el('span', {}, range),
       el('span', {}, `来源 ${this.meta.entry.source_id === 'tushare' ? 'tushare' : this.meta.entry.source}`),
       el('span', {}, `数据截至 ${day(this.last)}`),
-      el('span', {}, `读了 ${r.files.length} 个文件 · ${r.mode === 'range' ? '分段读' : r.mode === 'whole' ? '整文件读' : '—'}`,
+      el('span', {}, `读了 ${r.files.length} 个文件，${r.mode === 'range' ? '分段读' : r.mode === 'whole' ? '整文件读' : '—'}`,
         r.fallback ? tip(r.fallback, '为什么改为整文件读') : null),
       el('span', {}, `${num(r.ms)} 毫秒`),
       r.truncated ? el('span', { class: 'tag-q' }, `只显示前 ${num(MAX_ROWS)} 行`) : null)
@@ -467,7 +479,7 @@ export class Trial {
       this.out.replaceChildren(head, el('div', { class: 'empty' }, this.emptyState()))
       return
     }
-    const actions = el('div', { class: 'row actions' },
+    const actions = el('div', { class: 'bank actions' },
       el('button', { type: 'button', class: 'btn', 'data-focus': 'export', onclick: async e => {
         // 先把「正在导出…」画出来，下一帧再拼 CSV、下载。几千行拼起来要 100 毫秒上下（S5 实测：股票列表 5,929 行，92–151 毫秒），
         // 放在点击这一帧里，点击的响应就要等它（问题清单 4-18）
@@ -489,19 +501,20 @@ export class Trial {
         el('ul', { class: 'plain' }, r.files.map(p => {
           const f = this.meta.files.find(x => x.path === p)
           return el('li', {}, el('a', { href: this.db.url(p), download: p.split('/').at(-1) }, p.split('/').at(-1)),
-            el('span', { class: 'muted' }, ` · ${bytes(f?.bytes)} · ${num(f?.rows)} 行`))
+            el('span', { class: 'muted' }, `　${bytes(f?.bytes)}，${num(f?.rows)} 行`))
         }))))
-    const numeric = new Set(this.derived(r).nums.map(x => x.field))
+    const numeric = new Set(this.derived(r).nums.map(x => x.field)), as = asNumbers(r.columns, r.rows.slice(0, 200), this.meta.fields).rows
+    this.right = r.columns.map((c, i) => as.some(x => typeof x[i] === 'number' || typeof x[i] === 'bigint'))
     this.pages = Math.ceil(r.rows.length / PAGE)
-    const meaning = c => this.meta.fields.find(f => f.field === c)?.meaning ?? ''
+    const own = c => this.meta.fields.find(f => f.field === c)
     this.caption = el('caption', { class: 'sr' })
     this.tbody = el('tbody', {})
     const table = el('div', { class: 'tw' }, el('table', { class: 'grid data' },
       this.caption,
-      el('thead', {}, el('tr', {}, r.columns.map(c => el('th', { scope: 'col', title: meaning(c) },
-        el('span', {}, c), numeric.has(c) && this.shape.kind !== 'snapshot' && this.shape.kind !== 'event'
-          ? el('button', { type: 'button', class: 'th-chart', 'aria-label': `${c} 看图`, title: '看图',
-            onclick: () => this.showChart(c) }, icon('chart')) : null)))),
+      el('thead', {}, el('tr', {}, r.columns.map((c, i) => el('th', { scope: 'col', title: c, class: this.right[i] ? 'num' : '' },
+        numeric.has(c) && this.shape.kind !== 'snapshot' && this.shape.kind !== 'event'
+          ? el('button', { type: 'button', class: 'th-chart', 'aria-label': `${label(own(c)) || c} 看图`, title: '看图',
+            onclick: () => this.showChart(c) }, icon('chart')) : null, el('span', {}, label(own(c)) || c))))),
       this.tbody))
     this.pager = this.pages > 1 ? {
       prev: el('button', { type: 'button', class: 'btn ghost sm', 'data-focus': 'prev', onclick: () => this.turn(-1) }, '上一页'),
@@ -542,13 +555,13 @@ export class Trial {
   fillPage() {
     const rows = this.result.rows.slice(this.page * PAGE, (this.page + 1) * PAGE)
     this.caption.textContent = `试运行结果，第 ${this.page + 1} 页，共 ${this.pages} 页`
-    this.tbody.replaceChildren(...rows.map(row => el('tr', {}, row.map(cell))))
+    this.tbody.replaceChildren(...rows.map(row => el('tr', {}, row.map((v, i) => cell(v, this.right[i])))))
   }
 
   request() {
     const r = this.result
-    const fresh = r && this.ran === JSON.stringify([this.q.start || null, this.q.end || null, this.q.codes, this.columns()])
-    return snip.request(this.meta, { start: this.q.start, end: this.q.end, codes: this.q.codes,
+    const fresh = r && this.ran === this.asking()
+    return snip.request(this.meta, { start: this.q.start, end: this.q.end, codes: this.q.codes, only: this.only,
       columns: fresh && !r.tooBig ? r.columns : this.columns() }, fresh ? r : {})
   }
 
@@ -652,26 +665,26 @@ export class Trial {
   /** 按当前状态建图表控件。控件改了只改状态，再调 syncControls（控件跟着状态走）和 replot。 */
   chartControls(d, valid, ohlc, textTag, byCode) {
     const s = this.shape, st = this.chartState
-    const box = el('div', { class: 'row chart-ctl' })
+    const box = el('div', { class: 'bank chart-ctl' })
     // 代码：面板、报告期先选代码
     if (byCode) {
       box.append(el('label', { class: 'fld' }, el('span', { class: 'lab' }, `代码（${d.codes.length}）`),
         el('select', { 'data-focus': 'code', onchange: e => { st.code = e.target.value; this.replot() } },
-          d.codes.slice(0, 500).map(c => el('option', { value: c, selected: c === st.code }, c)))))
+          d.codes.slice(0, 500).map(c => { const n = this.nameOf?.(c) ?? c; return el('option', { value: c, selected: c === st.code }, n === c ? c : `${n} ${c}`) }))))
     }
     if (s.kind === 'event') {
-      box.append(el('span', { class: 'muted small' }, `按${this.meta.fields.find(f => f.field === s.date)?.meaning || s.date}计数`))
+      box.append(el('span', { class: 'muted small' }, `按${label(this.meta.fields.find(f => f.field === s.date)) || s.date}计数`))
     } else if (s.kind === 'wide') {
       box.append(el('fieldset', { class: 'lines' }, el('legend', {}, `线（最多 ${MAX_LINES} 条）`),
         valid.map(f => el('label', { class: 'fchk' },
           el('input', { type: 'checkbox', value: f, 'data-focus': `line-${f}`,
             onchange: e => { st.fields = e.target.checked ? [...st.fields, f] : st.fields.filter(x => x !== f); this.syncControls(); this.replot() } }),
           el('span', { class: 'swatch', hidden: true }),
-          el('code', {}, f)))))
+          el('span', {}, label(this.meta.fields.find(x => x.field === f)) || f)))))
     } else {
       box.append(el('label', { class: 'fld' }, el('span', { class: 'lab' }, '字段'),
         el('select', { 'data-focus': 'field', onchange: e => { st.field = e.target.value; st.kline = false; this.syncControls(); this.replot() } },
-          valid.map(f => el('option', { value: f, selected: f === st.field }, `${f} ${this.meta.fields.find(x => x.field === f)?.meaning ?? ''}`)))))
+          valid.map(f => el('option', { value: f, selected: f === st.field }, label(this.meta.fields.find(x => x.field === f)) || f)))))
       if (ohlc) {
         box.append(el('div', { class: 'seg', role: 'group', 'aria-label': '图形' },
           el('button', { type: 'button', 'data-focus': 'line', onclick: () => { st.kline = false; this.syncControls(); this.replot() } }, '折线'),
@@ -715,13 +728,15 @@ export class Trial {
     const s = this.shape, r = this.result
     const empty = message => {
       this.ctl = null
-      box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, message)))
+      const [say, act] = Array.isArray(message) ? message : [message]
+      box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, say), act))
     }
+    const go = () => el('button', { type: 'button', class: 'btn primary', onclick: () => this.run() }, icon('play'), el('span', { class: 'lbl' }, '按右边的条件运行'))
     if (s.kind === 'snapshot') return empty('快照表没有时间维度，不出图。')
     if (this.switch) return empty('换源中，页面不读这张表的数据，不出图。')
     if (!r || r.tooBig || !r.total) {
       return empty(!this.first ? '库里还没有这张表的数据，没有图。'
-        : !r ? '先在上面运行试运行，图跟着结果画。' : r.tooBig ? '要读的文件太大，没有结果可画。' : '结果是空的，没有可画的点。')
+        : !r ? [`这张表有 ${bytes(this.meta.entry.bytes)}，没有自动运行`, go()] : r.tooBig ? '要读的文件太大，没有结果可画。' : '结果是空的，没有可画的点。')
     }
     const d = this.derived(r)
     const di = r.columns.indexOf(s.date)
@@ -729,7 +744,7 @@ export class Trial {
     const byCode = ci >= 0 && s.kind !== 'event'
     const st = this.chartState
     if (byCode && !d.codes.includes(st.code)) st.code = d.codes[0]
-    if (s.kind !== 'event' && !d.nums.length) return empty('结果里没有能画图的数值字段（可以在上面多勾几个字段再运行）。')
+    if (s.kind !== 'event' && !d.nums.length) return empty('结果里没有能画图的数值字段。多勾几个字段再运行。')
     const valid = d.nums.map(x => x.field)
     const ohlc = s.kind !== 'event' && s.kind !== 'wide' && (s.chart?.ohlc ?? []).every(c => r.columns.includes(c)) && s.chart?.ohlc
     if (s.kind === 'wide') {
@@ -740,7 +755,21 @@ export class Trial {
     }
     let rows = byCode ? r.rows.filter(x => x[ci] === st.code) : r.rows
     rows = [...rows].sort((a, b) => (a[di] < b[di] ? -1 : a[di] > b[di] ? 1 : 0))
-    const kind = s.date_kind
+    // 同一个代码同一天有几行（主键里还有别的列，例如每家期货公司一行）：首尾连成一条线是假走势，不画。
+    // 报告期表同一期有几版时取 update_flag 最大的那行，图下写明
+    let picked = ''
+    if (s.kind !== 'event' && new Set(rows.map(x => x[di])).size < rows.length) {
+      const ui = r.columns.indexOf('update_flag'), by = new Map()
+      if (s.kind === 'report' && ui >= 0) {
+        for (const x of rows) { const o = by.get(x[di]); if (!o || String(x[ui] ?? '') >= String(o[ui] ?? '')) by.set(x[di], x) }
+        rows = [...by.values()]
+        picked = '；同一期有几版的，取最新一版'
+      } else {
+        const more = (s.key ?? []).filter(k => k !== s.date && k !== s.code)
+        return empty(`同一天有多行${more.length ? `（主键还有 ${more.join('、')}）` : ''}，连成线会是假走势，不画。逐行的数在结果表里。`)
+      }
+    }
+    const kind = s.date_kind, named = c => label(this.meta.fields.find(f => f.field === c)) || c
     let spec
     if (s.kind === 'event') {
       const count = new Map()
@@ -749,23 +778,25 @@ export class Trial {
     } else {
       const labels = rows.map(x => snip.showDate(kind, x[di]))
       if (s.kind === 'wide') {
-        spec = { kind: 'lines', labels, series: st.fields.map(f => ({ name: f, data: rows.map(x => toNumber(x[r.columns.indexOf(f)])) })) }
+        spec = { kind: 'lines', labels, series: st.fields.map(f => ({ name: named(f), data: rows.map(x => toNumber(x[r.columns.indexOf(f)])) })) }
       } else if (st.kline && ohlc) {
         const at = ohlc.map(c => r.columns.indexOf(c))  // open high low close → ECharts 要 [open, close, low, high]
         spec = { kind: 'kline', labels, series: [{ name: 'K 线' }],
           ohlc: rows.map(x => [toNumber(x[at[0]]), toNumber(x[at[3]]), toNumber(x[at[2]]), toNumber(x[at[1]])]) }
       } else {
         const i = r.columns.indexOf(st.field)
-        spec = { kind: 'line', labels, series: [{ name: st.field, data: rows.map(x => toNumber(x[i])) }] }
+        spec = { kind: 'line', labels, series: [{ name: named(st.field), data: rows.map(x => toNumber(x[i])) }] }
       }
     }
     const textTag = spec.kind === 'line' && !!d.nums.find(x => x.field === st.field)?.text
-    const points = spec.labels.length
+    const points = spec.labels.length, few = points < 4 && spec.kind !== 'kline'   // 不到 4 个点只列读数：不留画图的高度，切图形、缩放的按钮也收起
+    box.classList.toggle('few', few)
     const values = (spec.series[0]?.data ?? []).filter(v => v !== null && v !== undefined)
-    const title = spec.kind === 'count' ? '按日计数' : spec.kind === 'kline' ? `${st.code ?? ''} K 线` : spec.kind === 'lines'
-      ? `${spec.series.length} 条线` : `${st.field}${st.code ? ` · ${st.code}` : ''}`
-    const summary = `${title}：${spec.labels[0] ?? ''} 至 ${spec.labels.at(-1) ?? ''} · ${num(points)} 个点`
-      + (spec.kind === 'line' && values.length ? ` · 最新 ${num(values.at(-1))}` : '')
+    const title = spec.kind === 'count' ? '按日计数' : spec.kind === 'kline' ? `${st.code ? this.nameOf?.(st.code) ?? st.code : ''} K 线` : spec.kind === 'lines'
+      ? `${spec.series.length} 条线` : `${named(st.field)}${st.code ? ` ${st.code}` : ''}`
+    const unit = spec.kind === 'line' ? this.meta.fields.find(f => f.field === st.field)?.unit : null
+    const summary = `${title}：${spec.labels[0] ?? ''} 至 ${spec.labels.at(-1) ?? ''}，${num(points)} 个点`
+      + (spec.kind === 'line' && values.length ? `，最新 ${num(values.at(-1))}${unitText(unit)}` : '') + picked
     // 控件：同一个结果、同一套控件时原地改；否则重建
     const same = keep && this.ctl && this.ctl.parentNode === box && this.ctlFor === r && this.ctlTag === textTag
     let controls = this.ctl
@@ -781,10 +812,11 @@ export class Trial {
       while (controls.nextSibling) controls.nextSibling.remove()
       box.append(...nodes)
     }
-    if (points < 4 && spec.kind !== 'kline') {
+    for (const x of controls.querySelectorAll('.seg, [data-focus="reset"]')) x.hidden = few
+    if (few) {
       below([el('p', { class: 'muted small' }, `只有 ${points} 个点，不画线，直接列出读数：`),
         el('ul', { class: 'readings' }, spec.labels.map((label, i) => el('li', {}, el('span', {}, label),
-          el('b', { class: 'num' }, spec.series.map(x => num(x.data[i])).join(' · ')))))])
+          el('b', { class: 'num' }, spec.series.map(x => (spec.kind === 'line' ? inWords(this.meta.fields.find(f => f.field === st.field), x.data[i]) : num(x.data[i]))).join(' · ')))))])
       return
     }
     // 图的容器沿用上一次的（ECharts 实例跟着它，换字段、换代码、切 K 线只换数据，不重建，旧图留到新图画好）
@@ -810,15 +842,17 @@ export class Trial {
     this.form.addEventListener('submit', e => { e.preventDefault(); this.run() })
     this.out = el('div', { class: 'result', role: 'region', 'aria-label': '试运行结果' })
     this.snips = el('div', { class: 'snips' })
-    this.chartBox = el('div', { class: 'chart-box' })
+    this.chartBox = el('div', { class: `chart-box${(this.meta.entry.recent ?? [1, 1, 1, 1]).filter(Boolean).length < 4 ? ' few' : ''}` })
+    this.chartBox.replaceChildren(el('p', { class: 'muted small' }, '正在读…'))   // 大表要读几秒，先说一声
     this.renderForm()
     const sw = this.switch
     this.out.replaceChildren(sw
       ? el('div', { class: 'empty' },
         el('p', {}, `换源中：${day(sw.from)} 起的行在备用库（${sw.standby}），页面不读备用库，这张表在页面上不试运行、不导出、不出图。`),
-        el('p', { class: 'muted' }, '用下面三种写法取数：它们按接缝日读，之前是 tushare 的行，之后是备用源的行，每行带来源标记 _src。'))
-      : el('div', { class: 'empty' }, el('p', {}, this.first
-        ? '选好条件，点「运行」。' : '库里还没有这张表的数据；下面三种写法在全量下载后可以直接用。')))
+        el('p', { class: 'muted' }, '用三种写法取数：它们按接缝日读，之前是 tushare 的行，之后是备用源的行，每行带来源标记 _src。'))
+      : this.first ? (this.meta.entry.kind === 'snapshot' ? el('div', { class: 'empty' }, el('p', {}, '选好条件，点「运行」。')) : '')   // 有图表区的表，说明和按钮在图表区里
+        : el('div', { class: 'empty' }, el('p', {}, '库里还没有这张表的数据'), el('p', { class: 'muted' }, whyEmpty(this.meta.entry)),
+          el('p', { class: 'muted' }, '三种写法现在就能复制，有数据以后直接用。')))
     return { form: this.form, out: this.out, snips: this.snips, chart: this.chartBox }
   }
 
@@ -833,61 +867,91 @@ export class Trial {
   }
 }
 
-export async function renderDetail(main, db, index, id) {
-  main.setAttribute('aria-busy', 'true')
-  main.replaceChildren(el('div', { class: 'vh' }, skeleton(2)), skeleton(6, 'tall'))
-  let meta, sample
+let current = null   // 现在这一页的 { chart, trial }：换深浅色时重画它的图。只挂一个监听，换页后不会一个个攒下来
+globalThis.document?.addEventListener('themechange', () => { if (current?.chart.isConnected && current.trial.result) current.trial.replot() })
+
+/** at：地址里带的——只看哪个代码、哪一天、找什么、点开第几行（sheet.js）。 */
+export async function renderDetail(main, state, id, field, alive = () => true, at = {}) {
+  const { db, index } = state
   // 没有数据的表没有样例文件，不去要（免得浏览器记一条 404）
-  const hasRows = (index.tables.find(t => t.id === id)?.rows ?? 0) > 0
+  const e = index.tables.find(t => t.id === id), hasRows = (e?.rows ?? 0) > 0
+  if (!e) {
+    const like = index.tables.find(t => t.id.startsWith(id) || t.id.endsWith(`.${id}`))   // fina_indicator → fina_indicator_vip
+    main.replaceChildren(el('div', { class: 'void' }, el('h1', { class: 'none', tabindex: '-1' }, '没找到'), el('p', { class: 'why-1' }, `数据库里没有叫「${id}」的表。`),
+      el('p', { class: 'acts' }, like ? el('a', { class: 'btn primary', href: tableHref(like.id) }, `看 ${like.name}（${like.id}）`) : null, el('a', { class: 'btn', href: '#/tables' }, '看全部数据表'))))
+    return
+  }
+  const theme = state.finder.themesOf(id)[0], it = state.items.find(c => c.table === id && c.field === field), know = it?.know, can = verdict(e), hold = el('div', { class: 'tb-b' }, skeleton(6, 'tall'))
+  // 表名、一行是什么、能不能用在目录里就有，先写出来，不等详情
+  main.replaceChildren(el('article', { class: 'tb' },
+    el('nav', { class: 'crumb', 'aria-label': '位置' }, el('a', { class: 'up1', href: '#/tables', title: '按 Esc 也能退回去' }, icon('right'), '全部数据表'), el('a', { href: themeHref(theme) }, theme)),
+    el('h1', { class: 'ttl', tabindex: '-1' }, e.name, e.source_id === 'tushare' ? null : rolePill(e)),
+    e.row ? el('p', { class: 'means' }, el('span', {}, '一行是什么'), e.row) : null,
+    know && know !== '-' ? el('p', { class: 'means' }, el('span', {}, '要知道'), `${it.name}：${know}`) : null,
+    el('div', { class: 'usable' }, el('span', { class: `can ${can.can}` }, can.title), can.list.filter(x => can.can !== 'ok' && x.say).map(x => el('span', {}, x.say, x.fix ? ` ${x.fix}` : ''))),
+    hold))
+  main.setAttribute('aria-busy', 'true')
+  // 要出图的表，图表库和数据一起下载，不等数据读完；不到 4 天的表只列读数，用不着
+  if (hasRows && e.kind !== 'snapshot' && !(e.recent && e.recent.filter(Boolean).length < 4)) loadECharts().catch(() => {})
+  let meta, sample
   try {
     ;[meta, sample] = await Promise.all([db.table(id), hasRows ? db.sample(id) : null])
   } catch (err) {
+    if (!alive()) return
     main.removeAttribute('aria-busy')
-    const known = index.tables.some(t => t.id === id)
-    main.replaceChildren(el('header', { class: 'vh' }, el('h1', { tabindex: '-1' }, id)),
-      known ? failure(`这张表的详情没有读到：${err.message}`, () => renderDetail(main, db, index, id))
-        : el('div', { class: 'empty' }, el('p', {}, `数据目录里没有「${id}」。`), el('a', { class: 'btn', href: '#/' }, '回到数据目录')))
+    hold.replaceChildren(failure(`这张表的详情没有读到：${err.message}`, () => renderDetail(main, state, id, field, alive, at)))
     return
   }
+  if (!alive()) return   // 读的时候已经换到别的页了
   main.removeAttribute('aria-busy')
-  const e = meta.entry
+  // 从「每股分红（税前）」点进来，表名、列名都换了叫法：说清楚要的那个数在哪一列
+  if (field && !meta.fields.some(f => f.field === field)) {   // 地址里写错的列名：说清楚没有，下面是整张表
+    main.querySelector('.ttl')?.after(el('p', { class: 'means asked' }, el('span', {}, '你要的'), `这张表里没有「${field}」这一列，下面是整张表`))
+    field = null
+  }
+  const col = label(meta.fields.find(f => f.field === field)), asked = state.items.filter(c => c.table === id && c.field === field)
+  const part = asked.length === 1 && asked[0].only && !at?.k ? asked[0] : null, list = part && !part.top && /股票$/.test(part.name)
+  if (asked.length === 1 && col && asked[0].name !== col && !(at?.k && /股票$/.test(asked[0].name))) main.querySelector('.ttl')?.after(el('p', { class: 'means asked' }, el('span', {}, '你要的'), list ? `「${part.name}」是这张表里的一部分，下面就是，先按「${col}」排` : `「${asked[0].name}」就是下面「${col}」那一列`))
   const trial = new Trial(db, meta, sample, index)
-  const parts = trial.mount()
-  const nav = [['s-ov', '概览'], ['s-fields', '字段'], ['s-sample', '样例'], ['s-trial', '取数与试运行'], ['s-chart', '图表'], ['s-src', '来源与修订']]
-  const banner = []
-  const sw = meta.failover?.from ? meta.failover : null
-  if (meta.failover) {
-    banner.push(el('div', { class: 'note hot', role: 'note' }, icon('warn'), el('span', {}, meta.failover.notice ?? '换源中')))
+  // 要的是一张名单的一部分（涨停股票）：取数台取那一天的整份、只留这一部分，不是取排在第一的那一只
+  if (part) { Object.assign(trial, { only: part.only, part: part.only, onlyName: part.name }); trial.q = { start: at?.d || trial.last, end: at?.d || trial.last, codes: [] } }
+  const parts = trial.mount(), plot = e.kind !== 'snapshot' && !!e.rows   // 快照没有时间维度、没数据的表没有点：不留图表区
+  const sw = meta.failover?.from ? meta.failover : null, banner = []
+  if (meta.failover) banner.push(el('div', { class: 'note hot', role: 'note' }, icon('warn'), el('span', {}, meta.failover.notice ?? '换源中')))
+  if (e.source_id !== 'tushare' && meta.catalog.why_not_tushare) main.querySelector('.usable')?.append(el('span', {}, `数来自${e.source}。为什么不用 tushare：${meta.catalog.why_not_tushare.replace(/。$/, '')}。`))
+  // 点了某一行的「看它这几天的走势」：取数台换成这个代码再跑一次，图上画这一列
+  const onPick = plot && !sw ? async (code, f) => {
+    if (trial.part) { trial.only = trial.part = null; trial.q = defaults(meta, sample) }
+    trial.q.codes = [String(code)]
+    trial.fillInputs()
+    Object.assign(trial.chartState, { code: String(code), field: f ?? trial.chartState.field, kline: false })
+    document.getElementById('s-chart')?.scrollIntoView({ block: 'start' })
+    await trial.run()
+    document.getElementById('s-chart-h')?.focus({ preventScroll: true })
+  } : null
+  trial.nameOf = state.nameOf
+  // 上面那张表读好了，取数台就从排在第一的那一个开始，两块说的是同一样东西；读不到时照默认条件跑
+  let begun = false
+  const begin = (code, f) => {
+    if (begun || !alive()) return
+    begun = true
+    if (code && ['panel', 'report'].includes(e.kind) && trial.q.codes.length) { trial.q.codes = [String(code)]; trial.fillInputs(); trial.chartState.code = String(code) }
+    if (f && trial.business.includes(f)) trial.chartState.field = f
+    trial.autoRun()
   }
-  if (e.source_id !== 'tushare' && meta.catalog.why_not_tushare) {
-    banner.push(el('div', { class: 'note alt', role: 'note' }, icon('info'),
-      el('span', {}, el('b', {}, `${e.role} · ${e.source}`), `：${meta.catalog.why_not_tushare}`)))
-  }
-  if (meta.catalog.mode === 'file' && meta.catalog.release?.includes('不自动更新')) {
-    banner.push(el('div', { class: 'note', role: 'note' }, icon('info'), el('span', {}, '没有自动更新：数据到原文件的最后一天为止')))
-  }
-  main.replaceChildren(
-    el('header', { class: 'vh' },
-      el('nav', { class: 'crumbs', 'aria-label': '位置' }, el('a', { href: '#/' }, '数据目录'),
-        (e.group ?? []).map((g, i) => [' / ', el('a', { href: `#/?g=${encodeURIComponent(e.group.slice(0, i + 1).join('/'))}` }, g)])),
-      el('h1', { tabindex: '-1' }, e.name ?? e.id),
-      el('div', { class: 'facts' },
-        el('code', { class: 'tid big' }, e.id), rolePill(e), levelPill(e.check, e.freq),
-        e.freq ? el('span', {}, '频率 ', el('b', {}, e.freq)) : null,
-        // 换源期间库里 tushare 文件的截止日不是对外读到的截止日（接缝日起读备用源），不写日期
-        sw ? el('span', { class: 'pill warn' }, icon('warn'), '换源中')
-          : e.kind !== 'snapshot' ? el('span', {}, `数据截至 `, el('b', { class: 'num' }, day(lastOf(meta.files)))) : null)),
-    ...banner,
-    el('nav', { class: 'secnav', 'aria-label': '本页' }, nav.map(([id, label]) => el('a', { href: `#${id}`,
-      onclick: ev => { ev.preventDefault(); document.getElementById(id)?.scrollIntoView({ block: 'start' }); document.getElementById(`${id}-h`)?.focus({ preventScroll: true }) } }, label))),
-    section('s-ov', '概览', overview(meta, index)),
-    section('s-fields', `字段（${meta.fields.length}）`, fieldTable(meta)),
-    section('s-sample', '样例', sw
-      ? el('div', { class: 'empty' }, el('p', {}, '换源中，页面不列这张表的数据；取数用「取数与试运行」里的写法。'))
-      : sampleBlock(sample, meta, index)),
-    section('s-trial', '取数与试运行', parts.form, parts.out,
-      el('h3', {}, '调用方式'), parts.snips),
-    section('s-chart', '图表', parts.chart),
-    section('s-src', '来源与修订', sourceBlock(meta)))
-  trial.autoRun()
+  const sheet = hasRows && !sw ? createSheet(state, meta, field, { onPick, onReady: begin, alive, at }) : null
+  hold.replaceChildren(...banner,
+    sheet ? el('section', { class: 'duo', 'aria-label': '最新一期' }, sheet.root, sheet.card)
+      : sw ? '' : el('div', { class: 'void' }, el('p', { class: 'none' }, '现在取不到'), el('p', { class: 'why-1' }, '这张表已经登记，数据还没有下载。下面写着等有了数据以后会有哪些列，代码也可以先复制。')),
+    // 取数台。页面里的先后（也是窄屏和键盘走的顺序）：条件、结果、图、写法；宽屏用网格把图和结果放左边、条件和写法放右边
+    el('div', { class: `desk brief${plot ? '' : ' noplot'}` },
+      section('s-trial', '取一段，拿去用', parts.form),
+      parts.out,
+      plot ? section('s-chart', '走势', parts.chart) : null,
+      parts.snips),
+    section('s-fields', `每一列是什么（${num(meta.fields.length)} 列）`, fieldTable(meta, sample, field)),
+    section('s-src', '关于这张表', el('div', { class: 'cols-eq' }, el('div', {}, about(meta, index), checkBlock(meta)), sourceBlock(meta, index))))
+  if (!sheet) begin()
+  else setTimeout(begin, 4000)   // 上面那张表读得太慢、没读到：不等它了
+  current = { chart: parts.chart, trial }
 }

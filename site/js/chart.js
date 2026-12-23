@@ -1,12 +1,12 @@
 // 详情页的图表（ECharts 5.6.0，同源加载，进到图表区才加载）。
-// 规则（dataviz skill + DESIGN.md）：
-// - 单条线：冰白线芯，线下一块冰蓝渐隐面积；不放图例（标题写明是哪个字段）。
+// 规则（docs/看板设计.md）：
+// - 单条线：「库里现有」那个颜色，线下一块很淡的面积；不放图例（标题写明是哪个字段）。
 // - 多条线（宽表）：同时最多 4 条，配色是 dataviz 校验器在面板色 #0a1a28 上全部两两通过的四色
-//   （青 #0aa5c8、橙 #e06d1f、紫 #9b5de5、洋红 #c0397d，按这个顺序分给字段，不随筛选重排），
-//   另用实线、虚线、点线、点划线区分，有图例，线尾直接写名字。
+//   （青、橙、紫、洋红，令牌 --s1～--s4，深浅两套各验过；按这个顺序分给字段，不随筛选重排），
+//   另用实线、虚线、点线、点划线区分；图例就是图上面那排勾选框（带同样颜色和线型），线尾直接写名字。
 // - K 线：红涨绿跌（A 股习惯，涨红 #f0645f、跌绿 #3fb37a，读令牌）。
 // - 事件：按日计数的细柱。
-// - 一根纵轴，不做双轴；网格和坐标轴退后；提示框是抬升底、冰蓝细边；下方可拖的缩放条，另有「重置」。
+// - 一根纵轴，不做双轴；网格和坐标轴退后；提示框是抬升底、灰蓝细边；下方可拖的缩放条，另有「重置」。
 // - 少于 4 个点不画线，改写读数（ui-ux-pro-max 的规则）。图下的结果表就是这张图的表格视图。
 
 import { nextFrame } from './ui.js'
@@ -25,6 +25,8 @@ export function loadECharts() {
   return loading
 }
 
+const FONT = '"Barlow Semi Condensed", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif'
+
 function token(name, fallback) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 }
@@ -35,7 +37,8 @@ function alpha(hex, a) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
 }
 
-export const SERIES = ['#0aa5c8', '#e06d1f', '#9b5de5', '#c0397d']
+export const SERIES = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)']   // 页面上的色块用；画布上按 seriesColor 取实际值
+const seriesColor = i => token(`--s${i + 1}`, ['#0aa5c8', '#e06d1f', '#9b5de5', '#c0397d'][i])
 export const DASHES = ['solid', 'dashed', 'dotted', [8, 3, 2, 3]]
 export const MAX_LINES = SERIES.length
 
@@ -82,8 +85,8 @@ function axisStyle() {
   return {
     axisLine: { lineStyle: { color: line2 } },
     axisTick: { show: false },
-    axisLabel: { color: ink3, fontSize: 11, fontFamily: 'Oxanium, system-ui, sans-serif', hideOverlap: true },
-    splitLine: { lineStyle: { color: line, type: 'dashed' } },
+    axisLabel: { color: ink3, fontSize: 12, fontFamily: FONT, hideOverlap: true },
+    splitLine: { lineStyle: { color: line } },
   }
 }
 
@@ -94,21 +97,22 @@ function base(labels) {
   const ax = axisStyle()
   return {
     animation: false,
-    textStyle: { fontFamily: 'Oxanium, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif' },
-    grid: { left: 8, right: 56, top: 28, bottom: 64, containLabel: true },
+    textStyle: { fontFamily: FONT },
+    grid: { left: 4, right: 40, top: 14, bottom: 52, containLabel: true },
     tooltip: {
       trigger: 'axis', confine: true,
-      backgroundColor: raised, borderColor: alpha(main, 0.45), borderWidth: 1,
-      textStyle: { color: ink, fontSize: 12 },
-      extraCssText: `box-shadow: 0 0 0 1px ${alpha(main, 0.15)}, 0 8px 24px rgba(0,0,0,.55); border-radius: 6px;`,
+      backgroundColor: raised, borderColor: token('--line-2', '#4a6b84'), borderWidth: 1,
+      textStyle: { color: ink, fontSize: 13 },
+      extraCssText: 'box-shadow: var(--shadow); border-radius: 4px;',
       axisPointer: { type: 'line', lineStyle: { color: alpha(main, 0.6), width: 1 } },
     },
-    xAxis: { type: 'category', data: labels, boundaryGap: false, ...ax, splitLine: { show: false } },
+    xAxis: { type: 'category', data: labels, boundaryGap: false, ...ax, splitLine: { show: false },
+      axisLabel: { ...ax.axisLabel, alignMinLabel: 'left', alignMaxLabel: 'right' } },   // 首尾两个日期往里靠，不出画布
     yAxis: { type: 'value', scale: true, ...ax },
     dataZoom: [
-      { type: 'inside', minValueSpan: 3 },
+      // 只用下面的拖动条缩放。图库的「在图上直接缩放」会吞掉滚轮和上划（设成按 Ctrl 才响应也一样吞），图占首屏一大块，页面就滚不动了
       {
-        type: 'slider', height: 22, bottom: 12, borderColor: token('--line-2', '#22425f'),
+        type: 'slider', height: 18, bottom: 6, minValueSpan: 3, borderColor: token('--line-2', '#22425f'),
         backgroundColor: token('--sunken', '#071420'), fillerColor: alpha(main, 0.15),
         handleStyle: { color: token('--surface', '#0a1a28'), borderColor: main },
         moveHandleStyle: { color: alpha(main, 0.5) },
@@ -126,8 +130,6 @@ function base(labels) {
  */
 export function option(spec) {
   const o = base(spec.labels)
-  const ink = token('--ink', '#e0f2fe')
-  const main = token('--main', '#38bdf8')
   if (spec.kind === 'kline') {
     const up = token('--up', '#f0645f'), down = token('--down', '#3fb37a')
     o.xAxis.boundaryGap = true
@@ -142,18 +144,17 @@ export function option(spec) {
     o.yAxis.minInterval = 1
     o.yAxis.scale = false
     o.series = [{
-      type: 'bar', name: spec.series[0].name, data: spec.series[0].data, barMaxWidth: 10,
-      itemStyle: { color: token('--ink-2', '#a9c3d6'), borderRadius: [2, 2, 0, 0] },
+      type: 'bar', name: spec.series[0].name, data: spec.series[0].data, barMaxWidth: 28,
+      itemStyle: { color: token('--have', '#7fd4ff') },
     }]
     return o
   }
   if (spec.kind === 'lines') {
-    o.legend = { top: 0, left: 0, textStyle: { color: token('--ink-2', '#a9c3d6'), fontSize: 12 }, itemWidth: 22, itemHeight: 2 }
-    o.grid.top = 36
     o.series = spec.series.map((s, i) => ({
       type: 'line', name: s.name, data: s.data, showSymbol: false, sampling: 'lttb', connectNulls: false,
-      lineStyle: { color: SERIES[i], width: 2, type: DASHES[i] }, itemStyle: { color: SERIES[i] },
+      lineStyle: { color: seriesColor(i), width: 2, type: DASHES[i] }, itemStyle: { color: seriesColor(i) },
       endLabel: { show: spec.series.length <= 4, formatter: s.name, color: token('--ink-2', '#a9c3d6'), fontSize: 11 },
+      labelLayout: { moveOverlap: 'shiftY' },   // 线尾挨得近时名字上下错开
       emphasis: { focus: 'series' },
     }))
     o.grid.right = 96
@@ -162,10 +163,9 @@ export function option(spec) {
   o.series = [{
     type: 'line', name: spec.series[0].name, data: spec.series[0].data, showSymbol: spec.labels.length <= 40,
     symbolSize: 6, sampling: 'lttb', connectNulls: false,
-    lineStyle: { color: ink, width: 2, shadowColor: alpha(main, 0.6), shadowBlur: 8 },
-    itemStyle: { color: ink },
-    areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-      colorStops: [{ offset: 0, color: alpha(main, 0.18) }, { offset: 1, color: alpha(main, 0) }] } },
+    lineStyle: { color: token('--have', '#7fd4ff'), width: 2 },
+    itemStyle: { color: token('--have', '#7fd4ff') },
+    areaStyle: { color: alpha(token('--have', '#7fd4ff'), 0.1), origin: 'start' },
   }]
   return o
 }

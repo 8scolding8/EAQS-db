@@ -15,6 +15,13 @@ export function showDate(kind, value) {
   return s
 }
 
+/** 填的日期是不是真有这一天：2026-13-40、2026-02-31 返回空。 */
+export function real(kind, v) {
+  if (!v || kind === 'quarter') return v
+  const d = new Date(Date.UTC(+v.slice(0, 4), +v.slice(4, 6) - 1, kind === 'month' ? 1 : +v.slice(6)))
+  return d.toISOString().slice(0, kind === 'month' ? 7 : 10).replace(/-/g, '') === v ? v : null
+}
+
 /** get_data 只收 8 位日期：月份写成当月 1 日，季度写成季度第一天（取数函数会按月、按季比较）。 */
 export function toDay(kind, value) {
   if (!value) return null
@@ -26,6 +33,8 @@ export function toDay(kind, value) {
   }
   return s
 }
+
+const named = f => f?.name || f?.meaning
 
 function py(value) {
   // JSON 的字符串写法在 Python 里同样合法（双引号、\" 和 \uXXXX 转义）
@@ -60,7 +69,9 @@ export function sqlTable(id) {
  * 一次取数的参数（页面试运行和三种写法共用）。
  * @param {object} meta 站点数据里这张表的详情（_site/tables/<编号>.json）
  * @param {{start?: string, end?: string, codes?: string[], columns: string[]}} q 库里的写法；columns 是结果的列
- * @param {{total?: number, truncated?: boolean, tooBig?: boolean}} [result] 试运行的结果（决定用 get_data 还是 export）
+ *   q.only 只要一部分行（涨停的）：跟结果要哪些列无关，那一列没勾也照样筛
+ * @param {{total?: number, raw?: number, truncated?: boolean, tooBig?: boolean}} [result] 试运行的结果（决定用 get_data 还是 export；
+ *   raw 是筛之前的行数，取数函数的上限按它算）
  */
 export function request(meta, q, result = {}) {
   const { date, code, date_kind: kind } = meta.shape
@@ -76,16 +87,21 @@ export function request(meta, q, result = {}) {
     role: meta.entry?.role ?? '',
     date, code, kind,
     key: meta.shape.key ?? [],
-    dateMeaning: (meta.fields ?? []).find(f => f.field === date)?.meaning || date,
+    dateMeaning: named((meta.fields ?? []).find(f => f.field === date)) || date,
     start: date ? (q.start || null) : null,
     end: date ? (q.end || null) : null,
     codes,
     columns,
     switch: sw,
-    whole: Boolean(result.truncated || result.tooBig),
-    total: result.total,
+    whole: Boolean(result.truncated || result.tooBig || (result.raw ?? 0) > LIMIT),
+    only: q.only ?? null,
+    extra: Object.keys(q.only ?? {}).filter(c => !columns.includes(c)),   // 只用来筛、结果里不要的列
+    total: result.raw ?? result.total,
   }
 }
+
+/** 只要一张表里的一部分（涨停、跌停、炸板在同一张表里，只要涨停的）：{ 列: 值 } 或 { 列: { not: [值…] } }。 */
+const parts = only => Object.entries(only ?? {}).map(([c, v]) => [c, v?.not ?? [v], !!v?.not])
 
 /** Python：结果不超过 20,000 行时用 get_data（与页面结果逐值相同）；超过时用 export 导出完整结果。 */
 export function python(r) {
@@ -93,7 +109,7 @@ export function python(r) {
   if (r.codes.length) args.push(`codes=${pyList(r.codes)}`)
   if (r.start) args.push(`start=${py(toDay(r.kind, r.start))}`)
   if (r.end) args.push(`end=${py(toDay(r.kind, r.end))}`)
-  args.push(`fields=${pyList(r.columns)}`)
+  args.push(`fields=${pyList([...r.columns, ...r.extra])}`)
   if (r.codes.length && r.code !== 'ts_code') args.push(`code_field=${py(r.code)}`)
   const head = '# 在 EAQS-db 文件夹里运行，用 eaqs setup 准备好的 Python\n'
     + (r.switch ? `# ${r.switch.notice}；每行的 _src 是来源标记\n` : '') + 'import eaqs_api\n\n'
@@ -102,9 +118,12 @@ export function python(r) {
     return head + '# 结果超过单次 20,000 行的上限：用 export 把完整结果导出成文件\n'
       + `info = eaqs_api.export(\n    ${args.join(',\n    ')},\n)\n`
       + 'print(info)  # 文件在 runtime/exports/ 下，文件名见 filename\n'
+      + parts(r.only).map(([c, v, not]) => `# 打开以后只留 ${c} ${not ? '不' : ''}是 ${v.join('、')} 的行\n`).join('')
   }
   args.push(`limit=${LIMIT}`, 'as_dataframe=True')
-  return head + `df = eaqs_api.get_data(\n    ${args.join(',\n    ')},\n)\nprint(df)\n`
+  const keep = parts(r.only).map(([c, v, not]) => `df = df[${not ? `~df[${py(c)}].isin(${pyList(v)})` : `df[${py(c)}] == ${py(v[0])}`}]  # 这张表里还有别的，只留要的这一部分\n`).join('')
+    + (r.extra.length ? `df = df.drop(columns=${pyList(r.extra)})  # 只用来筛\n` : '')
+  return head + `df = eaqs_api.get_data(\n    ${args.join(',\n    ')},\n)\n${keep}print(df)\n`
 }
 
 /** SQL：只读查询，用 eaqs_api.query(sql) 或 MCP 的 query 工具运行。分区辅助列（_p_ 开头）不在 SQL 里，写不出时返回 null。 */
@@ -115,6 +134,7 @@ export function sql(r) {
   if (r.codes.length) where.push(`${ident(r.code)} IN (${r.codes.map(sqlText).join(', ')})`)
   if (r.start) where.push(`${ident(r.date)} >= ${sqlText(r.start)}`)
   if (r.end) where.push(`${ident(r.date)} <= ${sqlText(r.end)}`)
+  for (const [c, v, not] of parts(r.only)) where.push(not ? `(${ident(c)} IS NULL OR ${ident(c)} NOT IN (${v.map(sqlText).join(', ')}))` : `${ident(c)} IN (${v.map(sqlText).join(', ')})`)
   const order = r.key.filter(k => !k.startsWith('_'))  // 与取数函数一样按主键排序
   const lines = [`-- 用 eaqs_api.query(sql, limit=${LIMIT}) 或 MCP 的 query 工具运行（只读）`,
     ...(r.switch ? [`-- ${r.switch.notice}；_src 是来源标记`] : []),
@@ -133,6 +153,7 @@ export function prompt(r) {
     const b = r.end ? showDate(r.kind, r.end) : '最新'
     cond.push(`${r.dateMeaning} ${a} 至 ${b}`)
   }
+  for (const [c, v, not] of parts(r.only)) cond.push(`只要 ${c} ${not ? '不' : ''}是 ${v.join('、')} 的行${r.extra.includes(c) ? `（取数时带上 ${c} 这一列才筛得了）` : ''}`)
   const fields = r.columns.filter(c => c !== r.date && c !== r.code && c !== '_src')
   const lines = [
     '请用 eaqs-db 数据库（MCP）取数。',

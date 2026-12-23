@@ -4,9 +4,17 @@
 
 生成三类文件（全部写相对路径；同样的输入逐字节相同：时间取自状态和运行记录，不取当前时间）：
 - _site/index.json：总览（数据截止日、最近更新、最近检查、校验汇总、来源纯度、换源提示）、分类树
-  （照 tushare 文档目录，顺序同数据目录）、每张表一行（列表和筛选用）、每张表的字段名和含义（搜索用）。
+  （照 tushare 文档目录，顺序同数据目录）、每张表一行（列表和筛选用）、每张表的字段名、含义和单位（搜索用；
+  同名字段在不同表里单位可能不同，搜索结果要写出来；单位要另说一句的字段带第四项，写依据）。每张表另有两组真实行数，首页的全库图照它画，
+  不拿首尾两天连成一条线：recent 是最近 14 天每天几行，years 是每年几行（没有行的年份图上断开）。
+  提醒、失败的表另有 issues：校验明细按原因归类，写明涉及哪些字段、几天、共多少、最近 14 天每天多少（原话仍在 why）；
+  逐条核对过的另带 can、say、fix：还能不能用、一句大白话、怎么解决（config/site/usable.csv）。
+  zeros 是判通过、但价格是零占位的行数（没有成交、只有参考价之类），页面上要说，不能让人以为避开「待核」的就行。
+  判通过、但有校验项没法判的表有 unsure（哪一项、为什么），页面上不把它们说成「全查过」。来源改过旧数的表有 revised。
+  几张有人人认得的数的表有 anchor（最新一天的一个数，如上证指数收盘），看的人能和手边的行情软件对。
 - _site/tables/<编号>.json：详情页的元数据：概览、来源、历史区间、更新频率、最近一次更新和检查、字段、
   文件（路径、大小、行数、起止日、SHA-256）、形态和控件、修订和换源。
+- _site/finder.json、words.json、stocks/00～99.json：首页「找数」用的常用指标、股票名单、每只股票的小份（eaqs_db/finder.py）。
 - _site/samples/<编号>.json：最新 10 行真实数据。它是来源数据的摘录，隐私扫描按来源数据扫（ops/privacy.py）。
 tushare 表的官网文档链接取自 sources/tushare_docs.json（接口名 → 文档编号）。
 
@@ -22,9 +30,11 @@ tushare 表的官网文档链接取自 sources/tushare_docs.json（接口名 →
 数值字段：类型是 float、int 的字段，去掉日期列、代码列和技术列（来源把数值写成文字的表，例如 vix_index，
 这里没有数值字段，图表要另行转换）。
 """
+from bisect import bisect_right
 from collections import Counter
 import json
 import math
+import re
 
 TECH = ("_src", "_fetched_utc")  # 每行都带的两列：来源标记、采集时间（入库约定）
 CODE_COLUMNS = ("ts_code", "index_code", "con_code", "symbol", "code", "o_code", "exchange_id", "exchange",
@@ -32,6 +42,7 @@ CODE_COLUMNS = ("ts_code", "index_code", "con_code", "symbol", "code", "o_code",
 OHLC = ("open", "high", "low", "close")
 SAMPLE_ROWS = 10
 MAX_SAFE = 2 ** 53 - 1  # 超过它的整数写成文字，浏览器里的数才不会被改
+RECENT_DAYS = 14  # 全库图右格放大的天数（日历日，到数据截止日为止）
 VERSION = 1
 DOC_URL = "https://tushare.pro/document/2?doc_id={}"
 
@@ -155,8 +166,216 @@ def _sample(root, files, shape):
             "order": "按日期从新到旧" if shape["date"] else "文件里的前 10 行"}
 
 
+def _window(end):
+    """最近 14 天的日期（8 位文字，从早到晚）；没有截止日时为空。"""
+    from datetime import date, timedelta
+    if not (end and len(end) == 8 and end.isdigit()):
+        return []
+    last = date(int(end[:4]), int(end[4:6]), int(end[6:]))
+    return [(last - timedelta(days=RECENT_DAYS - 1 - i)).strftime("%Y%m%d") for i in range(RECENT_DAYS)]
+
+
+def _recent(root, files, shape, window):
+    """最近 14 天每天几行（按这张表自己的日期列数）；没有日期列、日期不到天、这段时间没有行时返回 None。"""
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    if not window or shape["date_kind"] != "day":
+        return None
+    count = Counter()
+    for f in files:
+        if not f["rows"] or not f["last"] or f["last"] < window[0]:
+            continue
+        column = pq.read_table(root / f["path"], columns=[shape["date"]]).column(0)
+        for item in pc.value_counts(column).to_pylist():
+            count[str(item["values"])] += item["counts"]
+    out = [count.get(d, 0) for d in window]
+    return out if any(out) else None
+
+
+def _years(files):
+    """每年几行：[[年, 行数], …]，按文件算（带日期的表一年一个文件）。有文件跨年、没有日期时返回 None。"""
+    count = Counter()
+    for f in files:
+        if not f["rows"]:
+            continue
+        if not f["first"] or not f["last"] or f["first"][:4] != f["last"][:4]:
+            return None
+        count[int(f["first"][:4])] += f["rows"]
+    return [[y, n] for y, n in sorted(count.items())] or None
+
+
+# 校验规则 → 页面上的原因分类（一张表可以占几类；没列到的规则直接用规则名）
+REASONS = {"活跃代码末日": "没到最后一天", "最新日期不落后": "没到最后一天", "交易日齐全": "缺交易日", "期数连续": "缺期数",
+           "板块成分核对": "成分对不上", "主键不重复": "重复行"}
+
+
+def _reason_kind(issue):
+    rule, text = issue.get("rule") or "其他", issue.get("reason") or ""
+    if rule == "取值范围":
+        if "未披露" in text:
+            return "没披露"  # 编制方就没给，来源填的 0：原因是知道的，不算「待核」
+        return "占比越界" if "占比" in text else "零价" if "零" in text else rule
+    return REASONS.get(rule, rule)
+
+
+def _entries(check, details):
+    """校验明细逐条。同一类超过 10 天时，校验程序把逐日的合成一条（period 写成「甲 至 乙」，n 是条数、不再是行数），
+    逐条的在 _log/check-details.json 里：这种要换回逐条，不能拿条数当行数。"""
+    out = []
+    for i in check.get("issues") or []:
+        if " 至 " in str(i.get("period") or "") and (details or {}).get(i.get("rule")):
+            out += details[i["rule"]]
+        else:
+            out.append(i)
+    return out
+
+
+def _issues(entries, window, last=None, expired=0):
+    """提醒、失败的明细按原因归类：[{kind, level, fields, n: 共多少, k: 几天, days: [[日期, 数量], …]}]，按第一次出现的顺序。
+    同一类同一天有几条（例如分字段各记一条）时取最大的那个，不相加，免得同一行数两遍；没有数量的记 0。
+    days 只留最近 14 天的和不按天的（报告期），全量以后不会越来越长。expired：没到最后一天的代码里，有几个是已经到期的合约。"""
+    out = {}
+    for i in entries:
+        if i.get("level") not in ("WARN", "FAIL"):
+            continue
+        kind = _reason_kind(i)
+        if kind == "缺交易日" and last and str(i.get("period") or "") > last:
+            kind = "没到最后一天"  # 缺的都在库里最后一天之后：就是还没更新到，不说两遍
+        item = out.setdefault(kind, {"kind": kind, "level": i["level"], "fields": [], "days": {}})
+        if i["level"] == "FAIL":
+            item["level"] = "FAIL"
+        for f in (i.get("field") or "").split(","):
+            if f and f not in item["fields"]:
+                item["fields"].append(f)
+        day = str(i.get("period") or "")
+        item["days"][day] = max(item["days"].get(day, 0), i.get("n") or 0)
+    done = []
+    for v in out.values():
+        days = sorted(v["days"].items())
+        near = [[d, n] for d, n in days if not window or len(d) != 8 or d >= window[0]] or [[d, n] for d, n in days[-1:]]
+        item = dict(v, n=sum(n for _, n in days), k=len(days), days=near[-RECENT_DAYS:])
+        if expired and v["kind"] == "没到最后一天":
+            item["expired"] = min(expired, item["n"])
+        done.append(item)
+    return done
+
+
+def _zeros(entries):
+    """判通过、但价格或金额是零占位的行数（同一天分字段记几条时取最大的）。"""
+    days = {}
+    for i in entries:
+        if i.get("level") == "OK" and i.get("rule") == "取值范围" and "零" in (i.get("reason") or ""):
+            key = (i.get("period"), (i.get("reason") or "").split("，")[0])
+            days[key] = max(days.get(key, 0), i.get("n") or 0)
+    return sum(days.values())
+
+
+# 合约会到期的行情表 → 登记到期日的表：到期以后没有行情是正常的，不能说成「数据没到最后一天」
+CONTRACTS = {"opt_daily": ("opt_basic", "delist_date"), "fut_daily": ("fut_basic", "delist_date")}
+
+
+def _expired(root, api, file_map, window, end):
+    """最近 14 天有过行情、但没到最后一天的代码里，有几个是已经到期的合约。"""
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    if api not in CONTRACTS or not window:
+        return 0
+    basic, column = CONTRACTS[api]
+    last = {}
+    for f in file_map.get(api, []):
+        if f["rows"] and f["last"] and f["last"] >= window[0]:
+            t = pq.read_table(root / f["path"], columns=["ts_code", "trade_date"]).group_by("ts_code").aggregate([("trade_date", "max")])
+            for code, day in zip(t["ts_code"].to_pylist(), t["trade_date_max"].to_pylist()):
+                last[code] = max(last.get(code, ""), day)
+    late = {c for c, d in last.items() if window[0] <= d < end}
+    out = {}
+    for f in file_map.get(basic, []):
+        if f["rows"] and late:
+            t = pq.read_table(root / f["path"], columns=["ts_code", column])
+            t = t.filter(pc.less_equal(t[column], end))
+            out.update(zip(t["ts_code"].to_pylist(), t[column].to_pylist()))
+    return len(late & set(out))
+
+
+# 日期、代码、名称本来就没有单位，登记里也是「未注明」，照抄会让人以为缺了东西；存成文字的数（限额、报价、今值……）才照写
+_TEXT_NUMBER = re.compile(r"价(位|$)|[今前]值$|预测值$|量($|（)|限额$|上限$|涨跌幅$|波幅$|幅度$|预报$|倍数$|次数$")
+
+
+_ID = re.compile(r"(?<![\w.])[a-z][a-z0-9_]*(?![\w.(])")
+
+
+def _say(note, called):
+    """说明里提到同一张表别的列时，写那一列的名字：fin_balance+sec_balance → 融资余额+融券余额。认不出的（别的表的列、专有名词）照原样。"""
+    return _ID.sub(lambda m: called.get(m.group(), m.group()) if len(m.group()) > 2 else m.group(), note)
+
+
+def _named(fields, known):
+    """字段的名字、单位、说明换成核过的（config/site/names.csv，known 是这张表的那一份）；登记的原文留在 meaning。
+    没核到的字段：文字类的「未注明」写成「—」，其余照登记写。返回新的列表，不改传进来的。"""
+    out, called = [], {k: v[0] for k, v in known["fields"].items() if v[0]} if known else {}
+    for f in fields:
+        own = known["fields"].get(f["field"]) if known else None
+        if own:
+            f = dict(f, name=own[0], unit=own[1] or "—", **({"note": _say(own[2], called)} if own[2] else {}))
+            if known["values"].get(f["field"]):
+                f["values"] = known["values"][f["field"]]  # 存成代码的列：每个代码说的是什么
+        elif f.get("unit") == "未注明" and f.get("type") == "str" and not _TEXT_NUMBER.search(f.get("meaning") or ""):
+            f = dict(f, unit="—")
+        out.append(f)
+    return out
+
+
+def _unsure(entries, meta):
+    """判通过、但没法判的校验项：[{rule, why}]。原话写明「未判」「不确认」的照原话；
+    周、月、季的表库里只有一期时，「期数连续」没有第二期可比，也算没法判。"""
+    out = {}
+    for i in entries:
+        if i.get("level") == "OK" and any(w in (i.get("reason") or "") for w in ("未判", "不确认")):
+            out.setdefault(i.get("rule") or "其他", i["reason"])
+    first, last, freq = meta.get("first_date"), meta.get("last_date"), meta.get("freq")
+    one = {"周": lambda a, b: a[:6] == b[:6] and int(b[-2:]) - int(a[-2:]) < 5, "月": lambda a, b: a[:6] == b[:6],
+           "季": lambda a, b: a == b}.get(freq)
+    if one and first and last and one(first, last):
+        out.setdefault("期数连续", "库里只有一期，没有第二期可比")
+    return [dict(rule=k, why=v) for k, v in out.items()]
+
+
+# 人人认得、能和行情软件当场对上的数：表 → 名称、日期列、数值列、单位、取哪一行（列, 值）；没写取哪一行的把当天各行相加
+ANCHORS = {
+    "index_daily": dict(label="上证指数收盘", date="trade_date", field="close", unit="点", pick=("ts_code", "000001.SH")),
+    "daily": dict(label="平安银行收盘", date="trade_date", field="close", unit="元", pick=("ts_code", "000001.SZ")),
+    "margin": dict(label="融资融券余额", date="trade_date", field="rzrqye", unit="元"),
+    "shibor": dict(label="隔夜 Shibor", date="date", field="on", unit="%"),
+    "eastmoney.cn_bond_10y": dict(label="10 年期国债收益率", date="trade_date", field="yield_10y", unit="%"),
+}
+
+
+def _anchor(root, api, files):
+    """这张表最新一天的那个数；文件、列或那一行不在时返回 None（不猜）。"""
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    rule = ANCHORS.get(api)
+    usable = [f for f in files if f["rows"] and f["last"]]
+    if not rule or not usable:
+        return None
+    path = root / max(usable, key=lambda f: (f["last"], f["path"]))["path"]
+    want = [rule["date"], rule["field"]] + ([rule["pick"][0]] if rule.get("pick") else [])
+    if not set(want) <= set(pq.read_schema(path).names):
+        return None
+    table = pq.read_table(path, columns=want)
+    if rule.get("pick"):
+        table = table.filter(pc.equal(table[rule["pick"][0]], rule["pick"][1]))
+    if not table.num_rows:
+        return None
+    day = pc.max(table[rule["date"]]).as_py()
+    values = table.filter(pc.equal(table[rule["date"]], day))[rule["field"]].to_pylist()
+    if not values or any(v is None or v != v for v in values):
+        return None
+    return dict(label=rule["label"], field=rule["field"], date=str(day), value=sum(values), unit=rule["unit"])
+
+
 def _standby(root, manifest, failover):
-    """登记的备用源：平时不进数据目录（计划 3.1），「来源一览」页从这里列出待命还是换源中、备用库里有哪段。
+    """登记的备用源：平时不进数据目录（计划 3.1），「数据来源」页从这里列出待命还是换源中、备用库里有哪段。
     登记表读不了（不合规）时给空表：闸门在别处拦，站点照常生成。"""
     try:
         from sources import load
@@ -213,15 +432,36 @@ def _revisions(root):
     out = {}
     if not path.is_file():
         return out
-    t = pq.read_table(path, columns=["api", "utc", "kind"]).to_pylist()
+    t = pq.read_table(path, columns=["api", "utc", "kind", "field"]).to_pylist()
     for r in t:
-        item = out.setdefault(r["api"], {"total": 0, "kinds": Counter(), "last_utc": None})
+        item = out.setdefault(r["api"], {"total": 0, "kinds": Counter(), "last_utc": None, "old": 0, "old_utc": []})
         item["total"] += 1
         item["kinds"][r["kind"] or ""] += 1
+        # 真正动了旧数的：改值、撤回。第一次取到的新一天（added）、每天跟着变的计算截至日（end_date）不算
+        if r["kind"] == "removed" or (r["kind"] == "changed" and r["field"] != "end_date"):
+            item["old"] += 1
+            item["old_utc"].append(r["utc"] or "")
         if r["utc"] and (item["last_utc"] is None or r["utc"] > item["last_utc"]):
             item["last_utc"] = r["utc"]
-    return {k: {"total": v["total"], "kinds": dict(sorted(v["kinds"].items())), "last_utc": v["last_utc"]}
-            for k, v in out.items()}
+    return {k: {"total": v["total"], "old": v["old"], "kinds": dict(sorted(v["kinds"].items())), "last_utc": v["last_utc"],
+                "old_utc": v["old_utc"]} for k, v in out.items()}
+
+
+def _runs(root, runs, old_utc=()):
+    """更新记录带上是哪种作业（更新、补数、文件入库）和没取成的表：状态页的记录里没有，从运行日志按时刻对上。
+    old：这一次改了几处旧数（口径同「来源改过旧数的表」）。运行日志里的 revisions 有时连新一天的行也算进去，几次之间没法比。"""
+    path = root / "_log/runs.jsonl"
+    more = {}
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue  # 写到一半的最后一行
+            more[r.get("utc")] = dict(command=r.get("command"), fails=[f if isinstance(f, str) else (f or {}).get("api") for f in r.get("fails") or []])
+    begins = [r.get("utc") or "" for r in runs]
+    old = Counter(bisect_right(begins, u) - 1 for u in old_utc) if begins == sorted(begins) else {}
+    return [dict(r, old=old.get(i, 0), **more.get(r.get("utc"), {})) for i, r in enumerate(runs)]
 
 
 def ready(root):
@@ -233,14 +473,18 @@ def ready(root):
 def build(root, out=None):
     """生成 root/_site/（out 可另指，测试用）；返回摘要。只读数据根里的生成物和数据文件，只写 _site/。"""
     import pyarrow.parquet as pq
+    from . import finder
     from .files import load, save
+    from .track import Tracker
     tables = pq.read_table(root / "catalog/tables.parquet").to_pylist()
     fields = pq.read_table(root / "catalog/fields.parquet").to_pylist()
     manifest = pq.read_table(root / "_manifest/manifest.parquet").to_pylist()
     status = load(root / "_status/status.json", {}) or {}
     checks = load(root / "_log/checks.json", {}) or {}
+    details = load(root / "_log/check-details.json", {}) or {}
     receipts = _receipts(root)
     revisions = _revisions(root)
+    tracker = Tracker(root)
     docs = _docs()
     by_status = {t["api"]: t for t in status.get("tables") or []}
     # 状态页的换源记录按 dataset 记（overview.status）；原先按 api 取，详情页的换源提示条出不来（S9 换源演练查出）
@@ -256,16 +500,21 @@ def build(root, out=None):
             dict(path=m["path"], bytes=m["bytes"], rows=m["rows"], first=m["first_date"], last=m["last_date"],
                  sha256=m["sha256"]))
 
+    known, said = finder.names(), finder.usable()
+    end = (status.get("last_update") or {}).get("end") or (status.get("last_check") or {}).get("end")
+    window = _window(end)
     out = root / "_site" if out is None else out
-    entries, search, written = [], {}, set()
+    entries, search, written, shapes = [], {}, set(), {}
     levels = Counter()
     for t in tables:
         api = t["api"]
         meta = {k: _text(v) for k, v in t.items()}
-        mine = field_map.get(api, [])
-        shape = shape_of(meta, mine)
+        plain = known.get(api) or {}
+        mine = field_map[api] = _named(field_map.get(api, []), plain)
+        shape = shapes[api] = shape_of(meta, mine)
         files = file_map.get(api, [])
         check = checks.get(api) or {}
+        found = _entries(check, details.get(api) if isinstance(details, dict) else None)
         st = by_status.get(api) or {}
         level = check.get("level") or st.get("check") or "—"
         levels[level] += 1
@@ -278,20 +527,44 @@ def build(root, out=None):
             last=meta.get("last_date"), rows=meta.get("rows") or 0, files=len(files),
             bytes=sum(f["bytes"] for f in files), check=level, visibility=meta.get("visibility"),
             fields=len(mine), failover=bool(failover.get(api)))
+        if plain.get("name"):
+            entry["name"], entry["row"] = plain["name"], plain["row"]  # 大白话的表名，和「一行是什么」；登记的名字留在 catalog.name
         if level not in ("OK", "未下载") and reason:
-            entry["why"] = reason  # 提醒、失败的原因原文（目录和「更新与质量」页直接显示，不用再读详情）
+            entry["why"] = reason  # 提醒、失败的原因原文（目录和「数据质量」页直接显示，不用再读详情）
+            entry["issues"] = [dict(i, **(said.get((api, i["kind"])) or {})) if i["level"] == "WARN" else i
+                               for i in _issues(found, window, meta.get("last_date"), _expired(root, api, file_map, window, end))]
+        if _zeros(found):
+            entry["zeros"] = _zeros(found)
+        unsure = _unsure(found, meta) if level == "OK" else []
+        if unsure:
+            entry["unsure"] = unsure
+        anchor = None if failover.get(api) else _anchor(root, api, files)
+        if anchor:
+            entry["anchor"] = anchor
+        if (revisions.get(api) or {}).get("old"):
+            entry["revised"] = revisions[api]["old"]  # 来源改过或撤回的旧数，取过这张表的人要知道
         if meta.get("backup") and meta["backup"] != "无":
-            entry["backup"] = meta["backup"]  # 登记的备用源（待命，平时不用；「来源一览」页列出）
+            entry["backup"] = meta["backup"]  # 登记的备用源（待命，平时不用；「数据来源」页列出）
+        recent = _recent(root, files, shape, window)
+        if recent:
+            entry["recent"] = recent
+        years = _years(files) if shape["date"] else None
+        if years:
+            entry["years"] = years
+        more, track = tracker.table(api, meta, files, check, found, entry.get("issues") or [])
+        entry.update(more)  # asked、via、changed、moved、due、late、skip（eaqs_db/track.py）
         entries.append(entry)
-        search[api] = [[f["field"], f.get("meaning") or ""] for f in mine]
+        search[api] = [[f["field"], f.get("name") or f.get("meaning") or "", "" if f.get("unit") in (None, "—") else f["unit"]]
+                       for f in mine]
         detail = dict(
             version=VERSION, id=api, entry=entry, catalog=meta, shape=shape, fields=mine, files=files,
             doc=DOC_URL.format(docs[api]) if meta.get("source_id") == "tushare" and api in docs else None,
             check=dict(level=level, reason=reason,
                        issues=check.get("issues") or [], expected_last=check.get("expected_last"),
                        empty_units=check.get("empty_units"), checked_utc=meta.get("checked_utc")),
-            update=receipts.get(api), backfill=st.get("backfill"), revisions=revisions.get(api),
-            revised_cells_30d=st.get("revised_cells_30d"), failover=failover.get(api))
+            update=receipts.get(api), backfill=st.get("backfill"),
+            revisions={k: v for k, v in revisions[api].items() if k != "old_utc"} if api in revisions else None,
+            revised_cells_30d=st.get("revised_cells_30d"), failover=failover.get(api), track=track)
         save(out / "tables" / f"{api}.json", detail)
         written.add(f"tables/{api}.json")
         sample = _sample(root, files, shape)
@@ -307,7 +580,7 @@ def build(root, out=None):
         summary=dict(
             tables=len(entries), with_data=sum(1 for e in entries if e["rows"]),
             rows=summary.get("rows"), levels=dict(sorted(levels.items())),
-            data_end=last_update.get("end") or (status.get("last_check") or {}).get("end"),
+            data_end=end, window=window,
             last_update=dict(utc=last_update.get("utc"), end=last_update.get("end"), ok=last_update.get("ok"),
                              calls=last_update.get("calls"), secs=last_update.get("secs"),
                              revised_cells=last_update.get("revised_cells"), fails=last_update.get("fails")),
@@ -316,9 +589,14 @@ def build(root, out=None):
             failover=[f.get("notice") for f in failover.values() if f.get("notice")],
             standby=_standby(root, manifest, failover),
             bytes=status.get("data_root_bytes")),
-        runs=(status.get("runs") or [])[-30:],
+        runs=_runs(root, (status.get("runs") or [])[-30:], [u for v in revisions.values() for u in v["old_utc"]]),
         tree=_tree(tables), tables=entries, fields=search)
     save(out / "index.json", index)
+    found, words, stocks, market = finder.build(root, shapes, field_map, file_map, known)
+    for name, part in {"finder.json": found, "words.json": words, **{f"stocks/{k}.json": v for k, v in stocks.items()},
+                       **{f"market/{k}.json": v for k, v in market.items()}}.items():
+        save(out / name, dict(version=VERSION, **part))
+        written.add(name)
     written.add("index.json")
     stale = [p for p in out.rglob("*") if p.is_file() and p.relative_to(out).as_posix() not in written]
     for p in stale:  # 已经不在数据目录里的表，旧的站点文件删掉

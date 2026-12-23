@@ -5,7 +5,9 @@
 3. index.html 引用的脚本、样式、字体都是包里的相对路径，文件存在。
 4. 样式里的 url(...) 都是相对路径，文件存在。
 5. 脚本的 import（静态和动态，vendor 里的也查）和按脚本位置算的地址都是相对路径，文件存在。
-6. 页面底纹的图块与颜色变量一致（grid_tile.py）。
+6. 深色、浅色两套颜色：令牌一个不缺，文字和图形对底色的对比度够（正文 4.5:1，图形 3:1）。
+7. 大字用的字体子集包含那几处会出现的字（缺了用 tools/title_font.py 重做）。
+8. 自检的必备文件清单和网页脚本、网页配置一一对得上。
 浏览器实测另有「对外请求 0 次」（S5 的 qa.mjs）。"""
 from html.parser import HTMLParser
 from pathlib import Path
@@ -14,8 +16,8 @@ import sys
 import unittest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import grid_tile  # noqa: E402  同目录的辅助模块：页面底纹图块的生成和解开
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
+import title_font  # noqa: E402  标题里会出现哪些字
 SITE = HERE.parents[1] / "site"
 URL = re.compile(r"https?://[^\s'\"`)<>]+")
 ALLOWED = {("js/guide.js", "https://github.com/${host.split("),  # 推出仓库地址，写进提示词
@@ -95,20 +97,30 @@ class Static(unittest.TestCase):
                     self.assertTrue(relative(ref), ref)
                     self.assertTrue(((SITE / rel).parent / ref).resolve().is_file(), ref)
 
-    def test_grid_tile(self):
-        """页面底纹的两张图块（1x、2x）与颜色变量一致：解开样式里的 PNG，逐点对照按 --bg、--main、--grid 算出的样子。"""
+    def test_palettes(self):
+        """深色、浅色两套令牌：名字相同；逐对算对比度（WCAG 相对亮度），正文 4.5:1，图形和控件边框 3:1。"""
         css = (SITE / "css" / "app.css").read_text("utf-8")
-        body = re.search(r"\nbody \{(.*?)\}", css, re.S).group(1)
-        uris = re.findall(r'url\("(data:image/png;base64,[^"]+)"\)', body)
-        self.assertEqual(len(set(uris)), 2, "body 里应有 1x、2x 两张图块")
-        self.assertIn("background-size: 32px 32px", body)
-        c = grid_tile.colors(css)
-        for uri in set(uris):
-            got = grid_tile.decode(uri)
-            scale = len(got) // 32
-            with self.subTest(scale=scale):
-                self.assertIn(scale, (1, 2))
-                self.assertEqual(got, grid_tile.expected(scale, *c), "图块颜色与变量对不上：运行 python tests/site/grid_tile.py 重新生成")
+        night = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-f]{6})\b", re.search(r":root \{(.*?)\n\}", css, re.S).group(1)))
+        day = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-f]{6})\b", re.search(r'\[data-theme="day"\] \{(.*?)\n\}', css, re.S).group(1)))
+        self.assertEqual(sorted(night), sorted(day))
+
+        def light(c):
+            v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in v]
+            return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+        text = [(a, b) for a in ("ink", "ink-2", "ink-3", "link", "hot") for b in ("bg", "surface", "sunken", "pick")]
+        text += [("paper", "ink"), ("hot-ink", "hot")]
+        marks = [(a, b) for a in ("coast", "have", "line-2", "s1", "s2", "s3", "s4") for b in ("bg",)] + [("coast", "void"), ("have", "src")]
+        for name, t in (("深色", night), ("浅色", day)):
+            for pairs, least in ((text, 4.5), (marks, 3)):
+                for a, b in pairs:
+                    hi, lo = sorted((light(t[a]), light(t[b])), reverse=True)
+                    with self.subTest(theme=name, pair=f"{a}/{b}"):
+                        self.assertGreaterEqual(round((hi + .05) / (lo + .05), 2), least)
+
+    def test_title_font_covers(self):
+        have = set((SITE / "vendor/fonts/zhuque-chars.txt").read_text("utf-8"))
+        self.assertEqual(sorted(set(title_font.needed()) - have), [], "大字字体缺字：用 tools/title_font.py 重做子集")
 
     def test_imports(self):
         seen = 0
@@ -123,6 +135,14 @@ class Static(unittest.TestCase):
                     self.assertTrue(((SITE / rel).parent / spec).resolve().is_file())
                     seen += 1
         self.assertGreater(seen, 20)
+
+    def test_doctor_list(self):
+        """自检（ops/doctor.py）的必备文件清单和网页脚本、网页配置一一对得上：加了、删了文件，清单要跟着改。"""
+        home = SITE.parent
+        required = re.search(r"^REQUIRED = \[(.*?)^ *\]|^REQUIRED = \[(.*?)\]", (home / "ops/doctor.py").read_text(encoding="utf-8"), re.S | re.M).group(0)
+        listed = {x for x in re.findall(r'"([^"]+)"', required) if x.startswith(("site/js/", "config/site/"))}
+        have = {p.relative_to(home).as_posix() for d, s in (("site/js", "*.js"), ("config/site", "*.csv")) for p in (home / d).rglob(s)}
+        self.assertEqual(listed, have)
 
 
 if __name__ == "__main__":

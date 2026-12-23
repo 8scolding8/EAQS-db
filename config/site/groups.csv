@@ -1,0 +1,15 @@
+table,whole,each,measure,names,tag,tag_name,first,first_name,sort
+index_daily,全部指数,个指数,close:收盘点位,index_basic.ts_code.name,index_basic.ts_code.category,类别,index_dailybasic.ts_code 规模指数 综合指数,主要指数,desc
+index_dailybasic,全部指数,个指数,,index_basic.ts_code.name,index_basic.ts_code.category,类别,,,asc
+index_global,全部海外指数,个指数,close:收盘点位,,,,,,desc
+sw_daily,全部申万指数,个指数,,.name,index_classify.index_code.level,级别,一级行业,,desc pe:asc pb:asc
+moneyflow_ind_dc,全部板块,个板块,,.name,.content_type,类别,dc_index.level=东财一级行业,一级行业,desc
+fund_daily,全部场内基金,只基金,,fund_basic.ts_code.name,fund_basic.ts_code.fund_type,类型,etf_share_size.ts_code,ETF,desc
+etf_share_size,全部 ETF,只 ETF,,.etf_name,fund_basic.ts_code.fund_type,类型,,,desc
+fund_nav,全部基金,只基金,,fund_basic.ts_code.name,fund_basic.ts_code.fund_type,类型,混合型,,desc
+repo_daily,全部回购品种,个品种,close:收盘利率,.repo_maturity,,,,,desc
+fx_midrate,全部币种,种货币,mid_rate:中间价,,,,,,desc
+fx_daily,全部外汇品种,个品种,bid_close:买入价收盘,fx_obasic.ts_code.name,fx_obasic.ts_code.classify,类别,外汇,,desc
+sge_daily,全部上金所合约,个合约,close:收盘价,sge_basic.ts_code.ts_name,,,sge_basic.ts_code,常见合约,desc
+fut_daily,全部期货合约,个合约,close:收盘价,fut_basic.ts_code.name,fut_basic.ts_code.exchange,交易所,fut_mapping.ts_code !连续|当月|次月|当季|下季|隔季,主力合约,desc
+fut_index_daily,全部南华指数,个指数,close:收盘点位,index_basic.ts_code.name,,,,,desc

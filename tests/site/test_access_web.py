@@ -52,6 +52,10 @@ class Fixture:
         cls.index = index
         (root / "_site").mkdir(parents=True)
         (root / "_site/index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
+        (root / "_site/stocks").mkdir()
+        for name in ("finder.json", "words.json", "stocks/19.json"):
+            shutil.copyfile(DATA / "_site" / name, root / "_site" / name)
+        (root / "_site/later.json").write_text("{}", encoding="utf-8")  # 以后新加、还没说清是哪张表的站点文件
         cls.files = {}
         for ident in (HIDDEN, SHOWN):
             for kind in ("tables", "samples"):
@@ -159,6 +163,27 @@ class TokenMode(Fixture, unittest.TestCase):
         self.assertEqual(web.get(hidden[2], headers=inner).status_code, 200)
         for path in hidden + shown + whole:
             self.assertEqual(web.get(path, headers=boss).status_code, 200, path)
+
+    def test_finder_is_cut(self):
+        """常用指标和每只股票的小份里有好几张表的数：看不到的表一项都不能漏出去；全看的人拿到的和文件逐字节相同。"""
+        web = self.token_client()
+        reader, inner, boss = (basic(self.tokens[n]) for n in ("读者", "内部员", "全看"))
+        whole = json.loads((self.root / "_site/finder.json").read_bytes())["items"]
+        for who, sees in ((reader, lambda t: t != HIDDEN), (inner, lambda t: t == HIDDEN)):
+            items = web.get("/data/_site/finder.json", headers=who).json()["items"]
+            self.assertEqual(items, [i for i in whole if sees(i["table"])])
+            sheet = web.get("/data/_site/stocks/19.json", headers=who).json()
+            self.assertTrue(sheet["keys"] and all(sees(k.rsplit(".", 1)[0]) for k in sheet["keys"]))
+            self.assertTrue(all(sees(t) for t in sheet["dates"]))
+            self.assertTrue(all(len(v) == len(sheet["keys"]) for v in sheet["stocks"].values()))
+        full = json.loads((self.root / "_site/stocks/19.json").read_bytes())
+        cut = web.get("/data/_site/stocks/19.json", headers=inner).json()
+        n = full["keys"].index("daily.close")
+        self.assertEqual(cut["stocks"]["600519.SH"][cut["keys"].index("daily.close")], full["stocks"]["600519.SH"][n])
+        self.assertEqual([web.get("/data/_site/words.json", headers=w).status_code for w in (reader, inner, boss)], [200, 404, 200])
+        self.assertEqual([web.get("/data/_site/later.json", headers=w).status_code for w in (reader, inner, boss)], [404, 404, 200])
+        for name in ("finder.json", "stocks/19.json"):
+            self.assertEqual(web.get("/data/_site/" + name, headers=boss).content, (self.root / "_site" / name).read_bytes())
 
     def test_journal(self):
         logs = Path(self.enterContext(tempfile.TemporaryDirectory()))

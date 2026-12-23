@@ -75,7 +75,11 @@ def dataset_of(rel):
             return "site-index", None
         if len(parts) == 3 and parts[1] in ("tables", "samples") and parts[2].endswith(".json"):
             return "site-" + parts[1][:-1], parts[2][:-5]
-        return "site", None
+        if rel == "_site/finder.json" or (len(parts) == 3 and parts[1] == "stocks"):
+            return "site-finder", None  # 常用指标、每只股票的小份：一个文件里有好几张表的数，看不全的人要裁过才给
+        if rel == "_site/words.json":
+            return "site-words", "stock_basic"  # 在市股票名单，取自这张表
+        return "whole", None  # 以后新加的站点文件，没写清是哪张表的，看不全的人一律不给
     if parts[0] in ("raw", "files") and len(parts) >= 4:
         return parts[0], parts[2] if parts[1] == "tushare" else f"{parts[1]}.{parts[2]}"
     return "whole", None  # 整库的目录、清单、状态、校验文件
@@ -149,6 +153,18 @@ class Visibility:
         except (OSError, ValueError):
             return False
         return ident in vis and viewer.sees(vis[ident])
+
+    def finder_for(self, viewer, path):
+        """常用指标、每只股票的小份：只留他能看的表的那几项；一项都不留的时候也照样是合规的空清单。"""
+        doc = json.loads(Path(path).read_bytes())
+        if "items" in doc:
+            doc["items"] = [i for i in doc["items"] if self.sees(viewer, i["table"])]
+        else:
+            keep = [n for n, k in enumerate(doc["keys"]) if self.sees(viewer, k.rsplit(".", 1)[0])]
+            doc["keys"] = [doc["keys"][n] for n in keep]
+            doc["dates"] = {t: v for t, v in doc["dates"].items() if self.sees(viewer, t)}
+            doc["stocks"] = {c: [v[n] for n in keep] for c, v in doc["stocks"].items()} if keep else {}
+        return json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
     def index_for(self, viewer):
         doc, _ = self._load()
@@ -234,6 +250,11 @@ def app(site, root, gate=None, mcp=None, logs=None, hosts=(), info=None):
                     except (OSError, ValueError):
                         return PlainTextResponse("没有这个文件", status_code=404, headers=HEADERS)
                     return Response(body, media_type="application/json", headers=HEADERS)
+                if kind == "site-finder":
+                    target = safe_join(root, rel, DATA_ALLOW)
+                    if target is None:
+                        return PlainTextResponse("没有这个文件", status_code=404, headers=HEADERS)
+                    return Response(visible.finder_for(who, target), media_type="application/json", headers=HEADERS)
                 if kind == "whole" or (ident is not None and not visible.sees(who, ident)):
                     return PlainTextResponse("没有这个文件", status_code=404, headers=HEADERS)
             target = safe_join(root, rel, DATA_ALLOW)

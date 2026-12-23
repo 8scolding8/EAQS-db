@@ -1,0 +1,12 @@
+/* 一张表的页，补在 app.css 后面。 */
+/* 没有行可说时右边那一栏收掉，左边占满 */
+.duo:has(> .slip[hidden]) { grid-template-columns: minmax(0, 1fr); } .slip[hidden] { display: none; }
+/* 表上面那行字：放不下就整段换到下一行，不从词中间折 */
+.sheet > .cap { flex-wrap: wrap; row-gap: 6px; } .sheet > .cap > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; } .sheet > .cap > span:first-child :is(i, .lk) { margin-left: 0; } .sheet > .cap :is(i, .lk, .tip-1, .pick) { white-space: nowrap; }
+/* 前面有开关时先让位给它，「点一行」那句提示不放 */
+@media (min-width: 721px) { .sheet > .cap:has(.lk) .tip-1 { display: none; } .sheet > .cap:has(.lk) .seek { margin-left: auto; } }
+@media (max-width: 720px) {
+  .sheet > .cap i { white-space: normal; }
+  /* 「每一列是什么」的样例是数时写全：抄数的人要的就是后面那几位。文字照旧截断 */
+  .fields-t .v.whole { max-width: none; overflow: visible; white-space: nowrap; font-size: 14px; }
+}

@@ -1,9 +1,10 @@
-// 一级证明（第二版计划 6.3）：用浏览器把看板网站走一遍——数据目录 → 详情 → 选区间试运行 → 导出 CSV → 看图 → 复制提示词。
+// 一级证明（第二版计划 6.3）：用浏览器把看板网站走一遍，照来的人的用法：
+// 首页摊开的数 → 搜「茅台市盈率」→ 回车进这个数 → 复制代码、试运行、下载 → 换一只股票 → 全部股票（下载、点一段）→ 全部数据表 → 单张表（选区间试运行、导出、看图、复制提示词）→ 数据质量（搜、点开、下载）。
 // GitHub 上发布公开网站以后由「公开网站」流程自动跑（Chromium、Firefox 各一遍），本机也能对 eaqs serve 跑。
 // 用法：node tests/site/public_walk.mjs <网站地址> <输出目录> [浏览器…]（默认 chromium firefox）
 //   浏览器自动化库：先找 playwright（GitHub 上装的，带浏览器），再找 playwright-core；位置用 EAQS_PLAYWRIGHT_DIR 指定
 //   （那个目录下的 node_modules 里有它）。本机用系统里的 Chromium 时设 EAQS_CHROMIUM=<可执行文件>。
-// 判过的条件：每一步都走通；两张表（个股日线：大文件、分段读；Shibor：单条时间序列）试运行有行，导出的 CSV 行数、列数与
+// 判过的条件：每一步都走通；搜到的最新值和进去以后的大数字、试运行取回的最后一个数是同一个；三张表（个股日线：大文件、分段读；Shibor：单条时间序列）试运行有行，导出的 CSV 行数、列数与
 // 结果相同；图画出来了；复制提示词按钮显示「已复制」（Chromium 还读回剪贴板，与页面上的提示词逐字相同）；控制台没有报错；
 // 对外请求 0 次（只请求这个网站自己）。输出 walk.json 和每种浏览器的截图；有一项不过退出码 1。
 // 输出里不写网站地址本身，只写路径。
@@ -54,29 +55,121 @@ async function walk(name) {
   const step = (what, ok, detail = '') => { r.steps.push({ what, ok: Boolean(ok), detail }); return ok }
   const shot = async file => page.screenshot({ path: join(dir, file), fullPage: false })
   try {
-    // 1 数据目录
+    // 1 首页：一打开就是数
     await page.goto(base + '#/', { waitUntil: 'networkidle' })
-    await page.waitForSelector('table.cat tbody tr', { timeout: 60000 })
-    const rows = await page.$$eval('table.cat tbody tr', t => t.length)
-    step('数据目录打开，列出数据集', rows > 0, `${rows} 行`)
-    await page.fill('#q', '市盈率')
-    await page.waitForFunction(() => document.querySelector('.count')?.textContent.includes('张'), null, { timeout: 15000 }).catch(() => {})
-    await page.waitForTimeout(600)
-    const hits = await page.$$eval('table.cat tbody tr', t => t.length)
-    step('搜索「市盈率」有结果', hits > 0, `${hits} 行`)
-    await shot('1-数据目录.png')
+    await page.waitForSelector('.wall .row .v b', { timeout: 60000 })
+    const seen = await page.$$eval('.wall .row', t => t.length), themes = await page.$$eval('#cats a', t => t.length)
+    step('首页摊开常用的数', seen > 100 && themes === 16, `${seen} 个，${themes} 类`)
+    await shot('1-首页.png')
+    // 2 搜索：认得股票名，答案直接放大
+    await page.fill('#q', '茅台市盈率')
+    await page.waitForSelector('.ans .hit .big b', { timeout: 30000 })
+    await page.waitForFunction(() => document.querySelector('#who b')?.textContent === '贵州茅台' && document.querySelector('.ans .mine')?.textContent === '贵州茅台', null, { timeout: 15000 }).catch(() => {})
+    const found = (await page.textContent('.ans .hit .big b')).trim(), whose = await page.textContent('.ans .ttl')
+    step('搜「茅台市盈率」直接出数', whose.includes('贵州茅台') && whose.includes('市盈率') && Number(found) > 0, `${whose}：${found}`)
+    await shot('2-搜索.png')
+    // 3 回车进这个数：大数字没变；复制代码、试运行、下载
+    await page.press('#q', 'Enter')
+    await page.waitForSelector('.one .take pre code:not(:empty)', { timeout: 60000 })
+    const large = (await page.textContent('.one .big b')).trim()
+    step('回车进这个数，还是同一个数', large === found, large)
+    const python = await page.textContent('.take pre')
+    await page.click('.take [data-focus="copy"]')
+    const done = await page.waitForFunction(() => document.querySelector('.take [data-focus="copy"] .lbl')?.textContent === '已复制', null, { timeout: 5000 }).then(() => true).catch(() => false)
+    const clip = name === 'chromium' ? await page.evaluate(() => navigator.clipboard.readText()).catch(() => null) : python
+    step('复制取数代码', done && clip === python && python.includes('600519.SH') && python.includes('pe_ttm'), done ? '已复制，和页面上的逐字相同' : '按钮没有变')
+    await page.locator('.take .btn', { hasText: '试运行' }).click()
+    await page.waitForFunction(() => /取到|没取到/.test(document.querySelector('.take .ran')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {})
+    const said = (await page.textContent('.take .ran')).trim(), got = Number(/取到 ([\d,]+) 个数/.exec(said)?.[1]?.replace(/,/g, '') ?? 0), last = Number((await page.textContent('.take .ran b').catch(() => 'NaN')).replace(/,/g, ''))
+    step('在页面上试运行，最后一个数对得上', got > 0 && Math.abs(last - Number(found)) < .006, said)
+    const [csv] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.locator('.take .btn', { hasText: '下载 CSV' }).click()])
+    await csv.saveAs(join(dir, '3-茅台市盈率.csv'))
+    const kept = readFileSync(join(dir, '3-茅台市盈率.csv'), 'utf8').split(/\r?\n/).filter(Boolean).length - 1
+    step('下载 CSV', kept === got, `${kept} 行`)
+    await shot('3-一个数.png')
+    // 4 按 Esc 退回刚才的搜索；回首页换一只股票，数跟着变
+    await page.keyboard.press('Escape')
+    const back = await page.waitForFunction(() => location.hash.startsWith('#/?q=') && document.querySelector('.ans .hit'), null, { timeout: 10000 }).then(() => true).catch(() => false)
+    step('按 Esc 退回刚才的搜索', back)
+    // 说了哪天的，给那天的数（和刚下载的 CSV 对），页面上不许一句说有新的、一句说只到这天
+    const [day, was] = readFileSync(join(dir, '3-茅台市盈率.csv'), 'utf8').split(/\r?\n/).filter(Boolean).at(-3).split(','), md = `${+day.slice(5, 7)}月${+day.slice(8)}日`
+    await page.fill('#q', `茅台${md}市盈率`)
+    await page.waitForFunction(d => document.querySelector('.ans .chgs time')?.textContent.startsWith(d), day, { timeout: 15000 }).catch(() => {})
+    const that = Number((await page.textContent('.ans .hit .big b')).replace(/,/g, '')), words = await page.textContent('.ans')
+    step(`搜「茅台${md}市盈率」给的是那天的`, Math.abs(that - Number(was)) < .006 && words.includes('最近一天是') && !words.includes('目前只到这天'), `${that}，CSV 里 ${was}`)
+    // 只要一部分行的表：去掉筛选用的那一列再运行，还是只有那一部分
+    await page.goto(base + '#/t/limit_list_d?f=limit_times')
+    const ran = n => page.waitForFunction(n => { const f = document.querySelector('form[data-runs]'); return f?.dataset.state === 'done' && f.dataset.runs !== n }, n, { timeout: 60000 }).then(() => page.textContent('.rfacts > span'))
+    const full = await ran('')
+    await page.locator('fieldset.fields input[value="limit"]').uncheck({ force: true })
+    const runs = await page.getAttribute('form[data-runs]', 'data-runs')
+    await page.click('form[data-runs] button[type=submit]')
+    const less = await ran(runs), py = await page.textContent('#tab-panel-python code')
+    step('涨停股票去掉「涨停还是跌停」那一列，筛选还在', less === full && /只有「涨停股票」/.test(less) && py.includes('df["limit"] == "U"'), less)
+    await page.goto(base + '#/', { waitUntil: 'networkidle' })
+    const before = await page.textContent('.wall .lead .v b')
+    await page.click('#who button')
+    await page.fill('#who-pop input', '宁德时代')
+    await page.waitForSelector('#who-pop li button:has-text("宁德时代")', { timeout: 30000 })
+    await page.press('#who-pop input', 'Enter')
+    await page.waitForFunction(x => { const b = document.querySelector('.wall .lead .v b'); return b && /\d/.test(b.textContent) && b.textContent !== x }, before, { timeout: 30000 }).catch(() => {})
+    const after = await page.textContent('.wall .lead .v b')
+    step('换成宁德时代，首页的数跟着变', after !== before && (await page.textContent('#who b')) === '宁德时代', `收盘价 ${before} → ${after}`)
+    // 5 全部股票：不用先选一只；说的几只、下载的几行、代码取的是同一批；里面茅台那一行就是前面看到的数
+    await page.goto(base + '#/i/daily_basic.pe_ttm/600519.SH', { waitUntil: 'networkidle' })
+    await page.locator('.which a', { hasText: '全部股票' }).click()
+    await page.waitForSelector('.grid.all tbody tr', { timeout: 60000 })
+    const market = Number(/([\d,]+) 行/.exec(await page.textContent('.take .size'))?.[1]?.replace(/,/g, '') ?? 0), first = await page.textContent('.gist .g1')
+    step('一个数看全部股票', market > 1000 && first.includes(market.toLocaleString('en-US')), first)
+    const [every] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.locator('.take .btn', { hasText: '下载表格' }).click()])
+    await every.saveAs(join(dir, '4-全部股票市盈率.csv'))
+    const lines = readFileSync(join(dir, '4-全部股票市盈率.csv'), 'utf8').split(/\r?\n/).filter(Boolean), mine = lines.find(x => x.includes('600519.SH')) ?? ''
+    step('全部股票下载成表格', lines.length - 1 === market && mine.split(',').some(v => Math.abs(Number(v) - Number(found)) < .006), `${lines.length - 1} 行；${mine}`)
+    // 右边只填一天、又不是左边正在看的那天：下载的必须是填的那天，不能拿左边的数顶上
+    const days = await page.$$eval('.many-tools select option, .left select option, main select option', x => x.map(o => o.value).filter(v => /^\d{8}$/.test(v)))
+    const past = days.sort()[0], typed = past?.replace(/(....)(..)(..)/, '$1-$2-$3')
+    for (const i of [0, 1]) { const box = page.locator('.take .range input').nth(i); await box.fill(typed); await box.dispatchEvent('change') }
+    const [one] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.locator('.take .btn', { hasText: '下载表格' }).click()])
+    await one.saveAs(join(dir, '4-另一天市盈率.csv'))
+    const old = readFileSync(join(dir, '4-另一天市盈率.csv'), 'utf8').split(/\r?\n/).filter(Boolean).slice(1), code = await page.textContent('.take pre')
+    step('右边换成另一天，拿走的就是那一天', old.length > 1000 && old.every(x => x.startsWith(typed)) && code.includes(past), `${typed}：${old.length} 行`)
+    const shown = await page.evaluate(() => document.querySelector('.take .size').textContent)
+    step('写明左边不是这一天', shown.includes('左边是'), shown)
+    for (const i of [0, 1]) { const box = page.locator('.take .range input').nth(i); await box.fill(days.at(-1).replace(/(....)(..)(..)/, '$1-$2-$3')); await box.dispatchEvent('change') }
+    const bar = page.locator('.bands button').nth(1)
+    await bar.click()
+    await page.waitForFunction(n => Number(/([\d,]+) 行/.exec(document.querySelector('.take .size')?.textContent ?? '')?.[1]?.replace(/,/g, '') ?? n) < n, market, { timeout: 15000 }).catch(() => {})
+    const part = await page.textContent('.take .size')
+    step('点一根柱子，只剩那一段', Number(/([\d,]+) 行/.exec(part)?.[1]?.replace(/,/g, '')) < market, part)
+    await shot('4-全部股票.png')
+    // 换了日子还没读完又换回来：晚回来的旧数不能盖在新日子上。把第二个数的文件拖慢，让先选的那天后到
+    await page.goto(base + '#/i/daily_basic.pe_ttm/all?w=daily.pct_chg', { waitUntil: 'networkidle' })
+    const maotai = async () => { const seek = page.locator('.mbar input[type="text"]').first(); await seek.fill('600519'); await page.waitForTimeout(300); const v = (await page.textContent('table.all tbody tr')).replace(/\s+/g, ' '); await seek.fill(''); return v }
+    const today = await maotai(), slow = /raw\/tushare\/daily\/.*parquet/, choose = page.locator('.mbar select').first()
+    await page.route(slow, async r => { await new Promise(f => setTimeout(f, 1200)); await r.continue().catch(() => {}) })
+    await choose.selectOption(past)
+    await page.waitForTimeout(300)
+    await choose.selectOption(days.at(-1))
+    await page.waitForTimeout(4500)
+    await page.unroute(slow)
+    const again = await maotai(), says = await page.textContent('.gist .g1')
+    step('连着换两次日子，数和日子对得上', again === today && says.startsWith(days.at(-1).replace(/(....)(..)(..)/, '$1-$2-$3')), `${says.slice(0, 10)}：${again}`)
     for (const t of TABLES) {
-      // 2 详情（从目录点进去）
-      await page.goto(base + '#/', { waitUntil: 'networkidle' })
-      await page.waitForSelector('table.cat tbody tr', { timeout: 60000 })
-      await page.fill('#q', t.id)
-      await page.waitForTimeout(600)
-      const link = page.locator(`table.cat tbody tr:has(.tid:text-is("${t.id}")) a.tname`).first()
+      // 6 全部数据表 → 单张表
+      await page.goto(base + '#/tables', { waitUntil: 'networkidle' })
+      await page.waitForSelector('.t-list a.tname', { timeout: 60000 })
+      await page.fill('.filter input[type="search"], .filter .search input', t.id)
+      const link = page.locator(`.t-list a.tname[href="#/t/${t.id}"]`).first()
+      await link.waitFor({ timeout: 15000 })
       await link.click()
       await page.waitForSelector('form.trial', { timeout: 60000 })
+      await page.waitForSelector('.duo .sheet tbody tr', { timeout: 60000 })
+      const top = await page.$$eval('.duo .sheet tbody tr', x => x.length), told = await page.$$eval('.duo .slip dl > div', x => x.length)
+      step(`最新一期列出来了：${t.id}`, top > 0 && told > 1, `${top} 行，右边写了 ${told} 列是什么`)
+      await page.waitForFunction(() => ['done', 'error'].includes(document.querySelector('form.trial')?.dataset.state), null, { timeout: 90000 }).catch(() => {})
       const title = (await page.textContent('h1'))?.trim()
       step(`详情页打开：${t.id}`, Boolean(title), title)
-      // 3 选区间试运行：代码（面板表）+ 区间按钮「全部」
+      // 选区间试运行：代码（面板表）+ 区间按钮「全部」
       if (t.codes) {
         const hint = (await page.textContent('#t-codes-hint').catch(() => '')) ?? ''
         const code = t.codes === '*' ? /例如\s*([^、\s]+)/.exec(hint)?.[1] : t.codes
@@ -100,7 +193,7 @@ async function walk(name) {
       await page.evaluate(() => document.querySelector('#s-trial')?.scrollIntoView({ block: 'start' }))
       await page.waitForTimeout(400)
       await shot(`2-${t.id}-试运行.png`)
-      // 4 导出 CSV：行数、列数与结果相同
+      // 导出 CSV：行数、列数与结果相同
       const headers = await page.$$eval('.result table thead th', ths => ths.length)
       const [download] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }),
         page.click('.result [data-focus="export"]')])
@@ -111,7 +204,7 @@ async function walk(name) {
       const columns = lines[0]?.split(',').length ?? 0
       step(`导出 CSV：${t.id}`, lines.length - 1 === Math.min(total, 20000) && columns === headers,
         `${lines.length - 1} 行 × ${columns} 列（结果 ${total} 行 × ${headers} 列）`)
-      // 5 看图
+      // 看图
       await page.evaluate(() => document.querySelector('#s-chart')?.scrollIntoView({ block: 'start' }))
       const drawn = await page.waitForFunction(() => {
         const c = document.querySelector('#s-chart .chart canvas, #s-chart .chart svg')
@@ -120,7 +213,7 @@ async function walk(name) {
       step(`图表画出来了：${t.id}`, drawn)
       await page.waitForTimeout(500)
       await shot(`4-${t.id}-图表.png`)
-      // 6 复制提示词
+      // 复制提示词
       await page.evaluate(() => document.querySelector('#s-trial')?.scrollIntoView({ block: 'start' }))
       await page.click('#tab-prompt')
       const prompt = await page.textContent('#tab-panel-prompt pre')
@@ -133,6 +226,23 @@ async function walk(name) {
       step(`复制提示词：${t.id}`, label === '已复制' && same !== false,
         `按钮显示「${label}」` + (same === null ? '' : same ? '，剪贴板与页面上的提示词逐字相同' : '，剪贴板与页面不同'))
     }
+    // 7 数据质量：搜一个数找到它那张表，点开看最近去取，下载的就是列出来的那几行
+    await page.goto(base + '#/quality', { waitUntil: 'networkidle' })
+    await page.waitForSelector('.dq:not([aria-busy]) .dq-row', { timeout: 60000 })
+    const whole = await page.$$eval('.dq-row', x => x.length)
+    await page.fill('#dq-q', '市盈率')
+    const hit = page.locator('.dq-row[data-id="daily_basic"]')
+    await page.waitForFunction(n => document.querySelectorAll('.dq-row').length < n, whole, { timeout: 15000 })
+    step('数据质量：搜「市盈率」找到个股每日指标', await hit.isVisible() && page.url().includes('#/quality?q='), `${whole} 张里列出 ${await page.$$eval('.dq-row', x => x.length)} 张`)
+    await hit.locator('.dq-open').press('Enter')
+    await page.waitForSelector('.dq-in:not([aria-busy]) .dq-visits', { timeout: 30000 })
+    step('数据质量：点开一行', (await page.$$eval('.dq-checks li', x => x.length)) > 0, (await hit.locator('.dq-asked').innerText()).replace(/\s+/g, ' '))
+    await shot('5-数据质量.png')
+    const listed = await page.$$eval('.dq-row', x => x.length)
+    const [total] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('.dq-end .btn')])
+    await total.saveAs(join(dir, '5-数据质量.csv'))
+    const kept2 = readFileSync(join(dir, '5-数据质量.csv'), 'utf8').split(/\r?\n/).filter(Boolean).length - 1
+    step('数据质量：下载的就是列出来的', kept2 === listed, `${kept2} 行`)
   } catch (err) {
     step('走查中断', false, String(err?.message ?? err).split('\n')[0].slice(0, 300))
     await shot('中断.png').catch(() => {})

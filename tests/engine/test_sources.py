@@ -448,7 +448,7 @@ class Pipeline(unittest.TestCase):
             index = load(self.root / "_site/index.json")
             self.assertEqual(index["summary"]["failover"], [detail["notice"]])
             self.assertEqual([t["id"] for t in index["tables"] if t["failover"]], ["daily"])
-            # 「来源一览」页的备用源（不进数据目录）：登记、入库了的列出来，换源中
+            # 「数据来源」页的备用源（不进数据目录）：登记、入库了的列出来，换源中
             self.assertEqual([(b["id"], b["backs"], b["state"], b["rows"]) for b in index["summary"]["standby"]],
                              [("tencent.daily", "daily", "换源中", 9)])
             got = api.get_data("daily")

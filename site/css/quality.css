@@ -1,0 +1,61 @@
+/* 数据质量页。颜色只取 app.css 开头的令牌。宽屏是一张七列的表；1000 像素以下一张表两三行，不压扁表格。 */
+.dq-top { display: flex; flex-wrap: wrap; gap: 2px 24px; max-width: none; } .dq-top b { color: var(--ink); }
+.dq-honest { margin-top: 4px; font-size: 13px; }
+
+/* ---- 找、筛、下载：宽屏一行 */
+.dq-bar { display: grid; grid-template-columns: minmax(200px, 300px) auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; margin: 16px 0 4px; }
+.dq-bar .search { max-width: none; } .dq-by { display: none; }
+.dq-picks { grid-row: 1; grid-column: 3; padding-left: 8px; } .dq-picks .nil { color: var(--ink-3); }
+.dq-end { grid-row: 1; grid-column: 4; position: relative; }
+.dq-hint { margin-top: 10px; color: var(--ink-2); }
+
+/* ---- 总表 */
+.dq { display: block; margin-top: 8px; --cols: minmax(0, 1fr) 126px 102px 102px 202px 192px 104px; } .dq > :is(thead, tbody), .dq-gate, .dq-more, .dq-more > td { display: block; }
+.dq-head, .dq-row { display: grid; grid-template-columns: var(--cols); column-gap: 16px; }
+.dq-row { content-visibility: auto; contain-intrinsic-size: auto 63px; cursor: pointer; border-bottom: 1px solid var(--line); padding: 10px 0; }   /* 看不见的行先不排版：158 行重排从几百毫秒降下来 */
+.dq-head { border-bottom: 1px solid var(--rule); } .dq-head th { padding: 0; text-align: left; font-weight: 400; font-size: 13px; }
+.dq > thead button { display: inline-flex; align-items: center; min-height: 36px; color: var(--ink-3); white-space: nowrap; } .dq > thead small { font-size: 12px; margin-left: 4px; }
+.dq-dir { width: 13px; height: 13px; margin-left: 4px; opacity: 0; transition: transform .18s var(--ease); } [aria-sort] .dq-dir { opacity: 1; } [aria-sort="descending"] .dq-dir { transform: rotate(180deg); } .dq > thead [aria-sort] button { color: var(--ink); font-weight: 600; }
+.dq-row > * { min-width: 0; padding: 0; text-align: left; font-weight: 400; color: var(--ink-2); } .dq-row.on { border-bottom-color: transparent; }
+.dq-open { position: relative; padding-left: 18px; font-size: 15px; font-weight: 500; color: var(--ink); text-align: left; } .dq-open:focus-visible { outline-offset: -2px; }
+.dq-open::before, .dq-gate button::before { content: ""; position: absolute; left: 1px; top: .55em; width: 6px; height: 6px; border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3); transform: rotate(-45deg); transition: transform .18s var(--ease); } :is(.dq-open, .dq-gate button)[aria-expanded="true"]::before { transform: rotate(45deg); }
+.dq-sub, .dq-via { display: block; padding-left: 18px; font-size: 13px; color: var(--ink-3); } .dq-via { color: var(--ink-2); } .dq-via mark { font-weight: 500; }
+.dq-last { white-space: nowrap; } .dq-dim, .dq-say { color: var(--ink-3); } .dq-say { display: block; font-size: 13px; } .dq-bit { display: inline-block; } .dq-z { display: none; } .dq-row time { color: var(--ink-2); white-space: nowrap; }
+.dq-late { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--up); white-space: nowrap; } .dq-late .ic { width: 12px; height: 12px; }
+.dq-gate { padding: 6px 0; border-bottom: 1px solid var(--line); } .dq-gate button { position: relative; min-height: 40px; padding-left: 18px; color: var(--link); } .dq-gate button::before { top: 17px; border-color: currentColor; }
+
+/* ---- 点开的一行 */
+.dq-more > td { padding: 0 0 22px; border-bottom: 1px solid var(--line); }
+.dq-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px 56px; align-items: start; padding: 14px 20px 18px 18px; background: var(--sunken); border-radius: 3px; min-height: 120px; }
+.dq-in h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; } .dq-in > .note, .dq-care, .dq-days, .dq-go { grid-column: 1 / -1; }
+.dq-care dl { max-width: 62em; } .dq-care dl + dl { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .dq-care dl > div { display: grid; grid-template-columns: 56px minmax(0, 1fr); } .dq-care dt { color: var(--ink-3); } .dq-care dd { color: var(--ink-2); } .dq-care dl > div:first-child dd { color: var(--ink); }
+.dq-checks li { display: grid; grid-template-columns: 108px minmax(0, 1fr); padding: 7px 0; border-top: 1px solid var(--line); } .dq-checks b { font-weight: 400; color: var(--ink-2); white-space: nowrap; } .dq-checks .ic { width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; } .dq-checks .is-ok .ic { color: var(--have); } .dq-checks .is-bad b { color: var(--up); font-weight: 600; } .dq-checks :is(.is-unsure, .is-na) b { color: var(--ink-3); } .dq-checks small { display: block; font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+.dq-visits table { width: 100%; border-collapse: collapse; } .dq-visits :is(th, td) { padding: 7px 12px 7px 0; border-top: 1px solid var(--line); text-align: left; font-weight: 400; white-space: nowrap; color: var(--ink-2); } .dq-visits th { color: var(--ink-3); font-size: 13px; border: 0; padding-top: 0; } .dq-visits .num { text-align: right; } .dq-visits :is(th, td):last-child { padding-right: 0; } .dq-visits small { display: block; color: var(--ink-3); } .dq-visits p { margin-top: 10px; color: var(--ink-2); }
+.dq-days ol { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 10px 6px; } .dq-days li { display: grid; justify-items: center; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.dq-days i { display: flex; align-items: flex-end; width: 100%; height: 34px; border-bottom: 1px solid var(--rule); } .dq-days i b { width: 100%; background: var(--coast); } .dq-days time { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+.dq-days :is(.is-rest, .is-before, .is-wait, .is-none) { color: var(--ink-3); } .dq-days .is-miss { color: var(--up); font-weight: 600; } .dq-days .is-miss i { border: 1px dashed var(--up); }
+
+.dq-rest { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); } .dq-rest > summary { min-height: 40px; font-size: 15px; } .dq-rest > .blk { margin-top: 30px; }
+
+/* ---- 一张表两三行 */
+@media (max-width: 1160px) { .dq-bar { grid-template-columns: minmax(0, 1fr) auto auto; } .dq-end { grid-column: -2; } .dq-picks { grid-row: 2; grid-column: 1 / -1; padding: 0; }
+  .dq { --cols: minmax(0, 1fr) 126px 84px 84px 152px 148px 92px; } .dq-head, .dq-row { column-gap: 12px; } }
+@media (max-width: 1000px) {
+  .dq-bar { grid-template-columns: minmax(0, 1fr) auto auto auto; } .dq-by { display: block; }
+  .dq > thead { display: none; } .dq { border-top: 1px solid var(--rule); }
+  .dq-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 20px; padding: 12px 0; contain-intrinsic-size: auto 96px; }
+  .dq-name { grid-column: 1; } .dq-can { grid-column: 2; justify-self: end; } .dq-row > :is(.dq-last, .dq-due, .dq-asked, .dq-check, .dq-freq) { margin-left: 18px; font-size: 13px; }
+  .dq-row > [data-l]:not([data-l=""])::before { content: attr(data-l) " "; color: var(--ink-3); } .dq-say, .dq-late { display: inline; } .dq-late { margin-left: 8px; } .dq-late .ic { margin-right: 4px; vertical-align: -1px; } .dq-z { display: inline; } .dq-row time { margin-right: 8px; }
+  .dq-in { grid-template-columns: minmax(0, 1fr); } .dq-freq { display: none; } .dq-row > .dq-due { margin-left: 0; } .dq-row > .dq-check { margin-left: 0; }
+}
+@media (max-width: 720px) {
+  .dq-top { gap: 0 16px; font-size: 14px; }
+  .dq-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; margin-top: 10px; } .dq-bar .search { grid-column: 1 / 3; } .dq-bar select { grid-row: 2; width: 100%; } .dq-bar .dq-by { grid-column: 2 / -1; }
+  .dq-end { grid-column: 3; } .dq-end .btn { width: 44px; min-height: 44px; padding: 0; } .dq-end .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dq-picks { grid-row: 3; justify-content: space-between; gap: 0 8px; font-size: 13.5px; } .dq-picks > button { padding: 12px 0 11px; gap: 4px; }
+  .dq-row { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 14px; contain-intrinsic-size: auto 122px; } .dq-name { grid-column: 1; } .dq-row > .dq-last { grid-column: 1; } .dq-row > .dq-due { justify-self: end; } .dq-row > :is(.dq-asked, .dq-check) { grid-column: 1 / -1; margin-left: 18px; }
+  .dq-open { font-size: 16px; min-height: 28px; } .dq-sub { display: none; }
+  .dq-in { padding: 14px; gap: 22px; } .dq-days ol { grid-template-columns: repeat(7, minmax(0, 1fr)); } .dq-care dl > div { grid-template-columns: 50px minmax(0, 1fr); } .dq-checks li { grid-template-columns: 100px minmax(0, 1fr); }
+  .dq-visits :is(th, td) { padding-right: 8px; font-size: 12.5px; } .dq-go .btn { width: 100%; min-height: 44px; }
+}
+@media (forced-colors: active) { .dq-days i b { background: CanvasText; } }

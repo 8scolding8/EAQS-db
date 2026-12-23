@@ -30,6 +30,11 @@ export const COMPRESSORS = Object.freeze({ ZSTD: input => zstd(input) })
 export const MAX_ROWS = 20000
 export const MAX_BYTES = 200 * 1000 * 1000  // 十进制 200 MB（计划 4.3，页面上写 200.00 MB）
 
+/** 浏览器自己报的断网（各家浏览器写法不同，都是一长串英文）换成一句人话；别的错照原样。 */
+export const OFFLINE = '网断了，没取到，过一会儿再试'
+const CUT = /failed to fetch|fetch failed|networkerror|network error|load failed|error loading dynamically imported|importing a module script failed/i
+export const plainly = err => (CUT.test(err?.message ?? '') ? new Error(OFFLINE, { cause: err }) : err)
+
 /** 读数统计：mode 是 range（分段）或 whole（整文件），fallback 是改为整文件读的原因。 */
 export function newStats() {
   return { mode: null, fallback: null, requests: 0, bytes: 0 }
@@ -125,7 +130,8 @@ export function toCSV(columns, rows) {
 /** 页面上的日期写法（2026-12-07、2026-12、2026Q3）→ 库里的写法（20261207、202612、2026Q3）。 */
 export function normalizeDate(kind, value) {
   if (value === null || value === undefined || value === '') return null
-  const s = String(value).trim().toUpperCase().replace(/[-/.\s]/g, '')
+  const w = /^(\d{4})\s*[-/.年\s]\s*(\d{1,2})(?:\s*[-/.月\s]\s*(\d{1,2}))?\s*[月日]?$/.exec(String(value).trim())   // 月和日没补零的（2026-12-8、2026/12/8、2026年12月8日）也认
+  const s = w ? w[1] + w[2].padStart(2, '0') + (w[3]?.padStart(2, '0') ?? '') : String(value).trim().toUpperCase().replace(/[-/.\s]/g, '')
   if (kind === 'quarter') return /^\d{4}Q[1-4]$/.test(s) ? s : null
   if (kind === 'month') return /^\d{6}$/.test(s) ? s : (/^\d{8}$/.test(s) ? s.slice(0, 6) : null)
   return /^\d{8}$/.test(s) ? s : null
@@ -136,6 +142,32 @@ function compare(a, b) {
   if (a === null || a === undefined) return 1
   if (b === null || b === undefined) return -1
   return a < b ? -1 : 1
+}
+
+/** 登记了单位的列就是数。来源有时把它存成文字（「4」「850.4239」），直接拿来写、拿来排都会错。 */
+const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i
+const UNITLESS = new Set(['—', '', '未注明'])
+/**
+ * 把登记了单位、却存成文字的列换成数。fields 是登记的字段（要 field、unit、values）。整列里有一格不是数，这一列就不动。
+ * 不改传进来的行（下载、代码取回来的还是库里的原样）：有要换的才另做一份。返回 { rows, was }，was(行) 是换之前的那一行。
+ */
+export function asNumbers(columns, rows, fields) {
+  const own = new Map(fields.map(f => [f.field, f]))
+  const at = columns.map((c, i) => [own.get(c), i]).filter(([f, i]) => f && !f.values && !UNITLESS.has(f.unit ?? '')
+    && rows.some(r => typeof r[i] === 'string' && r[i] !== '') && rows.every(r => typeof r[i] !== 'string' || r[i] === '' || NUMBER.test(r[i]))).map(x => x[1])
+  if (!at.length) return { rows, was: r => r }
+  const old = new Map()
+  const out = rows.map(r => { const n = [...r]; for (const i of at) if (typeof n[i] === 'string') n[i] = n[i] === '' ? null : Number(n[i]); old.set(n, r); return n })
+  return { rows: out, was: r => old.get(r) ?? r }
+}
+
+/** 代码叫什么，去哪张名单查：[表, 代码列, 名字列]，写在后面的盖住前面的（场内基金用交易所的简称，和首页一样）。 */
+const BOOKS = {
+  fund: [['fund_basic', 'ts_code', 'name'], ['etf_basic', 'ts_code', 'csname']],
+  hk: [['hk_basic', 'ts_code', 'name']],
+  index: [['index_basic', 'ts_code', 'name']],
+  ths: [['ths_index', 'ts_code', 'name']],
+  fut: [['fut_basic', 'ts_code', 'name']],
 }
 
 function unique(list) {
@@ -170,7 +202,7 @@ export class Database {
       const p = this.fetch(this.url(path), { cache: 'no-cache' }).then(res => {
         if (!res.ok) throw new Error(`读不到 ${path}：HTTP ${res.status}`)
         return res.json()
-      })
+      }).catch(err => { throw plainly(err) })
       p.catch(() => this.cache.delete(path))
       this.cache.set(path, p)
     }
@@ -192,6 +224,24 @@ export class Database {
     }
   }
 
+  /**
+   * 一本名单：Map(代码 → 名字)。只读名单文件里的两列（公募基金三万多只，约 400 KB），读过一次就记着。
+   * 页面先把表画出来，再叫它；读不到时抛错，由页面决定照旧写代码。
+   */
+  names(book) {
+    const key = `names:${book}`
+    if (!this.cache.has(key)) {
+      const p = Promise.all(BOOKS[book].map(async ([id, code, name]) => {
+        const meta = await this.table(id)
+        const parts = await Promise.all(meta.files.filter(f => f.rows).map(f => this.readColumns(f.path, f.bytes, { columns: [code, name] })))
+        return parts.flatMap(x => Array.from(x.columns[code], (c, i) => [c, x.columns[name][i]]))
+      })).then(lists => new Map(lists.flat().filter(x => x[0] && x[1])))
+      p.catch(() => this.cache.delete(key))
+      this.cache.set(key, p)
+    }
+    return this.cache.get(key)
+  }
+
   /** 数据根里的一个 Parquet 文件（path 是清单里的相对路径，bytes 是清单里的大小）。异步：要先加载读数库。 */
   async open(path, bytes, stats = newStats()) {
     const { cachedAsyncBuffer } = await parquetLibs()
@@ -202,7 +252,11 @@ export class Database {
    * 读一个文件的若干列（不拼行，给对账和图表用）。
    * 返回 { rows, names, kinds, columns: {列名: 取值数组}, stats }。kinds 是每列的物理类型。
    */
-  async readColumns(path, bytes, { columns, parsers } = {}) {
+  async readColumns(...args) {
+    try { return await this.#readColumns(...args) } catch (err) { throw plainly(err) }
+  }
+
+  async #readColumns(path, bytes, { columns, parsers } = {}) {
     const stats = newStats()
     const { parquetMetadataAsync, parquetRead } = await parquetLibs()
     const file = await this.open(path, bytes, stats)
@@ -226,9 +280,14 @@ export class Database {
   /**
    * 取数（试运行）：按日期区间、代码、字段取一张表的数据。
    * @param {string} id 表编号
-   * @param {{start?: string, end?: string, codes?: string[], fields?: string[], limit?: number, maxBytes?: number, parsers?: object}} [q]
+   * @param {{start?: string, end?: string, codes?: string[], fields?: string[], only?: object, limit?: number, maxBytes?: number, parsers?: object}} [q]
+   *   only 只要一部分行（fits）：不管那一列要不要都照样筛，先筛再截前 limit 行；结果的 raw 是筛之前的行数。
    */
-  async query(id, { start, end, codes, fields, limit = MAX_ROWS, maxBytes = MAX_BYTES, parsers } = {}) {
+  async query(...args) {
+    try { return await this.#query(...args) } catch (err) { throw plainly(err) }
+  }
+
+  async #query(id, { start, end, codes, fields, only, limit = MAX_ROWS, maxBytes = MAX_BYTES, parsers } = {}) {
     const began = (globalThis.performance ?? Date).now()
     const meta = await this.table(id)
     const { date, code, date_kind: kind } = meta.shape
@@ -241,7 +300,7 @@ export class Database {
     }
     const bytes = files.reduce((s, f) => s + f.bytes, 0)
     const base = { id, files: files.map(f => f.path), bytes, start: from, end: to }
-    if (bytes > maxBytes) return { ...base, tooBig: true, columns: [], rows: [], total: 0, truncated: false }
+    if (bytes > maxBytes) return { ...base, tooBig: true, columns: [], rows: [], total: 0, raw: 0, truncated: false }
     const conditions = []
     if (date && from) conditions.push({ [date]: { $gte: from } })
     if (date && to) conditions.push({ [date]: { $lte: to } })
@@ -251,7 +310,9 @@ export class Database {
     const all = meta.fields.map(f => f.field)
     const columns = fields?.length ? unique([date, code, ...fields]).filter(c => all.includes(c)) : all.filter(isBusiness)
     const key = (meta.shape.key ?? []).filter(k => all.includes(k))
-    const need = unique([...columns, ...key])  // 排序要用主键，主键列不在结果里也要读
+    const picks = Object.keys(only ?? {}), lost = picks.find(c => !all.includes(c))
+    if (lost) throw new Error(`这张表里没有「${lost}」这一列，筛不了`)
+    const need = unique([...columns, ...key, ...picks])  // 排序要用主键、筛行要用 only 里的列，不在结果里也要读
     const stats = newStats()
     const { parquetMetadataAsync, parquetRead } = await parquetLibs()
     let rows = []
@@ -265,6 +326,8 @@ export class Database {
         onComplete: data => { for (const r of data) rows.push(need.map(c => r[c] ?? null)) },
       })
     }
+    const raw = rows.length
+    if (picks.length) rows = rows.filter(r => fits(only, c => r[need.indexOf(c)]))
     if (key.length) {
       const at = key.map(k => need.indexOf(k))
       rows = rows.map((r, i) => [r, i]).sort((a, b) => {
@@ -280,10 +343,13 @@ export class Database {
     const truncated = total > limit
     if (truncated) rows = rows.slice(0, limit)
     const ms = Math.round((globalThis.performance ?? Date).now() - began)
-    return { ...base, tooBig: false, columns, key, rows, total, truncated, mode: stats.mode, fallback: stats.fallback,
+    return { ...base, tooBig: false, columns, key, rows, total, raw, truncated, mode: stats.mode, fallback: stats.fallback,
       requests: stats.requests, read: stats.bytes, ms }
   }
 }
+
+/** 只看哪些行：only 里每一列都要对上。{列: 值} 是等于，{列: {not: […]}} 是除了这几个。 */
+export const fits = (only, get) => Object.entries(only).every(([c, v]) => (v?.not ? !v.not.includes(String(get(c))) : String(get(c)) === v))
 
 /** 列的物理类型：S 文字、I 64 位整数、T 时间、D 小数、i 32 位整数、F 单精度、B 布尔、X 其他。 */
 export function kindOf(element) {

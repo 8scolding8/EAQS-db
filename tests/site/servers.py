@@ -48,7 +48,9 @@ def eaqs(site, root):
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.bind(("127.0.0.1", 0))
     port = sock.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app(site, root), log_level="warning", access_log=False, lifespan="off"))
+    # 对账脚本读完一个大文件要连算好几秒，超过默认的 5 秒空闲就断线，下一次分段请求会撞上断开的连接
+    server = uvicorn.Server(uvicorn.Config(app(site, root), log_level="warning", access_log=False, lifespan="off",
+                                           timeout_keep_alive=60))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
     deadline = time.monotonic() + 30

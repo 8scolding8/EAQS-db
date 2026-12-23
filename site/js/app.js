@@ -1,9 +1,19 @@
-// EAQS-db 数据库看板（第二版计划第四节）：纯静态网页，读网页旁边 data/ 里的站点数据和 Parquet。
-// 页面地址：#/（数据目录，可带 ?q= 等筛选）· #/t/<编号>（数据集详情）· #/quality · #/sources · #/mcp。
+// EAQS-db 数据库看板：纯静态网页，读网页旁边 data/ 里的站点数据和 Parquet。
+// 页面地址：#/ 首页 · #/?q=… 搜索 · #/c/<分类> · #/i/<表.字段>/<代码> 一个数 · #/i/<表.字段>/all 全部股票（/list 我的名单）· #/t/<表>?f=<字段> 一张表 · #/tables 全部数据表 · #/quality · #/sources · #/mcp。
 import { Database } from './eaqs-data.js'
-import { el, icon, failure, day, scrollables, keepFocus } from './ui.js'
+import { el, failure, scrollables } from './ui.js'
 import { sweep } from './chart.js'
-import { renderCatalog } from './views/catalog.js'
+import { model } from './model.js'
+import { createState, isStock, itemHref } from './state.js'
+import { createShell } from './shell.js'
+import { createHints } from './hint.js'
+import { perStock } from './finder.js'
+import { renderHome } from './views/home.js'
+import { renderFind } from './views/find.js'
+import { renderTheme } from './views/theme.js'
+import { renderItem, itemOf } from './views/item.js'
+import { renderMany } from './views/many.js'
+import { renderTables } from './views/tables.js'
 import { renderDetail } from './views/detail.js'
 import { renderQuality } from './views/quality.js'
 import { renderSources } from './views/sources.js'
@@ -11,112 +21,203 @@ import { renderMcp } from './views/mcp.js'
 
 const db = new Database('data/')
 const main = document.getElementById('main')
-let index = null
-let first = true
-
-for (const slot of document.querySelectorAll('[data-icon]')) slot.replaceWith(icon(slot.dataset.icon, 'ni'))
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+let index = null, state = null, shell = null, page = null
 
 // 内容变了（换页、试运行出结果、展开折叠）或窗口变了，重新看哪些表格要横滑
 let frame = 0
 const refit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => scrollables(main)) }
 // 图表区里的变化（ECharts 的提示框随鼠标改写）不算：否则鼠标在图上每动一下都要把所有表格量一遍
-new MutationObserver(list => { if (list.some(m => !m.target.closest?.('.chart'))) refit() })
+new MutationObserver(list => { if (list.some(m => !m.target.closest?.('.chart, .plot, .long'))) refit() })
   .observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] })
-window.addEventListener('resize', refit)
+let resized = 0
+window.addEventListener('resize', () => { refit(); clearTimeout(resized); resized = setTimeout(() => page?.resize?.(), 120) })
 
+const dec = s => { try { return decodeURIComponent(s) } catch { return s } }
 export function parse(hash) {
-  const h = (hash ?? '').replace(/^#/, '')
-  if (!h || h === '/' || h.startsWith('/?')) return { view: 'catalog', query: h.startsWith('/?') ? h.slice(2) : '' }
-  const m = /^\/t\/([^?#]+)/.exec(h)
-  if (m) return { view: 'detail', id: decodeURIComponent(m[1]) }
-  if (h === '/quality') return { view: 'quality' }
-  if (h === '/sources') return { view: 'sources' }
-  if (h === '/mcp') return { view: 'mcp' }
-  return { view: 'catalog', query: '' }
+  const h = (hash ?? '').replace(/^#/, ''), [path, query = ''] = h.split(/\?(.*)/s), part = path.split('/').slice(1).map(dec), p = new URLSearchParams(query)
+  if (part[0] === 'c' && part[1]) return { view: 'theme', name: part[1] }
+  if (part[0] === 'i' && part[1] && (part[2] === 'all' || part[2] === 'list')) return { view: 'many', key: part[1], scope: part[2], at: Object.fromEntries(p) }
+  if (part[0] === 'i' && part[1]) return { view: 'item', key: part[1], code: part[2] || null }
+  if (part[0] === 't' && part[1]) return { view: 'table', id: part[1], field: p.get('f'), at: { k: p.get('k'), d: p.get('d'), q: p.get('q'), n: p.get('n') } }
+  if (['tables', 'quality', 'sources', 'mcp'].includes(part[0])) return { view: part[0], query }
+  // 旧版的链接：首页带分类、频率这些条件的，都是在挑表
+  if (['g', 'role', 'freq', 'level', 'kind', 'data'].some(k => p.has(k))) return { view: 'tables', query }
+  return p.get('q')?.trim() ? { view: 'find', q: p.get('q') } : { view: 'home' }
 }
 
-const TITLES = { catalog: '数据目录', quality: '更新与质量', sources: '来源一览', mcp: 'MCP 配置指南' }
+const NAMES = { home: '找一个数', tables: '全部数据表', quality: '数据质量', sources: '数据来源', mcp: '接到 AI' }
+const ABOVE = { find: 'home', theme: 'home', item: 'home', many: 'home', table: 'tables' }   // 不在导航里的页，亮它的上一级
 
-// 当前页 aria-current="page"；详情页时「数据目录」是它的上一级，标 aria-current="true"（窄屏底栏没有「当前表」那一格，就亮「目录」）
-function mark(route, name) {
+// 换页编号：读得慢的页面读完以后先看自己还是不是当前页，已经换走就不再写页面（否则晚到的内容会盖掉新页）
+let turn = 0, shown = null
+
+async function route({ typing = false } = {}) {
+  if (!shell) return   // 目录、搜索框还没备好就换了地址：备好以后会自己走一遍
+  const me = ++turn, alive = () => me === turn, r = parse(location.hash), view = r.view === 'home' && !state.items.length ? 'tables' : r.view
   for (const a of document.querySelectorAll('[data-nav]')) {
-    const nav = a.dataset.nav
-    const page = route.view === 'detail' ? nav === 'table' : nav === route.view
-    const parent = route.view === 'detail' && nav === 'catalog'
-    if (page) a.setAttribute('aria-current', 'page')
-    else if (parent) a.setAttribute('aria-current', 'true')
+    if (a.dataset.nav === view) a.setAttribute('aria-current', 'page')
+    else if (a.dataset.nav === ABOVE[view]) a.setAttribute('aria-current', 'true')
     else a.removeAttribute('aria-current')
   }
-  const sub = document.querySelector('[data-nav="table"]')
-  if (sub) {
-    sub.hidden = route.view !== 'detail'
-    if (route.view === 'detail') {
-      sub.href = `#/t/${encodeURIComponent(route.id)}`
-      sub.querySelector('.cur').textContent = name ?? route.id
+  document.body.dataset.view = view
+  page = null
+  // 链接里带着股票代码、名单还没读来（别人发来的链接）：先把名单读来，免得标题里只有一串代码
+  if (view === 'item' && r.code && state.nameOf(r.code) === r.code && /^\d{6}\.(SH|SZ|BJ)$/.test(r.code)) { await state.people(); if (!alive()) return }
+  if (view === 'item' && r.code) {
+    // 600519、600519.sh、sh600519、后缀写错的：六位数对得上哪只就是哪只
+    const six = /^(?:[a-z]{2}\.?)?(\d{6})(?:\.[a-z]{2})?$/i.exec(r.code)?.[1], c = itemOf(state, r.key, null)
+    if (six && c && perStock(c) && !isStock(r.code) || six && c && perStock(c) && state.nameOf(r.code) === r.code) {
+      await state.people()
+      if (!alive()) return
+      const real = state.finder.stocks(six)[0]?.code
+      if (real && real !== r.code) return location.replace(itemHref(c, real))
     }
+    // 右上角写的是谁，回首页就还是谁
+    if (c && perStock(c) && isStock(r.code) && state.nameOf(r.code) !== r.code) state.choose(r.code, true)
   }
-}
-
-async function route() {
-  if (!index) return
-  const r = parse(location.hash)
-  const name = r.view === 'detail' ? index.tables.find(t => t.id === r.id)?.name : null
-  mark(r, name)
-  document.title = `${r.view === 'detail' ? (name ?? r.id) : TITLES[r.view]} · EAQS-db 数据库看板`
-  if (r.view === 'catalog') renderCatalog(main, index, r.query)
-  else if (r.view === 'detail') await renderDetail(main, db, index, r.id)
-  else if (r.view === 'quality') renderQuality(main, index)
-  else if (r.view === 'sources') await renderSources(main, db, index)
-  else await renderMcp(main)
+  sync(r, view)
+  const draw = { home: () => renderHome(main, state), find: () => renderFind(main, state, r.q, shell.follow), theme: () => renderTheme(main, state, r.name), item: () => renderItem(main, state, r.key, r.code, alive), many: () => renderMany(main, state, r.key, r.scope, r.at, alive),
+    tables: () => renderTables(main, state, r.query ?? ''), table: () => renderDetail(main, state, r.id, r.field, alive, r.at), quality: () => renderQuality(main, state, r.query ?? ''), sources: () => renderSources(main, state, alive), mcp: () => renderMcp(main, state, alive) }[view]
+  const soon = Promise.resolve(draw())
+  title(view)
+  if (!typing) appear()
+  shown = { hash: location.hash, view }
+  const got = await soon
+  if (!alive()) return
+  page = got ?? null
+  title(view)
   sweep()   // 换页后释放不在页面上的图
-  if (!first) {
-    window.scrollTo(0, 0)
-    main.querySelector('h1')?.focus({ preventScroll: true })
-  }
-  first = false
+}
+/** 标签页的名字：页面标题里的字，不算标题旁边的按钮。 */
+const heading = h1 => [...(h1?.childNodes ?? [])].filter(n => n.nodeName !== 'BUTTON').map(n => n.textContent.trim()).filter(Boolean).join(' ')
+const title = view => { document.title = `${NAMES[view] ?? heading(main.querySelector('h1'))} · EAQS-db 数据库看板` }
+
+/** 顶上的搜索框、分类、股票跟着这一页走。 */
+function sync(r, view) {
+  const c = view === 'item' ? itemOf(state, r.key, r.code) : view === 'many' ? itemOf(state, r.key, null) : null, t = view === 'theme' ? state.finder.themes.find(x => x.name === r.name) : null
+  const stock = view === 'item' ? (c && perStock(c) ? r.code ?? state.codeFor(c) : null) : view === 'theme' ? (t?.items.some(perStock) ? state.me : null) : view === 'many' ? (c && perStock(c) ? state.me : null) : view === 'home' || view === 'find' ? state.me : null
+  shell.sync({ q: r.q ?? '', stock, theme: view === 'theme' ? [r.name] : c ? [c.theme] : view === 'table' ? state.finder.themesOf(r.id) : [], quiet: ['tables', 'quality', 'sources', 'mcp'].includes(view) })
 }
 
-// 「下载原文件」这类下拉（details.menu）：Esc 收起并把焦点还给按钮；点到别处也收起
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return
-  const open = document.activeElement?.closest?.('details.menu[open]')
-  if (open) { open.open = false; open.querySelector('summary')?.focus() }
-})
-document.addEventListener('click', e => {
-  for (const d of document.querySelectorAll('details.menu[open]')) if (!d.contains(e.target)) d.open = false
-})
+// ---------------------------------------------------------------- 换页时的动静：新的一页淡入；点的那个数从原来的位置长大，眼睛不用重新找
 
-// 「跳到正文」不改地址（改了地址就成了另一个页面），焦点进本页标题
-document.querySelector('.skip')?.addEventListener('click', e => {
-  e.preventDefault()
-  ;(main.querySelector('h1') ?? main).focus()
+let from = null
+function appear() {
+  if (still.matches) { from = null; return }
+  const big = main.querySelector('.hold .big b')
+  if (shown && shown.view !== 'home' || big) main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })
+  if (from && big) {
+    const to = big.getBoundingClientRect(), k = from.height / to.height
+    big.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${k})` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' })
+  }
+  from = null
+}
+main.addEventListener('click', e => {
+  const a = e.target.closest('a.row, a.hit')
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return
+  from = a.querySelector('.v b, .big b')?.getBoundingClientRect() ?? null
+  // 搜「宁德时代 成交额」点开以后，别的数也跟着看宁德时代
+  if (page?.chosen && a.dataset.k?.endsWith(`|${page.chosen}`)) state.choose(page.chosen, true)
 })
+document.addEventListener('stockchange', () => page?.stock?.())
+
+// ---------------------------------------------------------------- 「跳到正文」、下拉
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return
+  const on = document.activeElement, open = on?.closest?.('details.menu[open]')
+  if (open) { open.open = false; open.querySelector('summary')?.focus(); return }
+  // 点开看完，按 Esc 退回刚才那一页。有弹层开着、正在框里打字时，Esc 归它们用
+  if (document.querySelector('[aria-expanded="true"][aria-controls$="-pop"]') || /^(INPUT|SELECT|TEXTAREA)$/.test(on?.tagName ?? '')) return
+  const { view } = shown ?? {}
+  if (!['item', 'many', 'theme', 'table', 'find'].includes(view)) return
+  if (seen.has(entry - 1)) history.back()
+  else location.hash = view === 'table' ? '#/tables' : '#/'
+})
+document.addEventListener('click', e => { for (const d of document.querySelectorAll('details.menu[open]')) if (!d.contains(e.target)) d.open = false })
+// 「跳到正文」不改地址（改了地址就成了另一个页面），焦点进本页标题
+document.querySelector('.skip')?.addEventListener('click', e => { e.preventDefault(); (main.querySelector('h1') ?? main).focus() })
+
+// ---------------------------------------------------------------- 后退、前进时回到离开时的位置
+
+// 浏览器自己的还原要等高度够，长清单是一段一段补出来的，所以自己管：每个历史记录编一个号，离开时按号记住滚到哪；
+// 回来时等页面长到够高再滚过去，这期间人一动就不抢了
+history.scrollRestoration = 'manual'
+const seen = new Map()
+let entry = 0, serial = Date.now()
+function enter() {   // 返回 true：这个历史记录来过（后退、前进、刷新）
+  const known = history.state?.eaqs
+  if (!known) history.replaceState({ ...history.state, eaqs: ++serial }, '')
+  entry = history.state.eaqs
+  return !!known
+}
+const revisit = enter()
+window.addEventListener('pagehide', () => { try { sessionStorage.setItem('eaqs-at', JSON.stringify([entry, scrollY])) } catch { /* 存不了就从头看 */ } })   // 刷新、去了别的网站再回来
+async function comeBack(y) {
+  let stop = false
+  const quit = () => { stop = true }, kinds = ['wheel', 'pointerdown', 'keydown', 'touchstart']
+  for (const k of kinds) window.addEventListener(k, quit, { once: true, passive: true })
+  const me = turn, until = performance.now() + 3000
+  while (!stop && me === turn && performance.now() < until && (document.documentElement.scrollHeight < y + innerHeight || main.querySelector('[aria-busy="true"]'))) await new Promise(requestAnimationFrame)
+  for (const k of kinds) window.removeEventListener(k, quit)
+  if (!stop && me === turn) window.scrollTo(0, y)
+}
+/** 回来以后，刚才点开的那一行亮一下，焦点也放回去。 */
+function mark(was) {
+  const a = [...main.querySelectorAll('a.row, a.tname, .tabsl a, a.hit, .ans .btn')].find(x => x.getAttribute('href') === was)
+  if (!a) return
+  a.focus({ preventScroll: true })
+  a.classList.add('was')
+  setTimeout(() => a.classList.remove('was'), 1400)
+}
+
+/** 搜索框打字时换地址：push 占一条历史，否则只改地址。 */
+function go(href, push) {
+  if (push) { seen.set(entry, scrollY); history.pushState({}, '', href); enter() } else history.replaceState(history.state, '', href)
+  last = location.hash
+  route({ typing: !push })
+  window.scrollTo(0, 0)
+}
 
 let last = location.hash
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', async () => {
   // 只认 #/ 开头的页面地址；别的锚点（如 #main）不换页
   if (location.hash && location.hash !== '#' && !location.hash.startsWith('#/')) return
-  // 同一页里只改筛选条件（目录页的 ?q= 等）时不回到顶部、不抢焦点
-  const before = parse(last), now = parse(location.hash)
+  if (location.hash === last) return
+  const was = last
   last = location.hash
-  if (before.view === 'catalog' && now.view === 'catalog') {
-    // 点分类、校验格这类链接后整页重画：焦点放回同一个链接；链接没了（如「清除条件」）就给搜索框
-    keepFocus(main, () => renderCatalog(main, index, now.query), '#q')
-    return
-  }
-  route()
+  seen.set(entry, scrollY)
+  const back = enter(), y = back ? seen.get(entry) ?? 0 : 0
+  // 全部数据表、数据质量里只改筛选条件：不回到顶部、不抢焦点
+  if (['tables', 'quality'].includes(parse(last).view) && parse(was).view === parse(last).view && page?.filter) { page.filter(parse(last).query ?? ''); return }
+  const done = route()
+  window.scrollTo(0, 0)
+  if (document.activeElement === document.body || !document.activeElement?.closest('.ask')) main.querySelector('h1')?.focus({ preventScroll: true })
+  await done
+  if (back) { if (y > 0) await comeBack(y); mark(was) }
+})
+window.addEventListener('eaqs-again', () => { route(); window.scrollTo(0, 0) })   // 地址没变、内容要重来：名单贴好了
+window.addEventListener('eaqs-moved', () => { last = location.hash })   // 全部数据表、数据质量里打字、勾选时只改了地址
+window.addEventListener('popstate', () => {
+  // 搜索框里打字用 pushState 换的地址，退回来时浏览器不发 hashchange 的那几种情况在这里补
+  setTimeout(() => { if (location.hash !== last && (!location.hash || location.hash.startsWith('#/'))) window.dispatchEvent(new HashChangeEvent('hashchange')) }, 0)
 })
 
 async function boot() {
   try {
     index = await db.index()
+    state = await createState(db, index)
   } catch (err) {
-    main.replaceChildren(el('header', { class: 'vh' }, el('h1', {}, 'EAQS-db 数据库看板')),
-      failure(`读不到站点数据（data/_site/index.json）：${err.message}`, () => location.reload()))
+    index = null
+    main.replaceChildren(el('h1', { class: 'ttl' }, 'EAQS-db 数据库看板'), failure(`读不到站点数据（data/_site/index.json）：${err.message}`, () => location.reload()))
     return
   }
-  for (const slot of document.querySelectorAll('[data-fill="end"]')) slot.textContent = day(index.summary.data_end)
+  shell = createShell(state, go)
+  createHints()
+  if (!model(index).pilot) for (const slot of document.querySelectorAll('[data-pilot]')) slot.hidden = true   // 历史补全以后自己消失
   await route()
+  if (revisit) try { const [id, y] = JSON.parse(sessionStorage.getItem('eaqs-at')) ?? []; if (id === entry && y > 0) comeBack(y) } catch { /* 没有记录就从头看 */ }
 }
 
 boot()
