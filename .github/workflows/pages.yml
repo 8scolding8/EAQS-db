@@ -3,8 +3,11 @@
 # 发布以后用两种浏览器（Chromium、Firefox）照用户的走法把公开网址走一遍（walk）。
 # 网页是纯静态的：浏览器直接读 data/ 里的站点数据和 Parquet 文件（分段读；服务器不支持时自动整文件读）。
 # main 分支上的「自动验证」两台机器都过了才发布那一次提交；也可以手动触发。不用任何密钥，只读仓库内容。
+# 回退：手动触发时在「发布哪一版」里填标签（site-20261221）或 40 位提交号，就把那一版的网页和数据原样发上去，
+# 不改仓库里的代码；想换回来再触发一次、不填。下一次 main 推送验证通过以后照常发布新的。见 docs/看板设计.md「发布和回退」。
 # 第一次用之前，要在仓库设置的 Pages 里把来源（Source）设为 GitHub Actions。
 name: 公开网站
+run-name: ${{ inputs.version && format('公开网站：发布 {0}', inputs.version) || '公开网站' }}
 
 on:
   workflow_run:
@@ -12,6 +15,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "发布哪一版：标签（如 site-20261221）或 40 位提交号；不填就是主线最新的"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -38,10 +46,10 @@ jobs:
       - name: 关掉换行转换（数据文件按原样检出）
         run: git config --global core.autocrlf false
 
-      - name: 克隆（自动验证通过的那一次提交）
+      - name: 克隆（自动验证通过的那一次提交，或者手动填的那一版）
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ inputs.version || github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
 
       - name: 检查 Pages 已开启
@@ -67,7 +75,8 @@ jobs:
 
   walk:
     # 一级证明（第二版计划 6.3）：发布以后，Chromium 和 Firefox 各把公开网址走一遍：
-    # 数据目录 → 详情 → 选区间试运行 → 导出 CSV → 看图 → 复制提示词；控制台没有报错、对外请求 0 次。
+    # 首页 → 搜「茅台市盈率」→ 复制代码、试运行、下载 → 换股票 → 全部数据表 → 单张表（选区间试运行、导出 CSV、看图、复制提示词）；
+    # 控制台没有报错、对外请求 0 次。
     # 三张表：个股日线（面板）、Shibor（宽表曲线）、指数技术因子（单个文件 13 MB 以上，分段读）。
     # 走查脚本 tests/site/public_walk.mjs（本机也能对 eaqs serve 跑）；截图和 walk.json 留作构件 public-walk。
     needs: deploy
@@ -79,7 +88,7 @@ jobs:
       - name: 克隆（发布的那一次提交）
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ inputs.version || github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
 
       - name: 等网站换成这一次提交的版本（站点数据与仓库里的逐字节相同）
