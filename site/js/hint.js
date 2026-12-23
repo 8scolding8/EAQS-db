@@ -37,8 +37,8 @@ export function createHints() {
     at = node
     timer = setTimeout(() => show(node), wait)
   }
-  document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && mouse.matches) want(e.target.closest?.('a.row, [data-hint]') ?? null, 520) })
-  document.addEventListener('focusin', e => want(e.target.matches?.('a.row:focus-visible') ? e.target : null, 200))
+  document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && mouse.matches) want(e.target.closest?.('[data-hint]') ?? null, 520) })
+  document.addEventListener('focusin', e => want(e.target.matches?.('[data-hint]:focus-visible') ? e.target : null, 200))
   document.addEventListener('pointerdown', hide)
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide() })
   addEventListener('scroll', hide, { passive: true })

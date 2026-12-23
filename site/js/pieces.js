@@ -22,7 +22,7 @@ export function marked(text, words = []) {
 
 const hints = new WeakMap()
 /** 鼠标停在这个节点上时要说的几句（hint.js 显示）。make 到要显示时才算。 */
-export const hint = (node, make) => { hints.set(node, make); return node }
+export const hint = (node, make) => { hints.set(node, make); node.dataset.hint = ''; return node }   // hint.js 照这个标记认：不是一行数的（首页那张小表的格子）也停得出来
 export const hintOf = node => hints.get(node)?.() ?? null
 
 // ---------------------------------------------------------------- 走势小线

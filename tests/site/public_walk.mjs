@@ -64,6 +64,13 @@ async function walk(name) {
     const n = x => Number(x.replace(/[^\d]/g, '')), split = (await page.$$eval('.ov-n dd', x => x.map(d => d.textContent))).map(n), stocks = n(await page.textContent('.ov-m h2 .go')), piles = (await page.$$eval('.ov-b li b', x => x.map(b => b.textContent))).map(n)
     const sum = l => l.reduce((a, b) => a + b, 0), db = (await page.innerText('.ov-q')).replace(/\s+/g, ' ')
     step('首页最上面是全市场', stocks > 1000 && sum(split) === stocks && sum(piles) === stocks, `涨跌平 ${split.join('、')}，一共 ${stocks} 只`)
+    // 鼠标停在「没到」的张数上，说得出是哪几张（全都到了的那天没有这一格）
+    const late = page.locator('.ov-t tr.no td.has').last()
+    if (await late.count()) {
+      await late.scrollIntoViewIfNeeded(); await late.hover()
+      const said = await page.waitForSelector('#peek:not([hidden])', { timeout: 5000 }).then(x => x.innerText(), () => '')
+      step('停在「没到」上，写着是哪几张', /该到没到的 \d+ 张/.test(said) && said.length > 12, said.replace(/\s+/g, ' ').slice(0, 80)); await page.mouse.move(2, 2)
+    }
     step('首页写着数据库什么时候更新、检查的', /最近更新 ?\d{4}-\d\d-\d\d/.test(db) && /最近检查 ?\d{4}-\d\d-\d\d/.test(db), db.slice(0, 120))
     const named = await page.evaluate(() => /贵州茅台|600519/.test(document.querySelector('main').innerText))
     step('首页没有替人挑一只股票', !named && !(await page.$('#who')))
