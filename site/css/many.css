@@ -54,4 +54,5 @@
   .mbar { gap: 10px; margin-top: 10px; } .mbar label { flex: 1 1 120px; min-width: 0; } .mbar label:first-child:not(.fd) { flex: 0 0 214px; } .mbar label > span { display: none; } .mbar :is(select, input) { width: 100%; font-size: 16px; } .mbar .fd { order: 1; flex: 1 1 180px; } .mbar .add { order: 2; } .mbar .btn { order: 3; min-height: 44px; } .mbar .seg { order: 4; flex: 1 1 100%; } .add > summary { min-height: 44px; }
   .grid.all tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); padding-right: 10px; }   /* 加了几列要左右滑，名字一直在 */
   .grid.all tbody th small { display: block; margin: 0; } .grid.all .tg, .grid.all th:nth-child(2):not(.r):not(.st) { display: none; } .grid.all :is(th, td) { padding-left: 14px; } .grid.inds .st { min-width: 120px; }
+  .grid.all tbody th { min-width: 9.5em; white-space: normal; }   /* 基金名字长，不折行会把数挤出屏幕 */
 }
