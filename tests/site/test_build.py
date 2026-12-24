@@ -8,11 +8,13 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 HOME = HERE.parents[1]
 DATA = Path(os.environ.get("EAQS_DB_DIR") or HOME / "data")
 
+from eaqs_db import files, finder  # noqa: E402
 from eaqs_db.site import _entries, _issues, _named, _runs, _unsure, _window, _years, _zeros, build, shape_of  # noqa: E402
 
 
@@ -240,6 +242,18 @@ class Build(unittest.TestCase):
         self.assertEqual(s["purity"]["tushare_foreign_rows"], 0)
         self.assertTrue(self.index["fields"]["daily"])
         self.assertIn(["close", "收盘价", "元"], self.index["fields"]["daily"])
+
+
+class Last(unittest.TestCase):
+    def test_index_written_last(self):
+        """首页的数算到一半出错：总目录不许先换成新的。"""
+        saved = []
+        with mock.patch.object(files, "save", lambda path, value: saved.append(Path(path).name)), \
+                mock.patch.object(finder, "build", side_effect=RuntimeError("算到一半")):
+            with self.assertRaisesRegex(RuntimeError, "算到一半"):
+                build(DATA)
+        self.assertTrue(saved)
+        self.assertNotIn("index.json", saved)
 
 
 if __name__ == "__main__":

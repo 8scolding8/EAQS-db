@@ -591,12 +591,13 @@ def build(root, out=None):
             bytes=status.get("data_root_bytes")),
         runs=_runs(root, (status.get("runs") or [])[-30:], [u for v in revisions.values() for u in v["old_utc"]]),
         tree=_tree(tables), tables=entries, fields=search)
-    save(out / "index.json", index)
     found, words, stocks, market = finder.build(root, shapes, field_map, file_map, known)
     for name, part in {"finder.json": found, "words.json": words, **{f"stocks/{k}.json": v for k, v in stocks.items()},
                        **{f"market/{k}.json": v for k, v in market.items()}}.items():
         save(out / name, dict(version=VERSION, **part))
         written.add(name)
+    # 总目录最后写：网页和 ops/faults.py 都凭它认「看板换上新数据了」，它先写，中途出错或正好有人打开，就是新目录配旧数
+    save(out / "index.json", index)
     written.add("index.json")
     stale = [p for p in out.rglob("*") if p.is_file() and p.relative_to(out).as_posix() not in written]
     for p in stale:  # 已经不在数据目录里的表，旧的站点文件删掉
