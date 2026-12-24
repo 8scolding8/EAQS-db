@@ -40,6 +40,16 @@ export function newStats() {
   return { mode: null, fallback: null, requests: 0, bytes: 0 }
 }
 
+/** 文件的大小和清单写的不一样：清单写好以后，文件又更新过。size 是现在的大小。 */
+class Resized extends Error {
+  constructor(url, was, size) {
+    super(`文件大小与清单不符：${url}（清单 ${was} 字节，实际 ${size} 字节）`)
+    this.size = size
+  }
+}
+/** 分段读的回答里写着整个文件现在多大（Content-Range: bytes 0-99/1234）；没写的、压缩过再传的（那是压缩后的大小）返回 null。 */
+const sizeOf = res => { const m = !res.headers?.get?.('content-encoding') && /\/(\d+)$/.exec(res.headers?.get?.('content-range') ?? ''); return m ? Number(m[1]) : null }
+
 function cancel(res) {
   try { res.body?.cancel?.().catch?.(() => {}) } catch { /* 已经读完或不支持 */ }
 }
@@ -55,9 +65,7 @@ export function httpFile(url, byteLength, { fetch = globalThis.fetch.bind(global
   function checked(buffer) {
     stats.requests++
     stats.bytes += buffer.byteLength
-    if (buffer.byteLength !== byteLength) {
-      throw new Error(`文件大小与清单不符：${url}（清单 ${byteLength} 字节，实际 ${buffer.byteLength} 字节）`)
-    }
+    if (buffer.byteLength !== byteLength) throw new Resized(url, byteLength, buffer.byteLength)
     return buffer
   }
 
@@ -87,6 +95,11 @@ export function httpFile(url, byteLength, { fetch = globalThis.fetch.bind(global
         res = await fetch(url, { headers: { Range: `bytes=${start}-${stop - 1}` }, cache: 'no-cache' })
       } catch (err) {
         return (await wholeFile(`分段请求出错（${err?.message ?? err}），改为整文件读`)).slice(start, stop)
+      }
+      const size = res.status === 206 || res.status === 416 ? sizeOf(res) : null
+      if (size !== null && size !== byteLength) {
+        cancel(res)
+        throw new Resized(url, byteLength, size)
       }
       if (res.status === 206) {
         const buffer = await res.arrayBuffer()
@@ -191,6 +204,7 @@ export class Database {
     this.fetch = fetch ?? globalThis.fetch.bind(globalThis)
     this.mode = mode
     this.cache = new Map()
+    this.sizes = new Map()   // 文件现在的大小，和清单写的不一样的才记
   }
 
   url(path) {
@@ -249,6 +263,20 @@ export class Database {
   }
 
   /**
+   * 打开一个文件，交给 work 去读。每晚更新的那几分钟（文件换了、清单还没重写），还有页面开着没刷新的时候，
+   * 文件比清单写的大或小：按它现在的大小从头再读，不报错。work 可能被叫两三次，读到的东西要每次重新装。
+   */
+  async #reading(path, bytes, stats, work) {
+    for (let size = this.sizes.get(path) ?? bytes, left = 3; ; left--) {
+      try { return await work(await this.open(path, size, stats)) } catch (err) {
+        if (!(err instanceof Resized) || !left) throw err
+        size = err.size
+        this.sizes.set(path, size)
+      }
+    }
+  }
+
+  /**
    * 读一个文件的若干列（不拼行，给对账和图表用）。
    * 返回 { rows, names, kinds, columns: {列名: 取值数组}, stats }。kinds 是每列的物理类型。
    */
@@ -259,22 +287,23 @@ export class Database {
   async #readColumns(path, bytes, { columns, parsers } = {}) {
     const stats = newStats()
     const { parquetMetadataAsync, parquetRead } = await parquetLibs()
-    const file = await this.open(path, bytes, stats)
-    const metadata = await parquetMetadataAsync(file)
-    const leaves = metadata.schema.slice(1)
-    const names = leaves.map(e => e.name).filter(n => !columns || columns.includes(n))
-    const kinds = Object.fromEntries(leaves.filter(e => names.includes(e.name)).map(e => [e.name, kindOf(e)]))
-    const chunks = Object.fromEntries(names.map(n => [n, []]))
-    await parquetRead({
-      file, metadata, columns: names, compressors: COMPRESSORS, parsers,
-      onChunk: ({ columnName, columnData, rowStart }) => chunks[columnName].push([rowStart, columnData]),
+    return this.#reading(path, bytes, stats, async file => {
+      const metadata = await parquetMetadataAsync(file)
+      const leaves = metadata.schema.slice(1)
+      const names = leaves.map(e => e.name).filter(n => !columns || columns.includes(n))
+      const kinds = Object.fromEntries(leaves.filter(e => names.includes(e.name)).map(e => [e.name, kindOf(e)]))
+      const chunks = Object.fromEntries(names.map(n => [n, []]))
+      await parquetRead({
+        file, metadata, columns: names, compressors: COMPRESSORS, parsers,
+        onChunk: ({ columnName, columnData, rowStart }) => chunks[columnName].push([rowStart, columnData]),
+      })
+      const out = {}
+      for (const n of names) {
+        const parts = chunks[n].sort((a, b) => a[0] - b[0])
+        out[n] = parts.length === 1 ? parts[0][1] : parts.flatMap(([, d]) => Array.from(d))
+      }
+      return { rows: Number(metadata.num_rows), names, kinds, columns: out, stats }
     })
-    const out = {}
-    for (const n of names) {
-      const parts = chunks[n].sort((a, b) => a[0] - b[0])
-      out[n] = parts.length === 1 ? parts[0][1] : parts.flatMap(([, d]) => Array.from(d))
-    }
-    return { rows: Number(metadata.num_rows), names, kinds, columns: out, stats }
   }
 
   /**
@@ -317,14 +346,17 @@ export class Database {
     const { parquetMetadataAsync, parquetRead } = await parquetLibs()
     let rows = []
     for (const f of files) {
-      const file = await this.open(f.path, f.bytes, stats)
-      const metadata = await parquetMetadataAsync(file)
-      const present = new Set(metadata.schema.slice(1).map(e => e.name))
-      await parquetRead({
-        file, metadata, columns: need.filter(c => present.has(c)), filter, rowFormat: 'object',
-        compressors: COMPRESSORS, parsers,
-        onComplete: data => { for (const r of data) rows.push(need.map(c => r[c] ?? null)) },
+      const part = await this.#reading(f.path, f.bytes, stats, async file => {
+        const metadata = await parquetMetadataAsync(file), got = []
+        const present = new Set(metadata.schema.slice(1).map(e => e.name))
+        await parquetRead({
+          file, metadata, columns: need.filter(c => present.has(c)), filter, rowFormat: 'object',
+          compressors: COMPRESSORS, parsers,
+          onComplete: data => { for (const r of data) got.push(need.map(c => r[c] ?? null)) },
+        })
+        return got
       })
+      rows = rows.concat(part)
     }
     const raw = rows.length
     if (picks.length) rows = rows.filter(r => fits(only, c => r[need.indexOf(c)]))
