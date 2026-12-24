@@ -132,6 +132,8 @@ body:is([data-view="tables"], [data-view="quality"], [data-view="sources"], [dat
 .cats a { padding: 8px 0; color: var(--ink-2); font-size: 14.5px; white-space: nowrap; transition: color .12s; }
 .cats a[aria-current] { color: var(--marker-ink); font-weight: 600; } .cats a[aria-current] span::before { transform: scaleX(1) skewX(-7deg); opacity: 1 !important; }
 
+/* 页面开着的时候数据库更新了：顶上一行，点了换上（js/fresh.js） */
+.fresh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 12px var(--m) 0; padding: 7px 8px 7px 14px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink-2); font-size: 14px; position: relative; z-index: 2; } .fresh[hidden] { display: none; } .fresh b { color: var(--ink); font-weight: 600; } .fresh .btn { margin-left: auto; }
 main { display: block; flex: 1; width: 100%; overflow-x: clip; padding: 26px var(--m) 80px; position: relative; z-index: 1; min-width: 0; }
 .wait { color: var(--ink-3); padding: 80px 0; }
 .foot { padding: 18px var(--m) 28px; color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--line); } .foot span { margin-right: 1em; }

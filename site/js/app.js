@@ -1,13 +1,14 @@
 // EAQS-db 数据库看板：纯静态网页，读网页旁边 data/ 里的站点数据和 Parquet。
 // 页面地址：#/ 首页 · #/?q=… 搜索 · #/c/<分类> · #/i/<表.字段>/<代码> 一个数 · #/i/<表.字段>/all 全部股票（/list 我的名单）· #/t/<表>?f=<字段> 一张表 · #/tables 全部数据表 · #/quality · #/sources · #/mcp。
 import { Database } from './eaqs-data.js'
-import { el, failure, scrollables } from './ui.js'
+import { el, failure, scrollables, day } from './ui.js'
 import { sweep } from './chart.js'
 import { model } from './model.js'
 import { createState, isStock, itemHref, manyHref, itemOf } from './state.js'
 import { createShell } from './shell.js'
 import { createHints } from './hint.js'
 import { perStock } from './finder.js'
+import { createFresh, stampOf, EVERY } from './fresh.js'
 import { renderHome } from './views/home.js'
 import { renderFind } from './views/find.js'
 import { renderTheme } from './views/theme.js'
@@ -202,6 +203,24 @@ window.addEventListener('popstate', () => {
   setTimeout(() => { if (location.hash !== last && (!location.hash || location.hash.startsWith('#/'))) window.dispatchEvent(new HashChangeEvent('hashchange')) }, 0)
 })
 
+/** 数据库更新以后，开着的页面自己换上：没人在用就直接刷新（地址不变，回到原来的位置），有人在用就在顶上放一行，点了再换。 */
+function keepFresh() {
+  const bar = document.getElementById('fresh')
+  const fresh = createFresh({
+    was: stampOf(index),
+    look: () => db.latest(),
+    swap: () => location.reload(),
+    offer: next => {
+      if (!bar.hidden) return
+      bar.replaceChildren(el('span', {}, '数据库刚更新过，数据到 ', el('b', {}, day(next.summary?.data_end))), el('button', { type: 'button', class: 'btn sm', onclick: () => location.reload() }, '换上新的数'))
+      bar.hidden = false
+    },
+  })
+  for (const k of ['pointerdown', 'keydown', 'wheel', 'touchstart']) window.addEventListener(k, fresh.touch, { passive: true })
+  setInterval(() => fresh.look(true), EVERY)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) fresh.look() })
+}
+
 async function boot() {
   try {
     index = await db.index()
@@ -213,6 +232,7 @@ async function boot() {
   }
   shell = createShell(state, go)
   createHints()
+  keepFresh()
   if (!model(index).pilot) for (const slot of document.querySelectorAll('[data-pilot]')) slot.hidden = true   // 历史补全以后自己消失
   await route()
   if (revisit) try { const [id, y] = JSON.parse(sessionStorage.getItem('eaqs-at')) ?? []; if (id === entry && y > 0) comeBack(y) } catch { /* 没有记录就从头看 */ }

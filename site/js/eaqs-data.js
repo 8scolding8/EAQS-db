@@ -226,6 +226,13 @@ export class Database {
   /** 总览、分类树、表列表、搜索用的字段。 */
   index() { return this.json('_site/index.json') }
 
+  /** 现在库里最新的总目录，不用记着的那份：看数据库更新过没有。 */
+  async latest() {
+    const res = await this.fetch(this.url('_site/index.json'), { cache: 'no-cache' })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return res.json()
+  }
+
   /** 一张表的详情（概览、字段、文件、检查、更新、形态）。 */
   table(id) { return this.json(`_site/tables/${id}.json`) }
 
