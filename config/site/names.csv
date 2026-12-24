@@ -1,6 +1,6 @@
 table,field,name,unit,note
 stock_basic,,股票名单,,一只股票一行，沪深北 A 股都在，含已退市的；没有 B 股
-stock_basic,ts_code,股票代码,—,6 位数字加 .SH/.SZ/.BJ；1 个例外 T600018.SH
+stock_basic,ts_code,股票代码,—,6 位数字加 .SH/.SZ/.BJ；个别退市老股例外，如 T600018.SH
 stock_basic,symbol,交易代码,—,不带交易所后缀；前面的 0 不能丢，不能存成数
 stock_basic,name,股票简称,—,取数当天的简称，除息日会带 XD 前缀
 stock_basic,area,地域,—,多为省份，深圳单列
@@ -10,7 +10,7 @@ stock_basic,enname,公司英文全称,—,
 stock_basic,cnspell,简称拼音首字母,—,小写字母
 stock_basic,market,市场类型,—,
 stock_basic,exchange,交易所代码,—,和股票代码后缀一一对应
-stock_basic,curr_type,交易货币,—,现在全是 CNY
+stock_basic,curr_type,交易货币,—,一般是 CNY
 stock_basic,list_status,上市状态,—,现在的状态，不是历史状态
 stock_basic,list_date,上市日期,—,
 stock_basic,delist_date,退市日期,—,这一天已经没有行情；在市的为空
@@ -57,7 +57,7 @@ stock_company,com_id,统一社会信用代码,—,18 位；老的是 15 位注�
 stock_company,chairman,法人代表,—,字段名是董事长，官网写法人代表
 stock_company,manager,总经理,—,
 stock_company,secretary,董事会秘书,—,
-stock_company,reg_capital,注册资本,万元,境外注册的 6 家是外币，不是人民币
+stock_company,reg_capital,注册资本,万元,境外注册的公司是外币，不是人民币
 stock_company,setup_date,公司成立日期,—,
 stock_company,province,所在省份,—,
 stock_company,city,所在城市,—,
@@ -73,7 +73,7 @@ stk_managers,ts_code,股票代码,—,X 开头的是还没上市的公司（推�
 stk_managers,ann_date,公告日期,—,
 stk_managers,name,姓名,—,
 stk_managers,gender,性别,—,
-stk_managers,lev,岗位类别,—,取值官网没写；历史上应该还有监事会成员，这一周没出现
+stk_managers,lev,岗位类别,—,取值官网没写；历史上应该还有监事会成员
 stk_managers,title,岗位,—,同类岗位用反斜杠连写
 stk_managers,edu,学历,—,
 stk_managers,national,国籍,—,
@@ -220,7 +220,7 @@ daily_basic,volume_ratio,量比,倍,按这只股票自己有行情的日子数 5
 daily_basic,pe,市盈率（静态）,倍,亏损为空
 daily_basic,pe_ttm,市盈率（近12个月）,倍,亏损为空；近四季 = 本期累计 + 上年年报 − 去年同期；去年同期用的是本期报告里重述后的数，不是利润表去年那一行
 daily_basic,pb,市净率,倍,分母为负则空
-daily_basic,ps,市销率（静态）,倍,收入为负时是负数（一周只有 002977.SZ）
+daily_basic,ps,市销率（静态）,倍,收入为负时是负数
 daily_basic,ps_ttm,市销率（近12个月）,倍,近四季 = 本期累计 + 上年年报 − 去年同期；去年同期用的是本期报告里重述后的数，不是利润表去年那一行
 daily_basic,dv_ratio,股息率（上一年度除息）,%,没分红：2026-01-16 及以前写 0，之后写空
 daily_basic,dv_ttm,股息率（近12个月）,%,没分红为空，全历史没有 0
@@ -258,7 +258,7 @@ hsgt_top10,_p_trade_date,交易日期,—,取数时填的日期
 dividend,,分红送股,,一次分红送转在一个进度（预披露、股东大会通过、实施）上一行
 dividend,ts_code,股票代码,—,
 dividend,end_date,分红年度,—,这次分红对应的报告期，不一定是季末
-dividend,ann_date,预案或决案公告日,—,实施行上也是预案日，不是实施公告日；全历史 6 行为空
+dividend,ann_date,预案或决案公告日,—,实施行上也是预案日，不是实施公告日；个别行是空
 dividend,div_proc,实施进度,—,同一次分红每走一步一行
 dividend,stk_div,每股送转,小数比例,1 股送转多少股：0.3 表示 10 送转 3
 dividend,stk_bo_rate,每股送股比例,小数比例,0.1 表示 10 送 1
@@ -286,7 +286,7 @@ disclosure_date,ann_date,最新披露公告日,—,最近一次改预约的公�
 disclosure_date,end_date,报告期,—,季度最后一天：0331、0630、0930、1231
 disclosure_date,pre_date,预计披露日期,—,改过预约的只剩最后一次的日期
 disclosure_date,actual_date,实际披露日期,—,等于利润表的公告日期；没披露时为空
-disclosure_date,modify_date,披露日期修正记录,—,一周只有 20 行有数，都晚于实际披露日期
+disclosure_date,modify_date,披露日期修正记录,—,多数是空；有数的一般晚于实际披露日期
 stk_shock,,股票异常波动,,一只股票一次异常波动一行
 stk_shock,ts_code,股票代码,—,偶尔有可转债代码
 stk_shock,trade_date,异常波动日期,—,
@@ -361,7 +361,7 @@ repurchase,amount,回购金额,元,实施中是累计数；预案是计划金额
 repurchase,high_limit,回购最高价,元,预案的行是价格上限；实施的行有的是累计区间，有的只是当天区间
 repurchase,low_limit,回购最低价,元,预案的行大多为空
 share_float,,限售股解禁,,一次公告里，一位股东一种股份在一个解禁日一行
-share_float,ts_code,股票代码,—,有 1 个代码 874569 没有后缀
+share_float,ts_code,股票代码,—,个别代码没有后缀，如 874569
 share_float,ann_date,公告日期,—,
 share_float,float_date,解禁日期,—,
 share_float,float_share,解禁股数,股,
@@ -412,12 +412,12 @@ stk_seasoned,sh_approval_dt,股东大会决议公告日,—,
 stk_seasoned,sasac_approval_dt,国资委通过公告日,—,
 stk_seasoned,csrc_approval_dt,证监会批准公告日,—,
 stk_seasoned,fo_type,增发类别,—,
-stk_seasoned,fo_stock_type,增发股票类型,—,一周只见「A股增发A股」
+stk_seasoned,fo_stock_type,增发股票类型,—,一般是「A股增发A股」
 stk_seasoned,cur_stage,进程,—,算实际增发只取「实施」
 stk_seasoned,valid_st_dt,预案有效期起始日,—,
 stk_seasoned,valid_end_dt,预案有效期截止日,—,
 stk_seasoned,plan_chg_type,方案变动类型,—,空多半是没变过（推断）
-stk_seasoned,plan_chg_ann_dt,方案变动公告日,—,没变动的也有日期，31 行里 30 行等于公告日期
+stk_seasoned,plan_chg_ann_dt,方案变动公告日,—,没变动的也有日期，一般等于公告日期
 stk_seasoned,pricing_method,定价方式,—,「询价方式投」是官网原样写法
 stk_seasoned,pricing_base_dt,定价基准日,—,
 stk_seasoned,price_basis,价格制定依据,—,
@@ -430,7 +430,7 @@ stk_seasoned,fo_raise_total,预计募集资金总额,元,
 stk_seasoned,fo_purpose,增发目的,—,
 stk_seasoned,fo_investor,预计发行对象,—,
 stk_seasoned,sub_method,认购方式,—,
-stk_seasoned,fo_price_act,实际发行价,元,一周全空，都还没实施
+stk_seasoned,fo_price_act,实际发行价,元,还没实施的是空的
 stk_seasoned,fo_vol_act,实际发行量,股,
 stk_seasoned,fo_raise_total_act,实际募集资金总额,元,算式没有数据验证
 stk_seasoned,fo_raise_net_act,实际募集资金净额,元,算式没有数据验证
@@ -507,7 +507,7 @@ cyq_perf,cost_50pct,50%分位成本（前复权）,元,
 cyq_perf,cost_85pct,85%分位成本（前复权）,元,
 cyq_perf,cost_95pct,95%分位成本（前复权）,元,
 cyq_perf,weight_avg,加权平均成本（前复权）,元,
-cyq_perf,winner_rate,获利比例,%,成本低于当天收盘价的筹码占比，有 10 行略超过 100
+cyq_perf,winner_rate,获利比例,%,成本低于当天收盘价的筹码占比，个别行会略超过 100
 cyq_chips,,tushare 每日筹码分布,,一只股票一个交易日一个价格档一行
 cyq_chips,ts_code,股票代码,—,
 cyq_chips,trade_date,交易日期,—,
@@ -587,7 +587,7 @@ margin_mkt_m,margin_total_val,担保物合计,亿元,算式没有数据验证
 margin_mkt_m,avg_maint_ratio,平均维持担保比例,%,
 margin_coll,,两融担保券明细,,一只股票一个交易日一行
 margin_coll,trade_date,交易日期,—,
-margin_coll,ts_code,股票代码,—,有 1 个代码 874396.BJ 不在股票名单里
+margin_coll,ts_code,股票代码,—,个别代码不在股票名单里，如 874396.BJ
 margin_coll,seq_no,序号,序号,
 margin_coll,name,股票名称,—,
 margin_coll,pre_qty,上一日担保数量,万股,
@@ -772,7 +772,7 @@ limit_list_d,limit_amount,含义不明的金额（只有跌停行有）,元,只�
 limit_list_d,float_mv,流通市值,元,
 limit_list_d,total_mv,总市值,元,
 limit_list_d,turnover_ratio,换手率,%,
-limit_list_d,fd_amount,封单金额,元,炸板的行没有；12-07 的 42 行跌停也全空，像是当天漏了
+limit_list_d,fd_amount,封单金额,元,炸板的行没有；2026-12-07 的跌停也全空，像是来源当天漏了
 limit_list_d,first_time,首次封板时间,—,跌停行没有
 limit_list_d,last_time,最后封板时间,—,炸板行没有
 limit_list_d,open_times,炸板次数,次,跌停行是开板次数
@@ -796,7 +796,7 @@ limit_cpt_list,pct_chg,板块涨跌幅,%,
 limit_cpt_list,rank,板块热点排名,名次,
 ths_index,,同花顺板块名单,,一个板块一行
 ths_index,ts_code,板块代码,—,
-ths_index,name,板块名称,—,名称会重复（330 个），认板块要用代码
+ths_index,name,板块名称,—,名称会重复，认板块要用代码
 ths_index,count,成分个数,只,
 ths_index,exchange,市场,—,
 ths_index,list_date,上市日期,—,板块指数开始的日子
@@ -870,7 +870,7 @@ hm_detail,sell_amount,卖出金额,元,只留到百元
 hm_detail,net_amount,净买入额,元,buy_amount-sell_amount
 hm_detail,hm_name,游资名称,—,都能在游资名录里找到
 hm_detail,hm_orgs,关联席位,—,营业部简称，和龙虎榜的全称对不上，要转写
-hm_detail,tag,标签,—,"一周 2,316 行全空"
+hm_detail,tag,标签,—,可能是空的
 ths_hot,,同花顺热榜,,一个榜单里一只证券一次抓取一行
 ths_hot,trade_date,交易日期,—,
 ths_hot,data_type,榜单类别,—,
@@ -893,16 +893,16 @@ dc_hot,pct_change,涨跌幅,%,美股 33% 的行为空
 dc_hot,current_price,当前价,原币,币种看榜单类别：港股港元，美股美元
 dc_hot,rank_time,抓取时间,—,库里只有每晚 22:30 那一次；同一晚两份榜只能靠它差的几秒分开
 etf_basic,,ETF和LOF名单,,一只场内 ETF 或 LOF 一行。
-etf_basic,ts_code,基金代码,—,10 只待上市的 ETF 用 .OF 结尾，上市后才换成 .SH 或 .SZ
+etf_basic,ts_code,基金代码,—,待上市的 ETF 用 .OF 结尾，上市后才换成 .SH 或 .SZ
 etf_basic,csname,基金简称,—,
 etf_basic,extname,扩位简称,—,交易所显示的长简称；待上市的多半还没有
 etf_basic,cname,基金全称,—,
 etf_basic,index_code,跟踪指数代码,—,主动管理型、已退市和多数 LOF 是空的
 etf_basic,index_name,跟踪指数名称,—,
-etf_basic,setup_date,成立日期,—,待上市的是空的（86 只）
+etf_basic,setup_date,成立日期,—,待上市的是空的
 etf_basic,list_date,上市日期,—,
 etf_basic,list_status,上市状态,—,
-etf_basic,exchange,上市交易所,—,1 只待上市的是空的
+etf_basic,exchange,上市交易所,—,待上市的可能是空的
 etf_basic,mgr_name,基金管理人简称,—,
 etf_basic,custod_name,基金托管人,—,
 etf_basic,mgt_fee,管理费率,%,每年收取；ETF 退市后变空
@@ -1039,10 +1039,10 @@ etf_share_size,etf_name,基金简称,—,
 etf_share_size,total_share,总份额,万份,
 etf_share_size,total_size,总规模,万元,total_share*nav
 etf_share_size,nav,单位净值,元/份,货币 ETF 是空的
-etf_share_size,close,收盘价,元,当天没成交就是空的（41 行）
+etf_share_size,close,收盘价,元,当天没成交就是空的
 etf_share_size,exchange,上市交易所,—,
 etf_sh_cons,,沪市ETF申赎清单成分,,一只 ETF 一个交易日里一只成分证券一行。
-etf_sh_cons,trade_date,清单适用的交易日,—,沪市样例：6 月 15 日的清单用的是 6 月 12 日收盘价
+etf_sh_cons,trade_date,清单适用的交易日,—,可能早一个交易日：官网例子里，6 月 15 日的清单用的是 6 月 12 日收盘价
 etf_sh_cons,ts_code,基金代码,—,
 etf_sh_cons,con_code,成分代码,—,
 etf_sh_cons,con_name,成分名称,—,
@@ -1055,18 +1055,18 @@ etf_sh_cons,exchange,成分所在交易所,—,
 etf_sz_cons,,深市ETF申赎清单成分,,一只 ETF 一个交易日里一只成分证券一行。
 etf_sz_cons,trade_date,清单适用的交易日,—,没下载，没核实是适用日还是前一天
 etf_sz_cons,ts_code,基金代码,—,
-etf_sz_cons,con_code,成分代码,—,样例里「申赎现金」占一行，代码是 159900.SZ，不是真证券
+etf_sz_cons,con_code,成分代码,—,官网例子里「申赎现金」占一行，代码是 159900.SZ，不是真证券
 etf_sz_cons,con_name,成分名称,—,
 etf_sz_cons,qty,成分数量,随行单位,看成分代码：股票是股，期货合约（.SHF、.ZCE、.DCE）是手；一个最小申赎单位对应的数量
 etf_sz_cons,sub_flag,现金替代标志,—,
 etf_sz_cons,cpr,申购现金替代保证金率,%,
 etf_sz_cons,rdr,赎回现金替代保证金率,%,
-etf_sz_cons,sub_cc,申购替代金额,元,样例里只有「申赎现金」那行有数，其他是 0
-etf_sz_cons,red_cc,赎回替代金额,元,样例里只有「申赎现金」那行有数，其他是 0
+etf_sz_cons,sub_cc,申购替代金额,元,官网例子里只有「申赎现金」那行有数，其他是 0
+etf_sz_cons,red_cc,赎回替代金额,元,官网例子里只有「申赎现金」那行有数，其他是 0
 etf_sz_cons,exchange,成分所在交易所,—,
 etf_bs_sh_detail,,沪市ETF申赎清单,,一只 ETF 一份申购赎回清单一行，每个交易日一份。
 etf_bs_sh_detail,ann_date,清单公布和适用日期,—,盘前公布，当天申赎用这份清单
-etf_bs_sh_detail,trade_date,净值所属交易日,—,20 只投境外的 ETF 要早两个交易日
+etf_bs_sh_detail,trade_date,净值所属交易日,—,投境外的 ETF 要早两个交易日
 etf_bs_sh_detail,ts_code,基金代码,—,
 etf_bs_sh_detail,etf_name,基金名称,—,沪市给的是全称
 etf_bs_sh_detail,comp_name,基金管理人,—,
@@ -1080,10 +1080,10 @@ etf_bs_sh_detail,redemption_limit,当天赎回上限,份,空＝没设上限
 etf_bs_sh_detail,publish_iopv,是否公布盘中估值,—,不公布的是债券和货币 ETF
 etf_bs_sh_detail,creation_redemption_unit,最小申赎单位,份,货币 ETF 是 1 份或 10 份，每份 100 元
 etf_bs_sh_detail,creation_redemption,申购赎回是否允许,—,官网没列取值，这里是数据里出现过的
-etf_bs_sh_detail,etf_class,ETF分类,—,38 是官网说明里没有的，现在有 4 只，全称里都写着「主动管理」
+etf_bs_sh_detail,etf_class,ETF分类,—,38 是官网说明里没有的，这样的基金全称里都写着「主动管理」
 etf_bs_sz_detail,,深市ETF申赎清单,,一只 ETF 一份申购赎回清单一行，每个交易日一份。
 etf_bs_sz_detail,ann_date,清单公布和适用日期,—,盘前公布，当天申赎用这份清单
-etf_bs_sz_detail,trade_date,净值所属交易日,—,20 只投境外的 ETF 要早两个交易日
+etf_bs_sz_detail,trade_date,净值所属交易日,—,投境外的 ETF 要早两个交易日
 etf_bs_sz_detail,ts_code,基金代码,—,
 etf_bs_sz_detail,etf_name,基金名称,—,深市给的是简称
 etf_bs_sz_detail,comp_name,基金管理人,—,
@@ -1093,7 +1093,7 @@ etf_bs_sz_detail,nav,单位净值,元/份,
 etf_bs_sz_detail,estimated_cash_component,预估现金差额,元,属于 ann_date 那天的预估数，和同一行的现金差额差一天
 etf_bs_sz_detail,max_cash_ratio,现金替代比例上限,%,有的 ETF 是 105 或 110
 etf_bs_sz_detail,creation_limit,当天申购上限,份,0＝没设上限（91% 的行）
-etf_bs_sz_detail,redemption_limit,当天赎回上限,份,0＝没设上限（135 行）
+etf_bs_sz_detail,redemption_limit,当天赎回上限,份,0＝没设上限
 etf_bs_sz_detail,publish_iopv,是否公布盘中估值,—,不公布的是债券和货币 ETF
 etf_bs_sz_detail,creation_redemption_unit,最小申赎单位,份,货币 ETF 是 1 份或 10 份，每份 100 元
 etf_bs_sz_detail,creation_redemption,申购赎回是否允许,—,官网没列取值，这里是数据里出现过的
@@ -1103,7 +1103,7 @@ index_basic,name,指数简称,—,
 index_basic,fullname,指数全称,—,
 index_basic,market,指数所属体系,—,不是交易市场，是谁家的指数
 index_basic,publisher,发布方,—,可能有多家，用顿号隔开
-index_basic,index_type,指数风格,—,只有 102 只南华指数有值，其余空
+index_basic,index_type,指数风格,—,只有南华指数有值，其余空
 index_basic,category,指数类别,—,
 index_basic,base_date,基期,—,点位从哪天开始算
 index_basic,base_point,基期点位,点,不是万分之一的那个基点；股息点指数为 0
@@ -1184,7 +1184,7 @@ index_member_all,ts_code,股票代码,—,
 index_member_all,name,股票名称,—,现在的名称，退市的带「(退市)」
 index_member_all,in_date,纳入日期,—,
 index_member_all,out_date,剔除日期,—,空 = 还在；这一天仍算在旧行业
-index_member_all,is_new,是否当前分类,—,Y 里有 321 只已退市
+index_member_all,is_new,是否当前分类,—,Y 里也有已退市的
 sw_daily,,申万行业日线,,一只申万指数一个交易日一行
 sw_daily,ts_code,申万指数代码,—,
 sw_daily,trade_date,交易日期,—,
@@ -1216,15 +1216,15 @@ ci_index_member,is_new,是否当前分类,—,
 ci_daily,,中信行业日线,,一只中信指数一个交易日一行
 ci_daily,ts_code,中信指数代码,—,
 ci_daily,trade_date,交易日期,—,
-ci_daily,open,开盘点位,点,26 只指数写 0，当成没有数
-ci_daily,low,最低点位,点,26 只指数写 0，当成没有数
-ci_daily,high,最高点位,点,26 只指数写 0，当成没有数
+ci_daily,open,开盘点位,点,有些指数写 0，当成没有数
+ci_daily,low,最低点位,点,有些指数写 0，当成没有数
+ci_daily,high,最高点位,点,有些指数写 0，当成没有数
 ci_daily,close,收盘点位,点,
 ci_daily,pre_close,昨收点位,点,
 ci_daily,change,涨跌点,点,close-pre_close
 ci_daily,pct_change,涨跌幅,%,change/pre_close*100
-ci_daily,vol,成交量,手(100股),26 只指数写 0，当成没有数
-ci_daily,amount,成交额,千元,26 只指数写 0，当成没有数
+ci_daily,vol,成交量,手(100股),有些指数写 0，当成没有数
+ci_daily,amount,成交额,千元,有些指数写 0，当成没有数
 ci_index_weight_d,,中信行业每日成分权重,,一只中信行业指数、一只成分股、一个交易日一行
 ci_index_weight_d,ts_code,中信指数代码,—,
 ci_index_weight_d,con_code,成分股代码,—,
@@ -1247,14 +1247,14 @@ index_global,amount,成交额,万原币,只有恒生三只（港元）和韩国�
 idx_factor_pro,,指数技术因子（tushare 算）,,一只指数一个交易日一行
 idx_factor_pro,ts_code,指数代码,—,
 idx_factor_pro,trade_date,交易日期,—,
-idx_factor_pro,open,开盘点位,点,26 只中信指数写 0，当成没有数
-idx_factor_pro,high,最高点位,点,26 只中信指数写 0，当成没有数
-idx_factor_pro,low,最低点位,点,26 只中信指数写 0，当成没有数
+idx_factor_pro,open,开盘点位,点,有些中信指数写 0，当成没有数
+idx_factor_pro,high,最高点位,点,有些中信指数写 0，当成没有数
+idx_factor_pro,low,最低点位,点,有些中信指数写 0，当成没有数
 idx_factor_pro,close,收盘点位,点,
 idx_factor_pro,pre_close,昨收点位,点,申万指数这一列是错的，用 close − change 代替
 idx_factor_pro,change,涨跌点,点,
 idx_factor_pro,pct_change,涨跌幅,%,
-idx_factor_pro,vol,成交量,随行单位,股票指数是手(100股)，申万指数是万股；35 只债券指数是万张
+idx_factor_pro,vol,成交量,随行单位,股票指数是手(100股)，申万指数是万股；债券指数是万张
 idx_factor_pro,amount,成交额,千元,申万指数是万元
 idx_factor_pro,asi_bfq,振动升降指标 ASI,点,随点位成比例，不同指数不能直接比
 idx_factor_pro,asit_bfq,ASI 的 10 日均线,点,"MA(asi_bfq,10)"
@@ -1311,7 +1311,7 @@ idx_factor_pro,macd_dea_bfq,MACD 的 DEA 线,点,"EMA(macd_dif_bfq,9)"
 idx_factor_pro,macd_dif_bfq,MACD 的 DIF 线,点,"EMA(close,12)-EMA(close,26)"
 idx_factor_pro,mass_bfq,梅斯线,无量纲,25 个比值相加，平时在 25 附近
 idx_factor_pro,ma_mass_bfq,梅斯线的 6 日均线,无量纲,"MA(mass_bfq,6)"
-idx_factor_pro,mfi_bfq,资金流量指标 MFI（14 日）,无量纲,正常在 0～100；一周里 2 只指数出现负数，是无效值
+idx_factor_pro,mfi_bfq,资金流量指标 MFI（14 日）,无量纲,正常在 0～100；偶尔有指数出现负数，是无效值
 idx_factor_pro,mtm_bfq,动量指标 MTM（12 日）,点,随点位成比例
 idx_factor_pro,mtmma_bfq,MTM 的 6 日均线,点,"MA(mtm_bfq,6)"
 idx_factor_pro,obv_bfq,能量潮 OBV,随行单位,股票指数是万手，申万指数是亿股；债券指数是亿张。绝对值取决于从哪天开始累计，只看变化
@@ -1332,20 +1332,20 @@ idx_factor_pro,wr_bfq,威廉指标 WR（10 日）,无量纲,0～100，越大越�
 idx_factor_pro,wr1_bfq,威廉指标 WR（6 日）,无量纲,0～100，越大越弱
 idx_factor_pro,xsii_td1_bfq,薛斯通道 1（短期上轨）,点,"MA((2*close+high+low)/4,5)*1.02"
 idx_factor_pro,xsii_td2_bfq,薛斯通道 2（短期下轨）,点,"MA((2*close+high+low)/4,5)*0.98"
-idx_factor_pro,xsii_td3_bfq,薛斯通道 3（长期上轨）,点,9 行没对上，差在历史起点不同
-idx_factor_pro,xsii_td4_bfq,薛斯通道 4（长期下轨）,点,9 行没对上，差在历史起点不同
+idx_factor_pro,xsii_td3_bfq,薛斯通道 3（长期上轨）,点,个别行和自己算的对不上，差在历史起点不同
+idx_factor_pro,xsii_td4_bfq,薛斯通道 4（长期下轨）,点,个别行和自己算的对不上，差在历史起点不同
 daily_info,,沪深市场每日成交统计,,一个市场板块一个交易日一行
 daily_info,trade_date,交易日期,—,
 daily_info,ts_code,市场板块代码,—,
 daily_info,ts_name,市场板块名称,—,名称不统一，认代码不认名称
-daily_info,com_count,挂牌数,只,"深市是公司家数：主板 1,497，而 A 股加 B 股有 1,530 只"
+daily_info,com_count,挂牌数,只,深市是公司家数，不是股票只数，比 A 股加 B 股的只数少
 daily_info,total_share,总股本,亿股,只有深市有
 daily_info,float_share,流通股本,亿股,只有深市有
 daily_info,total_mv,总市值,亿元,
 daily_info,float_mv,流通市值,亿元,
 daily_info,amount,成交额,亿元,含盘后固定价格交易和大宗交易
 daily_info,vol,成交量,亿股,基金板块是亿份；深圳市场合计没有
-daily_info,trans_count,成交笔数,万笔,现在整列空，2020 年的官网样例里有
+daily_info,trans_count,成交笔数,万笔,后来来源不再给了；2020 年的官网例子里有
 daily_info,pe,平均市盈率,倍,静态市盈率，亏损股怎么算各板块可能不同，科创板没对上
 daily_info,tr,换手率,%,沪深算法不同
 daily_info,exchange,交易所,—,
@@ -1354,10 +1354,10 @@ sz_daily_info,trade_date,交易日期,—,
 sz_daily_info,ts_code,证券类别,—,
 sz_daily_info,count,证券只数,只,
 sz_daily_info,amount,成交额,元,股票含盘后和大宗交易
-sz_daily_info,vol,成交量,股,基金类是份；现在整列空
-sz_daily_info,total_share,总股本,股,基金类是份；现在整列空
+sz_daily_info,vol,成交量,股,基金类是份；可能整列空
+sz_daily_info,total_share,总股本,股,基金类是份；可能整列空
 sz_daily_info,total_mv,总市值,元,
-sz_daily_info,float_share,流通股本,股,基金类是份；现在整列空
+sz_daily_info,float_share,流通股本,股,基金类是份；可能整列空
 sz_daily_info,float_mv,流通市值,元,
 vix_index,,美股 VIX 恐慌指数日线,,一个交易日一行
 vix_index,trade_date,当地交易日期,—,
@@ -1367,16 +1367,16 @@ vix_index,open,开盘点位,点,
 vix_index,close,收盘点位,点,
 vix_index,pct_change,涨跌幅,%,(close/上一日close-1)*100
 fund_basic,,公募基金名单,,一只基金的一个份额类别一行（A、C 份额各一行）。
-fund_basic,ts_code,基金代码,—,已终止的老基金有 258 只是 7 位数字：代码后来给了新基金，老的末尾多加一位
+fund_basic,ts_code,基金代码,—,有些已终止的老基金是 7 位数字：代码后来给了新基金，老的末尾多加一位
 fund_basic,name,基金简称,—,
 fund_basic,management,基金管理人,—,
 fund_basic,custodian,基金托管人,—,
 fund_basic,fund_type,投资类型,—,没有「偏股混合型」这一类
-fund_basic,found_date,成立日期,—,25 只是还没到的日期，最晚 20270101
-fund_basic,due_date,到期日期,—,已终止的基金写的是终止日；在市的也有 5 只写了
+fund_basic,found_date,成立日期,—,个别是还没到的日期
+fund_basic,due_date,到期日期,—,已终止的基金写的是终止日；个别在市的也写了
 fund_basic,list_date,上市日期,—,只有场内基金有
 fund_basic,issue_date,发行日期,—,
-fund_basic,delist_date,退市日期,—,"5,156 只已终止的里只有 628 只有值"
+fund_basic,delist_date,退市日期,—,已终止的里也只有少数有值
 fund_basic,issue_amount,发行份额,亿份,
 fund_basic,m_fee,管理费率,%,每年收取；已终止的基金是空的
 fund_basic,c_fee,托管费率,%,每年收取；已终止的基金是空的
@@ -1385,7 +1385,7 @@ fund_basic,p_value,每份面值,随行单位,人民币份额是元/份；名字�
 fund_basic,min_amount,认购起点金额,万元,美元份额按外币计
 fund_basic,exp_return,预期收益率,%,
 fund_basic,benchmark,业绩比较基准,—,
-fund_basic,status,存续状态,—,719 只是空的，其中 690 只还没有成立日期
+fund_basic,status,存续状态,—,有些是空的，多数还没有成立日期
 fund_basic,invest_type,投资风格,—,45 种写法，分得很碎，不适合直接统计
 fund_basic,type,基金类型,—,和投资类型大体重复，REITs 在这里归「其他型」
 fund_basic,trustee,受托人,—,
@@ -1406,7 +1406,7 @@ fund_company,chairman,法定代表人,—,
 fund_company,manager,总经理,—,
 fund_company,reg_capital,注册资本,万元,
 fund_company,setup_date,成立日期,—,
-fund_company,end_date,公司终止日期,—,215 家里只有 1 家有值
+fund_company,end_date,公司终止日期,—,几乎都是空的
 fund_company,employees,员工总数,人,
 fund_company,main_business,主要业务,—,
 fund_company,org_code,组织机构代码,—,
@@ -1420,7 +1420,7 @@ fund_manager,birth_year,出生年份,年,93% 是空的
 fund_manager,edu,学历,—,
 fund_manager,nationality,国籍,—,
 fund_manager,begin_date,任职日期,—,
-fund_manager,end_date,离任日期,—,"空格＝还在任（40,637 行，46%）"
+fund_manager,end_date,离任日期,—,空格＝还在任
 fund_manager,resume,简历,—,
 mkt_idx_bmk,,公募基金业绩比较基准指数库,,一个可以当业绩比较基准的指数一行。
 mkt_idx_bmk,ts_code,指数代码,—,
@@ -1440,23 +1440,23 @@ fund_nav,,公募基金净值,,一只基金份额一个净值日期一行。
 fund_nav,ts_code,基金代码,—,
 fund_nav,ann_date,公告日期,—,
 fund_nav,nav_date,净值日期,—,
-fund_nav,unit_nav,单位净值,随行单位,份额名字带美元、港币、现汇、现钞的（一周 135 只）是外币，单位是美元/份、港元/份，其余是元/份。基金名单里也没有币种列，只能看名字
-fund_nav,accum_nav,累计净值,随行单位,份额名字带美元、港币、现汇、现钞的（一周 135 只）是外币，单位是美元/份、港元/份，其余是元/份。基金名单里也没有币种列，只能看名字；＝单位净值＋历次每份分红，折算、拆分过的基金不能这样算
+fund_nav,unit_nav,单位净值,随行单位,份额名字带美元、港币、现汇、现钞的是外币，单位是美元/份、港元/份，其余是元/份。基金名单里也没有币种列，只能看名字
+fund_nav,accum_nav,累计净值,随行单位,份额名字带美元、港币、现汇、现钞的是外币，单位是美元/份、港元/份，其余是元/份。基金名单里也没有币种列，只能看名字；＝单位净值＋历次每份分红，折算、拆分过的基金不能这样算
 fund_nav,accum_div,累计分红（来源已停用）,元/份,
 fund_nav,net_asset,资产净值,元,只在季末这类日子有数，平日全空；各份额列的是合计数
 fund_nav,total_netasset,合计资产净值,元,只在季末这类日子有数
-fund_nav,adj_nav,复权单位净值,随行单位,份额名字带美元、港币、现汇、现钞的（一周 135 只）是外币，单位是美元/份、港元/份，其余是元/份。基金名单里也没有币种列，只能看名字；刚成立的基金是空的
+fund_nav,adj_nav,复权单位净值,随行单位,份额名字带美元、港币、现汇、现钞的是外币，单位是美元/份、港元/份，其余是元/份。基金名单里也没有币种列，只能看名字；刚成立的基金是空的
 fund_div,,公募基金分红,,一只基金份额一次分红一行。
 fund_div,ts_code,基金代码,—,
 fund_div,ann_date,公告日期,—,
-fund_div,imp_anndate,分红实施公告日,—,这一周全部和公告日期相同
+fund_div,imp_anndate,分红实施公告日,—,一般和公告日期相同
 fund_div,base_date,收益分配基准日,—,
-fund_div,div_proc,方案进度,—,这一周只见到「实施」，别的取值没核实
+fund_div,div_proc,方案进度,—,一般是「实施」，别的取值没核实
 fund_div,record_date,权益登记日,—,
 fund_div,ex_date,除息日,—,
 fund_div,pay_date,派息日,—,
 fund_div,earpay_date,收益支付日,—,
-fund_div,net_ex_date,净值除权日,—,算复权净值用这一天；场内基金有的和除息日不同（23 行）
+fund_div,net_ex_date,净值除权日,—,算复权净值用这一天；场内基金有的和除息日不同
 fund_div,div_cash,每份派息,元/份,
 fund_div,base_unit,基准基金份额,万份,87% 是空的；REITs 多半是能流通的那部分份额
 fund_div,ear_distr,可分配收益,元,可以是负数
@@ -1468,9 +1468,9 @@ fund_portfolio,ts_code,基金代码,—,
 fund_portfolio,ann_date,公告日期,—,
 fund_portfolio,end_date,报告期最后一天,—,
 fund_portfolio,symbol,股票代码,—,带后缀；有港股、北交所和退市股
-fund_portfolio,mkv,持仓市值,元,7 行是 0，是退市或停牌股按 0 估值
+fund_portfolio,mkv,持仓市值,元,写 0 的是退市或停牌股，按 0 估值
 fund_portfolio,amount,持股数量,股,
-fund_portfolio,stk_mkv_ratio,占基金股票市值的比例,%,"不是占净资产的比例；1,347 只基金整只是空的，几乎都是 ETF 联接"
+fund_portfolio,stk_mkv_ratio,占基金股票市值的比例,%,不是占净资产的比例；有些基金整只是空的，几乎都是 ETF 联接
 fund_portfolio,stk_float_ratio,占流通股本的比例,%,只留 2 位小数，有值的行里 48% 是 0；港股是空的
 csrc_fund_new,,新基金申报进度,,一只申报中的基金走到一个审批状态一行。
 csrc_fund_new,title,申报标题,—,
@@ -1478,7 +1478,7 @@ csrc_fund_new,company,基金公司简称,—,短写，如「南方」，和基�
 csrc_fund_new,fund_name,申报的基金名称,—,
 csrc_fund_new,type,基金类型,—,
 csrc_fund_new,report_date,上报日期,—,
-csrc_fund_new,status,审批状态,—,一周里只见到「接收材料」和「受理通知」
+csrc_fund_new,status,审批状态,—,一般是「接收材料」「受理通知」
 csrc_fund_new,status_date,状态日期,—,
 csrc_fund_new,report_category,申请类别,—,
 csrc_fund_new,has_license,是否持证,—,
@@ -1486,7 +1486,7 @@ fut_basic,,期货合约名单,,一个期货合约一行；主力、连续这类�
 fut_basic,ts_code,合约代码,—,带交易所后缀；CFX 中金 SHF 上期 INE 能源 DCE 大商 ZCE 郑商 GFE 广期
 fut_basic,symbol,交易所合约号,—,郑商所是三位数字（AP805），其他和代码去掉后缀相同
 fut_basic,exchange,交易所,—,
-fut_basic,name,合约中文简称,—,有 10 个重名，不能用名称接别的表
+fut_basic,name,合约中文简称,—,会重名，不能用名称接别的表
 fut_basic,fut_code,品种代码,—,塑料、PVC、聚丙烯月均价期货是 L_F、V_F、PP_F
 fut_basic,multiplier,合约乘数,元/报价单位,报价动 1，一手变动多少元；只有股指、国债、集运指数期货有
 fut_basic,trade_unit,每手数量的单位,—,和每手数量连着读
@@ -1517,7 +1517,7 @@ fut_daily,close,收盘价,随品种报价单位,单位看 fut_basic.quote_unit�
 fut_daily,settle,结算价,随品种报价单位,单位看 fut_basic.quote_unit
 fut_daily,change1,涨跌（收盘减昨结算）,随品种报价单位,close-pre_settle
 fut_daily,change2,涨跌（结算减昨结算）,随品种报价单位,settle-pre_settle
-fut_daily,vol,成交量,手(合约),一周数据是单边
+fut_daily,vol,成交量,手(合约),单边
 fut_daily,amount,成交额,万元,vol*每手乘数*均价/10000
 fut_daily,oi,持仓量,手(合约),单边
 fut_daily,oi_chg,持仓量变化,手(合约),上市首日为空
@@ -1759,7 +1759,7 @@ sge_basic,margin_rate,保证金比例,%,现货实盘为空；是哪天的标准�
 sge_basic,liq_rate,违约金比例,%,
 sge_basic,trade_time,交易时间说明,—,写法不统一，只给人看
 sge_basic,list_date,上市日期,—,
-sge_daily,,上海黄金交易所日线,,一个合约一个交易日一行；另有 24 个黄金、白银远期代码（带 .FWD）各占一行
+sge_daily,,上海黄金交易所日线,,一个合约一个交易日一行；黄金、白银的远期代码（带 .FWD）各占一行
 sge_daily,ts_code,合约代码,—,带 .FWD 的是询价远期点数
 sge_daily,trade_date,交易日期,—,
 sge_daily,close,收盘价,元/克,.FWD 行是远期点数，不是价格
@@ -1781,7 +1781,7 @@ opt_undl,ulacode,标的短代码,—,交易所原始品种码，没有后缀
 opt_undl,undl_name,标的名称,—,
 opt_undl,opt_name,期权名称,—,
 opt_undl,effect_date,生效日期,—,品种上市日；有还没到的日子（OPCM.SHF 是 20261221）
-opt_undl,out_date,剔除日期,—,87 行全是空的
+opt_undl,out_date,剔除日期,—,可能是空的
 opt_undl,exchange,交易所,—,
 opt_undl,call_put,认购认沽范围,—,
 opt_undl,opt_type,期权大类,—,
@@ -1796,7 +1796,7 @@ opt_undl,trade_time_desc,交易时间说明,—,商品只写日盘，夜盘合�
 opt_undl,tick,最小变动价位,随品种报价单位,商品看 order_unit；ETF 是元/份；股指是点
 opt_undl,price_limit_rule,涨跌停规则,—,
 opt_undl,opt_status,品种状态,—,
-opt_undl,contract_size_unit,合约数量的单位,—,吨、份、克、千克、桶、立方米；股指 3 个和早年 4 个是空的
+opt_undl,contract_size_unit,合约数量的单位,—,吨、份、克、千克、桶、立方米；股指和早年的有几个是空的
 opt_basic,,期权合约名单,,一张期权合约一行，含已到期的
 opt_basic,ts_code,期权合约代码,—,
 opt_basic,symbol,交易代码,—,交易所自己的写法，如 510050P2706M03200
@@ -1813,7 +1813,7 @@ opt_basic,s_month,合约月份,—,商品期权在合约月份的前一个月到
 opt_basic,maturity_date,到期日,—,
 opt_basic,list_price,挂牌基准价,随品种报价单位,上期所、上期能源九成多是空的
 opt_basic,list_date,上市日期,—,
-opt_basic,delist_date,最后交易日,—,一周名单里和 maturity_date 全部相同
+opt_basic,delist_date,最后交易日,—,一般和 maturity_date 相同
 opt_basic,last_edate,最后行权日,—,郑商所全空，大商所、上期所等部分空
 opt_basic,last_ddate,最后交割日,—,只有沪深、上期所、上期能源有
 opt_basic,quote_unit,报价单位,—,8 种写法：人民币元、指数点、人民币元/吨 等
@@ -1845,7 +1845,7 @@ opt_factor,theta,Theta（过 1 年）,元/份,按年算，不是按天；要每�
 opt_factor,vega,Vega（波动率变 100%）,元/份,波动率变 1.00（即 100 个百分点）时权利金变多少；变 1 个百分点要除以 100
 opt_factor,rho,Rho（利率变 100%）,元/份,利率变 1.00（即 100 个百分点）时权利金变多少；变 1 个百分点要除以 100
 opt_mkt_d,,ETF期权分标的日统计,,一只 ETF 的全部期权一个交易日一行
-opt_mkt_d,ts_code,期权品种代码,—,实际是 OP510050.SH 这种写法，官网样例没有 OP
+opt_mkt_d,ts_code,期权品种代码,—,实际是 OP510050.SH 这种写法，官网例子没有 OP
 opt_mkt_d,trade_date,交易日期,—,
 opt_mkt_d,underlying_name,标的名称,—,
 opt_mkt_d,exchange,交易所,—,
@@ -1860,7 +1860,7 @@ opt_mkt_d,oi_call,认购未平仓量,手(合约),深交所口径和日行情不�
 opt_mkt_d,oi_put,认沽未平仓量,手(合约),深交所口径和日行情不同：公布的数是合约持仓加总的 73%～95%
 opt_mkt_d,put_call_oi_ratio,认沽认购持仓比,%,深交所公布的；上交所那几行是 tushare 自己除的
 opt_mkt_m,,ETF期权分标的月统计,,一只 ETF 的全部期权一个月一行
-opt_mkt_m,ts_code,期权品种代码,—,官网样例写 510050.SH；日表实际存的是 OP510050.SH，月表有数后要看
+opt_mkt_m,ts_code,期权品种代码,—,官网例子写 510050.SH；日表实际存的是 OP510050.SH
 opt_mkt_m,month,统计月份,—,
 opt_mkt_m,underlying_name,标的名称,—,
 opt_mkt_m,exchange,交易所,—,
@@ -1925,17 +1925,17 @@ repo_daily,num,成交笔数,笔,买断式 OR 和深市 13198 开头的没有
 bc_otcqt,,银行柜台债券报价,,一家银行对一只债券的一次报价一行
 bc_otcqt,trade_date,报价日期,—,
 bc_otcqt,qt_time,报价时间,—,HH:MM:SS；一家银行一天可以报几次，最多 8 次
-bc_otcqt,bank,报价银行,—,一周 29 家
+bc_otcqt,bank,报价银行,—,
 bc_otcqt,ts_code,债券代码,—,后缀 .BC 表示柜台
 bc_otcqt,name,债券简称,—,
 bc_otcqt,maturity,发行期限,—,5年、182日 这种写法
 bc_otcqt,remain_maturity,剩余期限,—,1年269天 这种写法，要算得先拆
 bc_otcqt,bond_type,债券类型,—,
-bc_otcqt,coupon_rate,票面利率,%,"0 是贴现债，本来就没有票面利率（1,060 行名字都带“贴”）"
+bc_otcqt,coupon_rate,票面利率,%,0 是贴现债，本来就没有票面利率（名字都带“贴”）
 bc_otcqt,buy_price,银行买入全价（投资者卖出）,元/百元面值,含应计利息；投资者把债卖给银行拿到的价
 bc_otcqt,sell_price,银行卖出全价（投资者买入）,元/百元面值,含应计利息；投资者从银行买债付的价
-bc_otcqt,buy_yield,银行买入价对应收益率,%,现在取回来 100% 是空的
-bc_otcqt,sell_yield,银行卖出价对应收益率,%,现在取回来 100% 是空的
+bc_otcqt,buy_yield,银行买入价对应收益率,%,可能整列空
+bc_otcqt,sell_yield,银行卖出价对应收益率,%,可能整列空
 bc_bestotcqt,,银行柜台债券最优报价,,一只债券一个报价日一行
 bc_bestotcqt,trade_date,报价日期,—,
 bc_bestotcqt,ts_code,债券代码,—,后缀 .BC 表示柜台
@@ -1943,24 +1943,24 @@ bc_bestotcqt,name,债券简称,—,
 bc_bestotcqt,remain_maturity,剩余期限,—,1年269天 这种写法
 bc_bestotcqt,bond_type,债券类型,—,
 bc_bestotcqt,best_buy_bank,投资者买入最划算的银行,—,卖得最便宜的那家，配的是 best_sell_price；并列用 / 隔开
-bc_bestotcqt,best_buy_yield,投资者买入能拿到的最高收益率,%,现在全空。官网样例 1.8528 等于逐条表里最高的 sell_yield
+bc_bestotcqt,best_buy_yield,投资者买入能拿到的最高收益率,%,可能整列空。官网例子 1.8528 等于逐条表里最高的 sell_yield
 bc_bestotcqt,best_buy_price,最高银行买入全价,元/百元面值,投资者卖债能拿到的最好价
 bc_bestotcqt,best_sell_bank,投资者卖出最划算的银行,—,收得最贵的那家，配的是 best_buy_price；并列用 / 隔开
-bc_bestotcqt,best_sell_yield,投资者卖出时的最低收益率,%,现在取回来 100% 是空的
+bc_bestotcqt,best_sell_yield,投资者卖出时的最低收益率,%,可能整列空
 bc_bestotcqt,best_sell_price,最低银行卖出全价,元/百元面值,投资者买债要付的最低价
 bond_blk,,交易所债券大宗交易,,一只债券一天一行（深市按天合并）；早年沪市是一笔一行
 bond_blk,trade_date,交易日期,—,
 bond_blk,ts_code,债券代码,—,
 bond_blk,name,债券简称,—,
 bond_blk,price,成交价,元/百元面值,每张多少元，一张面值 100 元；官网写“元”
-bond_blk,vol,成交量,万张(债券),一周都是可转债；官网写“万股/万份/万张/万手”，没说清
+bond_blk,vol,成交量,万张(债券),见到的都是可转债；官网写“万股/万份/万张/万手”，没说清
 bond_blk,amount,成交额,万元,price*vol
 bond_blk_detail,,交易所债券大宗交易明细,,一笔大宗交易一行，带买卖营业部
 bond_blk_detail,trade_date,交易日期,—,
 bond_blk_detail,ts_code,债券代码,—,
 bond_blk_detail,name,债券简称,—,
 bond_blk_detail,price,成交价,元/百元面值,每张多少元，一张面值 100 元；官网写“元”
-bond_blk_detail,vol,成交量,万张(债券),一周都是可转债；官网写“万股/万份/万张/万手”，没说清
+bond_blk_detail,vol,成交量,万张(债券),见到的都是可转债；官网写“万股/万份/万张/万手”，没说清
 bond_blk_detail,amount,成交额,万元,price*vol
 bond_blk_detail,buy_dp,买方营业部,—,机构客户写“机构专用”
 bond_blk_detail,sell_dp,卖方营业部,—,机构客户写“机构专用”
@@ -1982,7 +1982,7 @@ fx_obasic,ts_code,品种代码,—,都带 .FXCM；2023-06 起行情里指数、�
 fx_obasic,name,品种名称,—,
 fx_obasic,classify,品种分类,—,
 fx_obasic,exchange,交易商,—,只有 FXCM（福汇）
-fx_obasic,min_unit,最小交易单位,手(合约),69 行里 66 行是 1
+fx_obasic,min_unit,最小交易单位,手(合约),一般是 1
 fx_obasic,max_unit,最大交易单位,手(合约),货币对都是空的
 fx_obasic,pip,一个点等于多少报价,随品种报价单位,
 fx_obasic,pip_cost,每点价值,原币,
@@ -2002,23 +2002,23 @@ fx_daily,ask_close,交易商卖出收盘价,随品种报价单位,交易商肯�
 fx_daily,ask_high,交易商卖出最高价,随品种报价单位,交易商肯卖的价；减去买价就是点差
 fx_daily,ask_low,交易商卖出最低价,随品种报价单位,交易商肯卖的价；减去买价就是点差
 fx_daily,tick_qty,报价更新次数,笔,报价变动了多少次，不是成交量
-fx_daily,exchange,交易商,—,"1,593 行全空；官网说只有 FXCM"
+fx_daily,exchange,交易商,—,可能是空的；官网说只有 FXCM
 fx_reserves,,中国外汇储备,,一个月一行
 fx_reserves,month,统计月份,—,月末的数
-fx_reserves,ann_date,网页发布日期,—,不是当月首次公布日：官网样例 2026 年 1～10 月都写 20261107
+fx_reserves,ann_date,网页发布日期,—,不是当月首次公布日：来源把好几个月都写成同一天
 fx_reserves,fc_res_usd,外汇储备（美元）,亿美元,"34,051.78 就是 3.4 万亿美元"
 fx_reserves,fc_res_sdr,外汇储备（SDR）,亿SDR,2016 年 4 月起才有
 fx_reserves,usd_sdr,1 美元折多少 SDR,外币报价,SDR 是国际货币基金组织的特别提款权
 gold_reserves,,中国黄金储备,,一个月一行
 gold_reserves,month,统计月份,—,月末的数
-gold_reserves,ann_date,网页发布日期,—,不是当月首次公布日：官网样例 2026 年 1～10 月都写 20261107
+gold_reserves,ann_date,网页发布日期,—,不是当月首次公布日：来源把好几个月都写成同一天
 gold_reserves,gold_usd,黄金储备市值（美元）,亿美元,金价涨跌也会让它变，看增持要看 gold_oz
 gold_reserves,gold_sdr,黄金储备市值（SDR）,亿SDR,
 gold_reserves,usd_sdr,1 美元折多少 SDR,外币报价,SDR 是国际货币基金组织的特别提款权
 gold_reserves,gold_oz,黄金持有量,万盎司,
 sdr_reserves,,中国特别提款权储备,,一个月一行
 sdr_reserves,month,统计月份,—,月末的数
-sdr_reserves,ann_date,网页发布日期,—,不是当月首次公布日：官网样例 2026 年 1～10 月都写 20261107
+sdr_reserves,ann_date,网页发布日期,—,不是当月首次公布日：来源把好几个月都写成同一天
 sdr_reserves,sdr_usd,特别提款权储备（美元）,亿美元,
 sdr_reserves,sdr_sdr,特别提款权储备（SDR）,亿SDR,
 sdr_reserves,usd_sdr,1 美元折多少 SDR,外币报价,SDR 是国际货币基金组织的特别提款权
@@ -2031,7 +2031,7 @@ hk_basic,cn_spell,拼音缩写,—,
 hk_basic,market,市场板块,—,
 hk_basic,list_status,上市状态,—,
 hk_basic,list_date,上市日期,—,
-hk_basic,delist_date,退市日期,—,在市的一般为空；有 2 只写了将来的退市日
+hk_basic,delist_date,退市日期,—,在市的一般为空；个别写了将来的退市日
 hk_basic,trade_unit,每手股数,股,买卖要按它的整数倍；港交所 2026 年定了统一每手股数的改革，之后会变
 hk_basic,isin,国际证券代码,—,人民币柜台和港币柜台相同（24 对），可用来认出是同一只股票
 hk_basic,curr_type,货币代码,—,
@@ -2046,7 +2046,7 @@ us_basic,enname,英文名称,—,同一代码有两家公司时靠它区分
 us_basic,classify,证券类别,—,
 us_basic,list_status,上市状态,—,
 us_basic,list_date,上市日期,—,75% 为空
-us_basic,delist_date,退市日期,—,"24,098 行只有 1 行有数"
+us_basic,delist_date,退市日期,—,几乎都是空的
 us_basic,exchange,交易所,—,
 us_tradecal,,美股交易日历,,一个自然日一行，休市日也有
 us_tradecal,cal_date,日历日期,—,休市日也有一行
@@ -2058,7 +2058,7 @@ us_etf_basic,name,中文名称,—,99.6% 和英文名一样，其实没有中文
 us_etf_basic,enname,英文名称,—,
 us_etf_basic,exchange,交易所,—,
 us_etf_basic,list_date,上市日期,—,34% 为空
-us_etf_basic,delist_date,退市日期,—,"退市的 2,080 只里只有 44% 有日期"
+us_etf_basic,delist_date,退市日期,—,退市的里不到一半有日期
 us_etf_basic,list_status,上市状态,—,
 us_etf_basic,type,基金类型,—,
 us_etf_basic,setup_country,注册国家,—,两位国家代码，US、IE、CA 等
@@ -2070,21 +2070,21 @@ us_etf_basic,fund_type,投资类型,—,
 us_etf_basic,invest_field,投资范围,—,英文
 us_etf_basic,invest_strat,投资策略,—,来源自己分的类
 us_etf_basic,divi_type,分红方式,—,
-us_etf_basic,divi_freq,分红间隔,天,90=每季，30=每月，365=每年，180=半年，7=每周，1=每天；999 只有 1 只，意思没核实
-us_etf_basic,index_code,基准指数代码,—,"6,961 行全空"
+us_etf_basic,divi_freq,分红间隔,天,90=每季，30=每月，365=每年，180=半年，7=每周，1=每天；999 意思没核实
+us_etf_basic,index_code,基准指数代码,—,可能是空的
 us_etf_basic,index_name,基准指数名称,—,
 us_etf_basic,curr_type,交易货币,—,写中文：美元、欧元等；和港股名单写 HKD 的方式不同
 us_etf_basic,is_lever,是否每日杠杆,—,88.9% 为空，空的多半是普通基金，但来源没说明
 us_etf_basic,lever_mult,杠杆倍数,倍,负数是反向基金
 us_etf_basic,lever_adjust_freq,杠杆调整频率,—,
-us_etf_basic,min_pur_redem_unit,最小申赎份数,份,大资金直接找基金公司申赎的起点，散户用不到；有 6 只写 0
+us_etf_basic,min_pur_redem_unit,最小申赎份数,份,大资金直接找基金公司申赎的起点，散户用不到；个别写 0
 us_etf_basic,min_pur_redem_cost,每次申赎费用,原币,币种看 curr_type
 us_etf_basic,fund_desc,基金简介,—,英文
 cn_schedule,,中国经济数据发布日程,,一项数据的一次计划发布一行
 cn_schedule,month,发布月份,—,是发布日期所在的月份，不是数据所属的月份
 cn_schedule,publish_date,计划发布日期,—,事先排好的日期，可能改期
 cn_schedule,title,发布的数据名称,—,
-cn_schedule,issuing_org,发布单位,—,文档说含人民银行，实际取到的 176 条全是国家统计局
+cn_schedule,issuing_org,发布单位,—,文档说含人民银行，实际取到的都是国家统计局
 cn_schedule,data_api,对应的 tushare 接口名,—,取数用的标签，换来源时没有对应物
 shibor,,上海银行间同业拆放利率（Shibor）,,一个交易日一行，8 个期限各一列
 shibor,date,日期,—,
@@ -2149,10 +2149,10 @@ wz_index,sdb_rate,社会直接借贷利率,%,年化利率
 wz_index,om_rate,其他市场主体利率,%,2023-03-08 之后来源不再给，全空
 wz_index,aa_rate,农村互助会互助金费率,%,2013-09-02 起有；2023-03-08 之后来源不再给，全空
 wz_index,m1_rate,民间借贷利率（1个月期）,%,年化利率
-wz_index,m3_rate,民间借贷利率（3个月期）,%,2023 年 11 月起有 3 天低于 2%，疑似错值；同长期利率：33 天里有几天低于 2%，不合常理，没核实
+wz_index,m3_rate,民间借贷利率（3个月期）,%,2023 年 11 月起有几天低于 2%，疑似错值，不合常理，没核实
 wz_index,m6_rate,民间借贷利率（6个月期）,%,年化利率
 wz_index,m12_rate,民间借贷利率（1年期）,%,年化利率
-wz_index,long_rate,民间借贷利率（长期）,%,2024 年 4 月起有 30 天低于 2%（0.04、0.22、0.60），疑似错值；全历史有 33 天（2023-11 起）这一列或 3 个月那列低到 0.04～1.x，不合常理，没核实，不要用
+wz_index,long_rate,民间借贷利率（长期）,%,2024 年 4 月起有些天低于 2%（如 0.04、0.22、0.60），疑似错值，不合常理，没核实，不要用
 gz_index,,广州民间借贷利率,,一天一行
 gz_index,date,日期,—,
 gz_index,d10_rate,广州小额贷平均利率（10天期）,%,
@@ -2176,7 +2176,7 @@ cn_cpi,month,月份,—,数据所属的月份，次月才公布
 cn_cpi,nt_val,全国居民消费价格指数（上年同月=100）,指数值,上年同月为 100，不是定基指数，不能拿来连乘
 cn_cpi,nt_yoy,全国居民消费价格同比,%,本月比上年同月
 cn_cpi,nt_mom,全国居民消费价格环比,%,本月比上月；1994-12 起连续
-cn_cpi,nt_accu,全国累计价格指数（上年同期=100）,指数值,年初到本月平均，上年同期为 100；有 23 个月来源给成了涨跌幅
+cn_cpi,nt_accu,全国累计价格指数（上年同期=100）,指数值,年初到本月平均，上年同期为 100；有些月份来源给成了涨跌幅
 cn_cpi,town_val,城市居民消费价格指数（上年同月=100）,指数值,上年同月为 100，不是定基指数，不能拿来连乘
 cn_cpi,town_yoy,城市居民消费价格同比,%,本月比上年同月
 cn_cpi,town_mom,城市居民消费价格环比,%,本月比上月；2001 年起有
@@ -2384,7 +2384,7 @@ income_vip,ts_code,股票代码,—,含新三板转板前的代码
 income_vip,ann_date,公告日期,—,
 income_vip,f_ann_date,实际公告日期,—,重述或更正后重新公告的日子，一般晚于公告日期
 income_vip,end_date,报告期,—,季度最后一天：0331、0630、0930、1231
-income_vip,report_type,报表类型,—,现在只存了 1（合并报表）；单季和母公司的没取
+income_vip,report_type,报表类型,—,库里只存 1（合并报表）；单季和母公司的没取
 income_vip,comp_type,公司类型,—,决定哪些科目有数；少数公司换过类型，同一份报表会有两行
 income_vip,end_type,报告期类型,—,由报告期的月日决定，可以不存
 income_vip,basic_eps,基本每股收益,元/股,公司公布的数，按加权平均股数算，期间增发送转时和期末股本对不上
@@ -2398,9 +2398,9 @@ income_vip,n_commis_income,手续费及佣金净收入,元,一般公司没有，
 income_vip,n_oth_income,其他经营净收益,元,银行、券商：投资、公允价值、汇兑、其他业务合在一起
 income_vip,n_oth_b_income,其他业务净收益,元,一般公司没有，主要是银行、保险、券商、多元金融有
 income_vip,prem_income,保险业务收入,元,一般公司没有，主要是保险有
-income_vip,out_prem,分出保费,元,正数，算利润时减掉；一周数据全空，老准则或少用的科目
-income_vip,une_prem_reser,提取未到期责任准备金,元,一周数据全空，老准则或少用的科目
-income_vip,reins_income,分保费收入,元,其中项；一周数据全空，老准则或少用的科目
+income_vip,out_prem,分出保费,元,正数，算利润时减掉；老准则或少用的科目
+income_vip,une_prem_reser,提取未到期责任准备金,元,老准则或少用的科目
+income_vip,reins_income,分保费收入,元,其中项；老准则或少用的科目
 income_vip,n_sec_tb_income,代理买卖证券业务净收入,元,一般公司没有，主要是券商有
 income_vip,n_sec_uw_income,证券承销业务净收入,元,一般公司没有，主要是券商有
 income_vip,n_asset_mg_income,受托客户资产管理业务净收入,元,一般公司没有，主要是券商有
@@ -2424,14 +2424,14 @@ income_vip,reser_insur_liab,提取保险责任准备金,元,
 income_vip,div_payt,保户红利支出,元,
 income_vip,reins_exp,分保费用,元,
 income_vip,oper_exp,营业支出,元,金融公司的成本合计；一般公司没有这一项
-income_vip,compens_payout_refu,摊回赔付支出,元,正数，算利润时减掉；一周数据全空，老准则或少用的科目
-income_vip,insur_reser_refu,摊回保险责任准备金,元,正数，算利润时减掉；一周数据全空，老准则或少用的科目
-income_vip,reins_cost_refund,摊回分保费用,元,正数，算利润时减掉；一周数据全空，老准则或少用的科目
+income_vip,compens_payout_refu,摊回赔付支出,元,正数，算利润时减掉；老准则或少用的科目
+income_vip,insur_reser_refu,摊回保险责任准备金,元,正数，算利润时减掉；老准则或少用的科目
+income_vip,reins_cost_refund,摊回分保费用,元,正数，算利润时减掉；老准则或少用的科目
 income_vip,other_bus_cost,其他业务成本,元,银行、券商用
 income_vip,operate_profit,营业利润,元,一般公司：total_revenue - total_cogs + oth_income + invest_income + net_expo_hedging_benefits + fv_value_chg_gain + asset_disp_income + forex_gain；金融公司：total_revenue - oper_exp
 income_vip,non_oper_income,营业外收入,元,
 income_vip,non_oper_exp,营业外支出,元,正数，算利润时减掉
-income_vip,nca_disploss,非流动资产处置净损失,元,其中项；正数，算利润时减掉；一周数据全空，老准则或少用的科目
+income_vip,nca_disploss,非流动资产处置净损失,元,其中项；正数，算利润时减掉；老准则或少用的科目
 income_vip,total_profit,利润总额,元,operate_profit + non_oper_income - non_oper_exp
 income_vip,income_tax,所得税费用,元,
 income_vip,n_income,净利润（含少数股东损益）,元,total_profit - income_tax
@@ -2443,27 +2443,27 @@ income_vip,compr_inc_attr_p,归母综合收益总额,元,
 income_vip,compr_inc_attr_m_s,归属少数股东的综合收益总额,元,t_compr_income - compr_inc_attr_p
 income_vip,ebit,息税前利润,元,tushare 自己算的，和财务指标表的 ebit 算法不同，不能混用
 income_vip,ebitda,息税折旧摊销前利润,元,tushare 自己算的，等于本表 ebit 加折旧摊销
-income_vip,insurance_exp,保险业务支出,元,一周数据全空，老准则或少用的科目
-income_vip,undist_profit,年初未分配利润,元,一周数据全空，老准则或少用的科目
-income_vip,distable_profit,可分配利润,元,一周数据全空，老准则或少用的科目
+income_vip,insurance_exp,保险业务支出,元,老准则或少用的科目
+income_vip,undist_profit,年初未分配利润,元,老准则或少用的科目
+income_vip,distable_profit,可分配利润,元,老准则或少用的科目
 income_vip,rd_exp,研发费用,元,只是费用化的部分，不含资本化研发投入
 income_vip,fin_exp_int_exp,利息费用,元,财务费用的其中项
 income_vip,fin_exp_int_inc,利息收入（冲减财务费用）,元,财务费用的其中项，正数是收入
-income_vip,transfer_surplus_rese,盈余公积转入,元,一周数据全空，老准则或少用的科目
-income_vip,transfer_housing_imprest,住房周转金转入,元,一周数据全空，老准则或少用的科目
-income_vip,transfer_oth,其他转入,元,一周数据全空，老准则或少用的科目
-income_vip,adj_lossgain,调整以前年度损益,元,一周数据全空，老准则或少用的科目
-income_vip,withdra_legal_surplus,提取法定盈余公积,元,一周数据全空，老准则或少用的科目
-income_vip,withdra_legal_pubfund,提取法定公益金,元,一周数据全空，老准则或少用的科目
-income_vip,withdra_biz_devfund,提取企业发展基金,元,一周数据全空，老准则或少用的科目
-income_vip,withdra_rese_fund,提取储备基金,元,一周数据全空，老准则或少用的科目
-income_vip,withdra_oth_ersu,提取任意盈余公积金,元,一周数据全空，老准则或少用的科目
-income_vip,workers_welfare,职工奖金福利,元,一周数据全空，老准则或少用的科目
-income_vip,distr_profit_shrhder,可供股东分配的利润,元,一周数据全空，老准则或少用的科目
-income_vip,prfshare_payable_dvd,应付优先股股利,元,一周数据全空，老准则或少用的科目
-income_vip,comshare_payable_dvd,应付普通股股利,元,一周数据全空，老准则或少用的科目
-income_vip,capit_comstock_div,转作股本的普通股股利,元,一周数据全空，老准则或少用的科目
-income_vip,net_after_nr_lp_correct,扣非净利润（更正前）,元,一周全空；扣非净利润要去财务指标表取 profit_dedt
+income_vip,transfer_surplus_rese,盈余公积转入,元,老准则或少用的科目
+income_vip,transfer_housing_imprest,住房周转金转入,元,老准则或少用的科目
+income_vip,transfer_oth,其他转入,元,老准则或少用的科目
+income_vip,adj_lossgain,调整以前年度损益,元,老准则或少用的科目
+income_vip,withdra_legal_surplus,提取法定盈余公积,元,老准则或少用的科目
+income_vip,withdra_legal_pubfund,提取法定公益金,元,老准则或少用的科目
+income_vip,withdra_biz_devfund,提取企业发展基金,元,老准则或少用的科目
+income_vip,withdra_rese_fund,提取储备基金,元,老准则或少用的科目
+income_vip,withdra_oth_ersu,提取任意盈余公积金,元,老准则或少用的科目
+income_vip,workers_welfare,职工奖金福利,元,老准则或少用的科目
+income_vip,distr_profit_shrhder,可供股东分配的利润,元,老准则或少用的科目
+income_vip,prfshare_payable_dvd,应付优先股股利,元,老准则或少用的科目
+income_vip,comshare_payable_dvd,应付普通股股利,元,老准则或少用的科目
+income_vip,capit_comstock_div,转作股本的普通股股利,元,老准则或少用的科目
+income_vip,net_after_nr_lp_correct,扣非净利润（更正前）,元,可能是空的；扣非净利润要去财务指标表取 profit_dedt
 income_vip,credit_impa_loss,信用减值损失,元,一般公司损失写成负数；银行、券商反过来，正数是损失
 income_vip,net_expo_hedging_benefits,净敞口套期收益,元,
 income_vip,oth_impair_loss_assets,其他资产减值损失,元,银行、券商用；多数正数是损失（85% 的行）
@@ -2479,7 +2479,7 @@ balancesheet_vip,ts_code,股票代码,—,含新三板转板前的代码
 balancesheet_vip,ann_date,公告日期,—,
 balancesheet_vip,f_ann_date,实际公告日期,—,重述或更正后重新公告的日子，一般晚于公告日期
 balancesheet_vip,end_date,报告期,—,季度最后一天：0331、0630、0930、1231
-balancesheet_vip,report_type,报表类型,—,现在只存了 1（合并报表）；单季和母公司的没取
+balancesheet_vip,report_type,报表类型,—,库里只存 1（合并报表）；单季和母公司的没取
 balancesheet_vip,comp_type,公司类型,—,决定哪些科目有数；少数公司换过类型，同一份报表会有两行
 balancesheet_vip,end_type,报告期类型,—,由报告期的月日决定，可以不存
 balancesheet_vip,total_share,期末总股本,股,单位是股。个别公司更正前的行误填成股本金额，见 caveats
@@ -2496,7 +2496,7 @@ balancesheet_vip,prepayment,预付款项,元,
 balancesheet_vip,div_receiv,应收股利,元,
 balancesheet_vip,int_receiv,应收利息,元,
 balancesheet_vip,inventories,存货,元,
-balancesheet_vip,amor_exp,待摊费用,元,一周数据全空，老准则或少用的科目
+balancesheet_vip,amor_exp,待摊费用,元,老准则或少用的科目
 balancesheet_vip,nca_within_1y,一年内到期的非流动资产,元,
 balancesheet_vip,sett_rsrv,结算备付金,元,
 balancesheet_vip,loanto_oth_bank_fi,拆出资金,元,
@@ -2506,8 +2506,8 @@ balancesheet_vip,reinsur_res_receiv,应收分保合同准备金,元,
 balancesheet_vip,pur_resale_fa,买入返售金融资产,元,
 balancesheet_vip,oth_cur_assets,其他流动资产,元,
 balancesheet_vip,total_cur_assets,流动资产合计,元,金融公司（comp_type 2、3、4、7）不分流动和非流动，全部为空；一般公司 0.2% 为空
-balancesheet_vip,fa_avail_for_sale,可供出售金融资产,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,htm_invest,持有至到期投资,元,一周数据全空，老准则或少用的科目
+balancesheet_vip,fa_avail_for_sale,可供出售金融资产,元,老准则或少用的科目
+balancesheet_vip,htm_invest,持有至到期投资,元,老准则或少用的科目
 balancesheet_vip,lt_eqt_invest,长期股权投资,元,
 balancesheet_vip,invest_real_estate,投资性房地产,元,
 balancesheet_vip,time_deposits,定期存款,元,一般公司没有，主要是保险有
@@ -2531,18 +2531,18 @@ balancesheet_vip,cash_reser_cb,现金及存放中央银行款项,元,一般公�
 balancesheet_vip,depos_in_oth_bfi,存放同业和其它金融机构款项,元,一般公司没有，主要是银行有
 balancesheet_vip,prec_metals,贵金属,元,一般公司没有，主要是银行有
 balancesheet_vip,deriv_assets,衍生金融资产,元,
-balancesheet_vip,rr_reins_une_prem,应收分保未到期责任准备金,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,rr_reins_outstd_cla,应收分保未决赔款准备金,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,rr_reins_lins_liab,应收分保寿险责任准备金,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,rr_reins_lthins_liab,应收分保长期健康险责任准备金,元,一周数据全空，老准则或少用的科目
+balancesheet_vip,rr_reins_une_prem,应收分保未到期责任准备金,元,老准则或少用的科目
+balancesheet_vip,rr_reins_outstd_cla,应收分保未决赔款准备金,元,老准则或少用的科目
+balancesheet_vip,rr_reins_lins_liab,应收分保寿险责任准备金,元,老准则或少用的科目
+balancesheet_vip,rr_reins_lthins_liab,应收分保长期健康险责任准备金,元,老准则或少用的科目
 balancesheet_vip,refund_depos,存出保证金,元,一般公司没有，主要是券商、多元金融有
-balancesheet_vip,ph_pledge_loans,保户质押贷款,元,一周只有 1 行有数
+balancesheet_vip,ph_pledge_loans,保户质押贷款,元,只有少数公司有
 balancesheet_vip,refund_cap_depos,存出资本保证金,元,一般公司没有，主要是保险有
-balancesheet_vip,indep_acct_assets,独立账户资产,元,一周只有 1 行有数
+balancesheet_vip,indep_acct_assets,独立账户资产,元,只有少数公司有
 balancesheet_vip,client_depos,客户资金存款,元,货币资金的其中项，券商用
 balancesheet_vip,client_prov,客户备付金,元,结算备付金的其中项，券商用
-balancesheet_vip,transac_seat_fee,交易席位费,元,其中项；一周数据全空，老准则或少用的科目
-balancesheet_vip,invest_as_receiv,应收款项类投资,元,一周数据全空，老准则或少用的科目
+balancesheet_vip,transac_seat_fee,交易席位费,元,其中项；老准则或少用的科目
+balancesheet_vip,invest_as_receiv,应收款项类投资,元,老准则或少用的科目
 balancesheet_vip,total_assets,资产总计,元,total_liab + total_hldr_eqy_inc_min_int；一般公司也等于 total_cur_assets + total_nca
 balancesheet_vip,lt_borr,长期借款,元,
 balancesheet_vip,st_borr,短期借款,元,
@@ -2560,9 +2560,9 @@ balancesheet_vip,taxes_payable,应交税费,元,
 balancesheet_vip,int_payable,应付利息,元,
 balancesheet_vip,div_payable,应付股利,元,
 balancesheet_vip,oth_payable,其他应付款,元,
-balancesheet_vip,acc_exp,预提费用,元,一周数据全空，老准则或少用的科目
+balancesheet_vip,acc_exp,预提费用,元,老准则或少用的科目
 balancesheet_vip,deferred_inc,递延收益（流动负债）,元,一般公司没有，主要是多元金融有
-balancesheet_vip,st_bonds_payable,应付短期债券,元,一周只有 24 行有数
+balancesheet_vip,st_bonds_payable,应付短期债券,元,只有少数公司有
 balancesheet_vip,payable_to_reinsurer,应付分保账款,元,
 balancesheet_vip,rsrv_insur_cont,保险合同准备金,元,
 balancesheet_vip,acting_trading_sec,代理买卖证券款,元,
@@ -2581,24 +2581,24 @@ balancesheet_vip,total_ncl,非流动负债合计,元,
 balancesheet_vip,depos_oth_bfi,同业和其它金融机构存放款项,元,一般公司没有，主要是银行有
 balancesheet_vip,deriv_liab,衍生金融负债,元,
 balancesheet_vip,depos,吸收存款,元,一般公司没有，主要是银行有
-balancesheet_vip,agency_bus_liab,代理业务负债,元,一周数据全空，老准则或少用的科目
+balancesheet_vip,agency_bus_liab,代理业务负债,元,老准则或少用的科目
 balancesheet_vip,oth_liab,其他负债,元,一般公司没有，主要是银行、保险、券商、多元金融有
 balancesheet_vip,prem_receiv_adva,预收保费,元,一般公司没有，主要是保险有
-balancesheet_vip,depos_received,存入保证金,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,ph_invest,保户储金及投资款,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,reser_une_prem,未到期责任准备金,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,reser_outstd_claims,未决赔款准备金,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,reser_lins_liab,寿险责任准备金,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,reser_lthins_liab,长期健康险责任准备金,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,indept_acc_liab,独立账户负债,元,一周只有 1 行有数
-balancesheet_vip,pledge_borr,质押借款,元,其中项；一周数据全空，老准则或少用的科目
-balancesheet_vip,indem_payable,应付赔付款,元,一周只有 2 行有数
-balancesheet_vip,policy_div_payable,应付保单红利,元,一周只有 1 行有数
+balancesheet_vip,depos_received,存入保证金,元,老准则或少用的科目
+balancesheet_vip,ph_invest,保户储金及投资款,元,老准则或少用的科目
+balancesheet_vip,reser_une_prem,未到期责任准备金,元,老准则或少用的科目
+balancesheet_vip,reser_outstd_claims,未决赔款准备金,元,老准则或少用的科目
+balancesheet_vip,reser_lins_liab,寿险责任准备金,元,老准则或少用的科目
+balancesheet_vip,reser_lthins_liab,长期健康险责任准备金,元,老准则或少用的科目
+balancesheet_vip,indept_acc_liab,独立账户负债,元,只有少数公司有
+balancesheet_vip,pledge_borr,质押借款,元,其中项；老准则或少用的科目
+balancesheet_vip,indem_payable,应付赔付款,元,只有少数公司有
+balancesheet_vip,policy_div_payable,应付保单红利,元,只有少数公司有
 balancesheet_vip,total_liab,负债合计,元,一般公司：total_cur_liab + total_ncl
 balancesheet_vip,treasury_share,库存股,元,减项：正数，算归母权益时要减掉
 balancesheet_vip,ordin_risk_reser,一般风险准备,元,
-balancesheet_vip,forex_differ,外币报表折算差额,元,一周数据全空，老准则或少用的科目
-balancesheet_vip,invest_loss_unconf,未确认的投资损失,元,一周数据全空，老准则或少用的科目
+balancesheet_vip,forex_differ,外币报表折算差额,元,老准则或少用的科目
+balancesheet_vip,invest_loss_unconf,未确认的投资损失,元,老准则或少用的科目
 balancesheet_vip,minority_int,少数股东权益,元,
 balancesheet_vip,total_hldr_eqy_exc_min_int,归母股东权益合计,元,不含少数股东权益，含其他权益工具（永续债、优先股）
 balancesheet_vip,total_hldr_eqy_inc_min_int,股东权益合计（含少数股东）,元,total_hldr_eqy_exc_min_int + minority_int
@@ -2639,7 +2639,7 @@ cashflow_vip,ann_date,公告日期,—,
 cashflow_vip,f_ann_date,实际公告日期,—,重述或更正后重新公告的日子，一般晚于公告日期
 cashflow_vip,end_date,报告期,—,季度最后一天：0331、0630、0930、1231
 cashflow_vip,comp_type,公司类型,—,决定哪些科目有数；少数公司换过类型，同一份报表会有两行
-cashflow_vip,report_type,报表类型,—,现在只存了 1（合并报表）；单季和母公司的没取
+cashflow_vip,report_type,报表类型,—,库里只存 1（合并报表）；单季和母公司的没取
 cashflow_vip,end_type,报告期类型,—,由报告期的月日决定，可以不存
 cashflow_vip,net_profit,净利润,元,含少数股东损益，等于利润表净利润
 cashflow_vip,finan_exp,财务费用（补充资料口径）,元,现金流量表补充资料里的数，不等于利润表财务费用（只有 5% 相等）
@@ -2653,7 +2653,7 @@ cashflow_vip,n_incr_insured_dep,保户储金净增加额,元,
 cashflow_vip,n_reinsur_prem,收到再保业务现金净额,元,
 cashflow_vip,n_incr_disp_tfa,处置交易性金融资产净增加额,元,一般公司没有，主要是多元金融有
 cashflow_vip,ifc_cash_incr,收取利息和手续费净增加额,元,
-cashflow_vip,n_incr_disp_faas,处置可供出售金融资产净增加额,元,一周数据全空，老准则或少用的科目
+cashflow_vip,n_incr_disp_faas,处置可供出售金融资产净增加额,元,老准则或少用的科目
 cashflow_vip,n_incr_loans_oth_bank,拆入资金净增加额,元,
 cashflow_vip,n_cap_incr_repur,回购业务资金净增加额,元,
 cashflow_vip,c_fr_oth_operate_a,收到其他与经营活动有关的现金,元,
@@ -2699,13 +2699,13 @@ cashflow_vip,c_cash_equ_beg_period,期初现金及现金等价物余额,元,
 cashflow_vip,c_cash_equ_end_period,期末现金及现金等价物余额,元,c_cash_equ_beg_period + n_incr_cash_cash_equ
 cashflow_vip,c_recp_cap_contrib,吸收投资收到的现金,元,
 cashflow_vip,incl_cash_rec_saims,子公司吸收少数股东投资的现金,元,吸收投资收到的现金的其中项
-cashflow_vip,uncon_invest_loss,未确认投资损失,元,一周数据全空，老准则或少用的科目
+cashflow_vip,uncon_invest_loss,未确认投资损失,元,老准则或少用的科目
 cashflow_vip,prov_depr_assets,资产减值准备,元,
 cashflow_vip,depr_fa_coga_dpba,固定资产折旧（含油气、生物资产）,元,
 cashflow_vip,amort_intang_assets,无形资产摊销,元,
 cashflow_vip,lt_amort_deferred_exp,长期待摊费用摊销,元,
-cashflow_vip,decr_deferred_exp,待摊费用减少,元,一周只有 8 行有数
-cashflow_vip,incr_acc_exp,预提费用增加,元,一周数据全空，老准则或少用的科目
+cashflow_vip,decr_deferred_exp,待摊费用减少,元,只有少数公司有
+cashflow_vip,incr_acc_exp,预提费用增加,元,老准则或少用的科目
 cashflow_vip,loss_disp_fiolta,处置长期资产的损失,元,正数是损失，等于利润表资产处置收益取反号
 cashflow_vip,loss_scr_fa,固定资产报废损失,元,
 cashflow_vip,loss_fv_chg,公允价值变动损失,元,正数是损失，等于利润表公允价值变动净收益取反号
@@ -2715,11 +2715,11 @@ cashflow_vip,incr_def_inc_tax_liab,递延所得税负债增加,元,正数是负�
 cashflow_vip,decr_inventories,存货的减少,元,正数是存货减少
 cashflow_vip,decr_oper_payable,经营性应收项目的减少,元,
 cashflow_vip,incr_oper_payable,经营性应付项目的增加,元,
-cashflow_vip,others,其他,元,一周数据全空，老准则或少用的科目
+cashflow_vip,others,其他,元,老准则或少用的科目
 cashflow_vip,im_net_cashflow_oper_act,经营活动现金流量净额（间接法）,元,从净利润倒推的，应等于直接法的净额
 cashflow_vip,conv_debt_into_cap,债务转为资本,元,一般公司没有，主要是多元金融有
-cashflow_vip,conv_copbonds_due_within_1y,一年内到期的可转换公司债券,元,一周只有 88 行有数
-cashflow_vip,fa_fnc_leases,融资租入固定资产,元,一周只有 338 行有数
+cashflow_vip,conv_copbonds_due_within_1y,一年内到期的可转换公司债券,元,只有少数公司有
+cashflow_vip,fa_fnc_leases,融资租入固定资产,元,只有少数公司有
 cashflow_vip,im_n_incr_cash_equ,现金净增加额（间接法）,元,应等于现金净增加额
 cashflow_vip,net_dism_capital_add,拆出资金净增加额,元,一般公司没有，主要是银行、券商有
 cashflow_vip,net_cash_rece_sec,代理买卖证券收到的现金净额,元,
@@ -2744,7 +2744,7 @@ forecast_vip,last_parent_net,上年同期归母净利润,万元,单位是万元
 forecast_vip,first_ann_date,首次公告日,—,同一报告期第一次预告的日子；修正预告时早于公告日期
 forecast_vip,summary,业绩预告摘要,—,
 forecast_vip,change_reason,业绩变动原因,—,
-forecast_vip,update_flag,更新标识,—,"一周里 7,118 行是 0，209 行是 1"
+forecast_vip,update_flag,更新标识,—,多数是 0，更新过的是 1
 express_vip,,业绩快报,,一家公司一个报告期的一次业绩快报一行
 express_vip,ts_code,股票代码,—,
 express_vip,ann_date,公告日期,—,
@@ -2759,7 +2759,7 @@ express_vip,diluted_eps,每股收益,元/股,按公司快报填，多数等于�
 express_vip,diluted_roe,净资产收益率,%,官网写摊薄，实际更像加权平均
 express_vip,yoy_net_profit,去年同期归母净利润（修正后）,元,字段名像增长率，其实是金额
 express_vip,bps,每股净资产,元/股,
-express_vip,yoy_sales,营业收入同比,%,一周只有 5 行有数，这几行本表营业收入是空的
+express_vip,yoy_sales,营业收入同比,%,很少有数；有数的几行本表营业收入是空的
 express_vip,yoy_op,营业利润同比,%,(operate_profit - op_last_year) / abs(op_last_year) * 100
 express_vip,yoy_tp,利润总额同比,%,(total_profit - tp_last_year) / abs(tp_last_year) * 100
 express_vip,yoy_dedu_np,归母净利润同比,%,字段名像扣非，官网和数据都是归母净利润
@@ -2775,9 +2775,9 @@ express_vip,np_last_year,去年同期归母净利润,元,2026 年 7 月以前的
 express_vip,eps_last_year,去年同期每股收益,元/股,2026 年 7 月以前的行基本是空的
 express_vip,open_net_assets,期初归母净资产,元,2026 年 7 月以前的行基本是空的
 express_vip,open_bps,期初每股净资产,元/股,2026 年 7 月以前的行基本是空的
-express_vip,perf_summary,业绩简要说明,—,一周数据全空
+express_vip,perf_summary,业绩简要说明,—,可能是空的
 express_vip,is_audit,是否审计,—,
-express_vip,remark,备注,—,一周数据全空
+express_vip,remark,备注,—,可能是空的
 express_vip,update_flag,更新标识,—,
 fina_indicator_vip,,财务指标（tushare 计算）,,一家公司一个报告期一个披露版本一行；多数列由 tushare 用三大报表算出
 fina_indicator_vip,ts_code,股票代码,—,含新三板转板前的代码
@@ -2848,7 +2848,7 @@ fina_indicator_vip,npta,总资产净利率,%,官网写总资产净利润，其�
 fina_indicator_vip,roic,投入资本回报率,%,累计值，没有年化
 fina_indicator_vip,roe_yearly,年化净资产收益率,%,一季报乘 4、半年报乘 2，不管淡旺季
 fina_indicator_vip,roa2_yearly,年化总资产报酬率,%,roa * 12 / 报告期月数
-fina_indicator_vip,roe_avg,平均净资产收益率（增发条件）,%,"扣非前后孰低；算式只是近似：26,062 行里 95.2% 对上，366 行差 0.1 个百分点以上，不能当算式用"
+fina_indicator_vip,roe_avg,平均净资产收益率（增发条件）,%,扣非前后孰低；算式只是近似，有些行差 0.1 个百分点以上，不能当算式用
 fina_indicator_vip,opincome_of_ebt,经营活动净收益占利润总额比,%,利润总额小于等于 0 时为空
 fina_indicator_vip,investincome_of_ebt,价值变动净收益占利润总额比,%,利润总额小于等于 0 时为空
 fina_indicator_vip,n_op_profit_of_ebt,营业外收支净额占利润总额比,%,利润总额小于等于 0 时为空
@@ -2955,8 +2955,8 @@ fina_mainbz_vip,bz_code,分部类型,—,
 fina_mainbz_vip,bz_sales,分部收入,元,汇总行和明细行混在一起，不能直接加
 fina_mainbz_vip,bz_profit,分部毛利,元,只减了成本，是毛利，不是利润
 fina_mainbz_vip,bz_cost,分部成本,元,很多公司不披露，约 14% 为空
-fina_mainbz_vip,curr_type,币种,—,一周数据全是 CNY
-fina_mainbz_vip,update_flag,更新标识,—,"一周里 246,880 行是 0，55 行是 1"
+fina_mainbz_vip,curr_type,币种,—,一般是 CNY
+fina_mainbz_vip,update_flag,更新标识,—,多数是 0，更新过的是 1
 fina_mainbz_vip,_p_type,取数参数,—,和分部类型 100% 相同，是取数时加的，模子里不要
 eastmoney.cn_bond_10y,,中国10年期国债收益率,,一个交易日一行
 eastmoney.cn_bond_10y,trade_date,交易日期,—,

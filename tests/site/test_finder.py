@@ -4,6 +4,7 @@ import csv
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import unittest
@@ -130,6 +131,14 @@ class Finder(unittest.TestCase):
         if self.bundled:
             self.assertEqual(sum(bool(i.get("every")) for i in self.items), 58)
             self.assertFalse([i["name"] for i in self.items if i.get("every") and not i.get("all")])
+
+    def test_notes_do_not_quote_a_count(self):
+        """手写的说明不许带「那一周数出来的数」（一周只有 8 行有数、有 629 只基金）：数据库天天更新，它不会跟着变。要写多少，页面现算。"""
+        stale = re.compile(r"这一周|一周(数据|里|只|全|都|名单| ?[\d,]+ ?[只行家个])|现在(全|整列|取回来)|"
+                           r"(有|只有|的|里) ?[\d,]+ ?(只|家|行)(?!业)|[\d,]+ ?行(里|全|是|等)")
+        bad = [(f, r["table"], v) for f in ("names.csv", "usable.csv", "indicators.csv", "market.csv", "groups.csv") for r in rows(f)
+               for k, v in r.items() if k in ("note", "say", "fix", "know", "none") and v and stale.search(v)]  # plain 不查：沪深300 本来就是 300 只
+        self.assertEqual(bad, [])
 
     def test_names_cover_all(self):
         """每张表、每个字段都有大白话名字和单位；说明写的是库里现在的数，不是换算以后的（「入库时乘 100」这种不许出现）。"""
