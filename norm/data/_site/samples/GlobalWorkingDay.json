@@ -1,0 +1,1 @@
+{"version":1,"id":"GlobalWorkingDay","columns":["WORKING_DATE","COUNTRY_CODE"],"rows":[["20261217","CN"],["20261217","HK"],["20261217","US"],["20261216","CN"],["20261216","HK"],["20261216","US"],["20261215","CN"],["20261215","HK"],["20261215","US"],["20261214","CN"]],"files":["norm/GlobalWorkingDay/GlobalWorkingDay.parquet"],"order":"按日期从新到旧"}

@@ -1,0 +1,497 @@
+{
+  "calendar": {
+    "trade_cal": [
+      "SSE",
+      "SZSE"
+    ],
+    "fut_trade_cal": [
+      "CFFEX",
+      "SHFE",
+      "DCE",
+      "CZCE",
+      "INE",
+      "GFEX"
+    ],
+    "hk_tradecal": [
+      "HK"
+    ],
+    "us_tradecal": [
+      "US"
+    ]
+  },
+  "venue_starts": {"SSE":"19901219","SZSE":"19910703","CZCE":"19901219","SHFE":"19910528","DCE":"19930301","CFFEX":"20060908","INE":"20170523","GFEX":"20221222","HK":"19970104","US":"19970104"},
+  "suffix": {
+    "SH": "SSE",
+    "SZ": "SZSE",
+    "BJ": "BSE",
+    "CFX": "CFFEX",
+    "ZCE": "CZCE",
+    "DCE": "DCE",
+    "SHF": "SHFE",
+    "INE": "INE",
+    "GFE": "GFEX"
+  },
+  "market_proxy": {
+    "BSE": "SSE"
+  },
+  "calendar_codes": {
+    "HK": [
+      "HSI",
+      "HKAH",
+      "HKTECH"
+    ],
+    "US": [
+      "SPX",
+      "DJI",
+      "IXIC",
+      "NDX",
+      "SP500",
+      "NASDAQ",
+      "RUT"
+    ]
+  },
+  "critical_codes": [
+    "000985.CSI"
+  ],
+  "thresholds": {
+    "history": 20,
+    "warn_ratio": 0.9,
+    "fail_ratio": 0.8,
+    "legacy_recent": 10,
+    "legacy_look": 31,
+    "legacy_min": 6,
+    "stale_sessions": 250,
+    "price_copy": 0.5,
+    "share_copy": 0.95,
+    "snapshot_ratio": 0.9,
+    "share_look": 12
+  },
+  "ranges": {
+    "价格": {
+      "pattern": "^(?:(?:(?:ask|bid)_)?(?:open|high|low|close)(?:_qfq|_hfq|_sh|_sz)?|(?:pre|mc)_close|(?:pre_|delv_)?settle|(?:avg_|buy_|sell_|current_|close_|max_|min_|exercise_|list_|best_buy_|best_sell_)?price|price_avg|up_limit|down_limit|high_limit|low_limit|fo_price_(?:act|low|high)|cost_(?:5|15|50|85|95)pct|adj_factor)$",
+      "minimum": 0,
+      "exclusive": true,
+      "level": "FAIL"
+    },
+    "成交量": {
+      "pattern": "^(?:vol|ah_vol|volume|trade_vol|total_trade_vol|pre_vol|total_vol|amount|ah_amount|cumvol|settle_vol|call_vol|put_vol|open_interest|hold_vol|(?:buy|sell)_(?:sm|md|lg|elg)_vol)$",
+      "minimum": 0,
+      "level": "FAIL"
+    },
+    "占比": {
+      "pattern": "^(?:turnover_rate(?:_f)?|hold_ratio|hold_float_ratio|float_ratio|after_ratio|pledge_ratio|weight|weight_r|stk_mkv_ratio|stk_float_ratio|h_total_ratio|p_total_ratio)$",
+      "minimum": 0,
+      "maximum": 100,
+      "level": "WARN"
+    },
+    "非负比率": {
+      "pattern": "^(?:volume_ratio|vol_ratio|put_call_(?:vol|oi)_ratio|avg_maint_ratio|current_ratio|quick_ratio|cash_ratio|guar_ratio|m_ratio|maintenance_ratio)$",
+      "minimum": 0,
+      "level": "WARN"
+    },
+    "净流入占比": {
+      "pattern": "^(?:net|(?:buy|sell)_(?:sm|md|lg|elg))_amount_rate$",
+      "minimum": -100,
+      "maximum": 100,
+      "level": "WARN"
+    }
+  },
+  "exceptions": [
+    {
+      "id": "E01",
+      "tables": [
+        "fut_trade_cal",
+        "hk_tradecal",
+        "trade_cal",
+        "us_tradecal"
+      ],
+      "action": "calendar",
+      "reason": "日历本身查自然日。其他表仅查对应日历的开市日。",
+      "evidence": "四张 trade_cal 系列表的 cal_date、is_open 和 exchange 列"
+    },
+    {
+      "id": "E02",
+      "tables": [
+        "fut_weekly_monthly",
+        "stk_week_month_adj",
+        "stk_weekly_monthly"
+      ],
+      "action": "week_month",
+      "reason": "trade_date 按已结束周或月归期，end_date 是计算截至日。",
+      "evidence": "DB-1c 核验 upd16_check.txt 第 C 节，三表 11,878 行"
+    },
+    {
+      "id": "E03",
+      "tables": [
+        "etf_share_size",
+        "margin",
+        "margin_detail"
+      ],
+      "action": "lag",
+      "reason": "下一交易日早间发布上一日数据，发布前再回退一个交易日。",
+      "evidence": "权限总表·接口总表对应接口的描述与更新时间"
+    },
+    {
+      "id": "E04",
+      "tables": [
+        "fund_share",
+        "margin_mkt_d"
+      ],
+      "action": "lag",
+      "reason": "沿用已有 T+1 校验口径，官网时刻未注明。",
+      "evidence": "7bccb0a overview.expected"
+    },
+    {
+      "id": "E05",
+      "tables": [
+        "block_trade",
+        "bond_blk",
+        "bond_blk_detail",
+        "fut_wsr",
+        "hm_detail",
+        "limit_cpt_list",
+        "limit_list_d",
+        "limit_list_ths",
+        "limit_step",
+        "report_rc",
+        "suspend_d",
+        "top_inst",
+        "top_list"
+      ],
+      "action": "event",
+      "reason": "事件可能未发生。只有对应交易日明确返回空且无成功取数时才记来源空，未发请求仍报告。",
+      "evidence": "数据库总表·入库接口各表事件定义，逐日检查点 units.state=empty"
+    },
+    {
+      "id": "E06",
+      "tables": [
+        "fut_weekly_detail",
+        "us_basic"
+      ],
+      "action": "multi",
+      "reason": "已登记原始重复键，保留多重行。其他表只接受检查点有重数证据的情形并告警。",
+      "evidence": "DB-1 catalog.SPECS 与基线检查点。DB-5 stk_managers 单个增量单位原始 1417 行中 601995.SH 在 20261031 有两条相同记录。仅采信完整合并、有摘要和匹配参数签名的增量单位。"
+    },
+    {
+      "id": "E07",
+      "tables": [
+        "index_daily"
+      ],
+      "action": "code_delay",
+      "reason": "930609.CSI 为少数次日下午发布的指数，保留旧版逐代码滞后提示。",
+      "evidence": "权限表·接口总表 index_daily 数据说明第 3 条"
+    },
+    {
+      "id": "E08",
+      "tables": [
+        "fund_share"
+      ],
+      "action": "axis",
+      "reason": "SH、SZ 每日，O 仅季末，空的 O 不能证明交易所份额缺失。",
+      "evidence": "DB-0 接口取法及合同 scope"
+    },
+    {
+      "id": "E09",
+      "tables": [
+        "ths_member"
+      ],
+      "action": "limited",
+      "reason": "空板块和成分数不符保留告警，不自动补行。",
+      "evidence": "与 ths_index.count 逐代码核对及试跑检查点"
+    },
+    {
+      "id": "E10",
+      "tables": [
+        "index_global"
+      ],
+      "action": "mixed",
+      "reason": "港美按独立日历检查，其他指数按已验证的历史市场日查丢失。不同市场不按混合总行数判骤降。",
+      "evidence": "index_global 代码、可用 hk_tradecal 和 us_tradecal 覆盖范围"
+    },
+    {
+      "id": "E11",
+      "tables": [
+        "fut_weekly_detail",
+        "stk_account"
+      ],
+      "action": "weekly",
+      "reason": "登记频率为不定期，文档说明统计周期为周，用周序号检查已有记录。",
+      "evidence": "权限总表·接口总表对应两项描述"
+    },
+    {
+      "id": "E12",
+      "tables": [
+        "adj_factor",
+        "daily",
+        "daily_basic",
+        "margin",
+        "margin_detail",
+        "stk_limit"
+      ],
+      "action": "proxy",
+      "reason": "北交所优先使用 BSE 日历，缺少时按上交所日期做提示并披露代理。",
+      "evidence": "试跑 trade_cal 仅有 SSE、SZSE，margin.exchange_id 有 BSE"
+    },
+    {
+      "id": "E13",
+      "tables": [
+        "express_vip",
+        "fina_mainbz_vip",
+        "forecast_vip"
+      ],
+      "action": "reports",
+      "reason": "存在没有披露的报告期。仅有整期明确空响应时标注来源空，缺取数证据仍报缺期。",
+      "evidence": "接口定义与对应检查点 period、type、state"
+    },
+    {
+      "id": "E14",
+      "tables": [
+        "fx_daily"
+      ],
+      "action": "proxy",
+      "reason": "外汇无独立日历，仅用美股交易日做缺口提示。",
+      "evidence": "DB-0 预算日历非独立外汇日历，库中仅有 us_tradecal 等四张交易日历"
+    },
+    {
+      "id": "E15",
+      "tables": [
+        "ci_daily",
+        "idx_factor_pro"
+      ],
+      "action": "unpublished",
+      "reason": "中信已停止披露开高低及成交量额。仅 .CI 代码且开高低和成交量同时为零时单列告警，其他非正价格仍失败。",
+      "evidence": "权限总表 ci_daily 说明。副本两表 20261207–17 共 234 个代码日逐键相同。",
+      "suffix": ".CI",
+      "fields": [
+        "open",
+        "high",
+        "low"
+      ],
+      "zero": [
+        "open",
+        "high",
+        "low",
+        "vol"
+      ]
+    },
+    {
+      "id": "E16",
+      "tables": [
+        "stk_account",
+        "fut_weekly_detail",
+        "libor",
+        "gz_index"
+      ],
+      "action": "uncertain_history",
+      "reason": "试跑仅见空窗。旧段有样本，是否已停止更新待核，不豁免缺口。",
+      "evidence": "DB-0 接口取法 notes 记载旧段估至已见末日、需复查停更。"
+    },
+    {"id":"E17","tables":["daily","index_daily","fut_daily","fut_daily_adj","fut_weekly_monthly","opt_daily","weekly","monthly","stk_weekly_monthly","stk_week_month_adj","dc_daily","fund_daily","fund_factor_pro","index_weekly","index_monthly","sw_daily","ci_daily","index_global","idx_factor_pro","fut_index_daily","sge_daily"],"action":"zero_placeholder","reason":"无成交且所有价格、成交额均为空或零。","evidence":"DB-5 试跑指数 10 行，含 395011.SZ 9 行。 同一条件仅扩展到同时有成交量、成交额、开收盘的表。"},
+    {"id":"E18","tables":["fut_daily","fut_daily_adj","fut_weekly_monthly","opt_daily"],"action":"zero_placeholder","reason":"无成交且无成交额，交易所另给昨收或结算参考价，日内开高低为零或空。收盘零而昨收正常仍告警。","evidence":"DB-3 idx_zero 期权未成交 118120 行，其中 117860 行有昨收或结算价。"},
+    {"id":"E19","tables":["moneyflow_dc","moneyflow_ind_dc"],"action":"zero_placeholder","reason":"无成交量列，收盘及变动、各资金流字段均为零或空，排名不参与。","evidence":"DB-3 verify_issues 个股 3453 行、板块 9 行。"},
+    {"id":"E20","tables":["stk_limit"],"action":"zero_placeholder","reason":"北交所首日，无昨交易基准限制，上限 99999.99 且下限为零，交易日与股票目录上市日相同。","evidence":"DB-5 920113.BJ，20261211，股票目录与限价表对照。"},
+    {"id":"E21","tables":["opt_daily"],"action":"zero_placeholder","reason":"郑商所期权仅昨收为零，其余价格均非零或空，有成交。","evidence":"DB-3 idx_zero 3374 行，均为 CZCE。"},
+    {"id":"E22","tables":["trade_cal","fut_trade_cal","hk_tradecal","us_tradecal"],"action":"calendar_start","reason":"各市场按验证首日与实际请求窗口的交集逐自然日核对，不能用当前最小日期替代首日。","evidence":"首批四张日历的 exchange、cal_date、回填窗口和行数。"},
+    {"id":"E23","tables":["moneyflow_mkt_dc","us_tbr","vix_index","broker_recommend","cn_schedule","us_pmi"],"action":"source_start","reason":"登记实取首日或首月，早于该边界的请求有空窗口。采集合同原始起点仍保留。","evidence":"首批 _log/backfill 检查点、首个非空窗口与原始分区核对。空窗数依次为 1、6、11、26、72、5。"},
+    {"id":"E24","tables":["us_tycr","us_trycr","us_tbr","us_tltr","us_trltr"],"action":"bond_calendar","reason":"美股日历剔除10月第二个周一、11月11日及逢周日次日。已取到的反例仍按开市查。","evidence":"首批 19970106 至 20261216 美股开市日对照五表。20101011 在 us_tycr、us_tbr 有行。没有查到独立债市日历。"},
+    {"id":"E25","tables":["us_bp","us_hs","us_job_offers","us_pce","us_ppi","us_rs"],"action":"period_lag","reason":"按采集月和最新可见期估计相差两个月。按月切换，不用当前文件末期自动延后。","evidence":"20261217 同批回填截至 20261216，末期均为 202610。只能估算可见期，未核实发布日期。"},
+    {"id":"E26","tables":["hibor","fx_midrate"],"action":"archived_gap","reason":"仅标注旧窗口已知空档，保留明细。空档以外的新增缺失仍然告警。","evidence":"首批 HIBOR 2005 至 2011 年 10 至 11 月无行，香港开市 293 天。中间价 1994 和 1997 年原件缺 39 天。两表行数与检查点相符。"},
+    {"id":"E27","tables":["fut_weekly_detail"],"action":"weekly_placeholder","reason":"仅指定市场主力合约收盘为零且成交量和金额均明确为零视为占位。成交正值或证据不全保留告警。","evidence":"权限总表输出字段明细第 2559 行和首批周报。726 个零收盘均为郑商所，308 行量额明确为零。"},
+    {"id":"E28","tables":["stk_account","fut_weekly_detail"],"action":"tail","reason":"分列历史缺周与连续尾缺。未查到正式停更公告，仍报末日滞后。","evidence":"末次非空请求后分别连续 8 和 13 个空窗口，末日为 20190222 和 20200424。"},
+    {"id":"E29","tables":["fx_reserves","gold_reserves","sdr_reserves"],"action":"period_lag","reason":"按次月 7 日估算出数日。","evidence":"首批 202611 的 ann_date 均为 20261207。历史公告日有成批相同值，不作精确发布承诺。"},
+    {"id":"E30","tables":["fut_trade_cal"],"action":"open_only","reason":"中金所早期仅记录开市日，仅当三家对照所当日均有记录且均休市才不要求自然日。","evidence":"首批 20060908 至 20141231 的 2020 个中金所开市日与上期、大商、郑商逐日一致。2015 年起有闭市记录。"},
+    {"id":"E31","tables":["margin_mkt_m","opt_mkt_m","cn_schedule","shibor_lpr","cn_gdp","cn_cpi","cn_ppi","cn_m","sf_month","cn_pmi","us_pmi","us_unemployment"],"action":"period_lag","reason":"按最近已结束期核查，滞后一个月或一个季度。估算只用于缺期校验。登记的月内出数日优先。","evidence":"首批各表末个完整月为 202611、季度为 2026Q3，12 月采集。日程和美国就业表当月有行不代表全月齐备。2026 年 CPI、PPI 发布日取自 cn_schedule。"}
+  ],
+  "tables": {
+    "stock_basic": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "trade_cal": {"kind": "calendar", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E01", "E22"]},
+    "stock_st": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": true, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "近十日校验"], "exceptions": []},
+    "st": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "stock_hsgt": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "namechange": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "stock_company": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "stk_managers": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "stk_rewards": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "bse_mapping": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "new_share": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "bak_basic": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "daily": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": "ts_code", "core": true, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "近十日校验", "行情照抄"], "exceptions": ["E12","E17"]},
+    "weekly": {"kind": "week", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E17"]},
+    "monthly": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E17"]},
+    "stk_weekly_monthly": {"kind": "mixed", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E02","E17"]},
+    "stk_week_month_adj": {"kind": "mixed", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E02","E17"]},
+    "adj_factor": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": "ts_code", "core": true, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "近十日校验"], "exceptions": ["E12"]},
+    "daily_basic": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": "ts_code", "core": true, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "近十日校验"], "exceptions": ["E12"]},
+    "stk_limit": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "近十日校验"], "exceptions": ["E12","E20"]},
+    "suspend_d": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "hsgt_top10": {"intersection": true, "kind": "day", "markets": ["SSE", "SZSE", "HK"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "dividend": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "fina_audit": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "disclosure_date": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "stk_shock": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "stk_high_shock": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "stk_alert": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "top10_holders": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "top10_floatholders": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "pledge_stat": {"kind": "week", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "pledge_detail": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "repurchase": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "share_float": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "block_trade": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "stk_account": {"kind": "week", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E11", "E16", "E28"], "last_verified": "20190222"},
+    "stk_holdernumber": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "stk_holdertrade": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "stk_seasoned": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "report_rc": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "cyq_perf": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "近十日校验"], "exceptions": []},
+    "cyq_chips": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "broker_recommend": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E23"], "source_start": "20200301", "period_lag": 0, "release_day": 3},
+    "margin": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": "exchange_id", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "活跃代码末日"], "exceptions": ["E03", "E12"]},
+    "margin_detail": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "近十日校验"], "exceptions": ["E03", "E12"]},
+    "margin_secs": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "margin_mkt_d": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E04"]},
+    "margin_mkt_m": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1},
+    "margin_coll": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "moneyflow": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "近十日校验"], "exceptions": []},
+    "moneyflow_ths": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "moneyflow_dc": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E19"]},
+    "moneyflow_cnt_ths": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "moneyflow_ind_ths": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "moneyflow_ind_dc": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E19"]},
+    "moneyflow_mkt_dc": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E23"], "source_start": "20230417"},
+    "top_list": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "top_inst": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "limit_list_ths": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "limit_list_d": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "limit_step": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "limit_cpt_list": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "ths_index": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "ths_daily": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "ths_member": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降", "板块成分核对"], "exceptions": ["E09"]},
+    "dc_index": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "dc_member": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "dc_daily": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E17"]},
+    "hm_list": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "hm_detail": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "ths_hot": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "dc_hot": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "etf_basic": {"kind": "snapshot", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "etf_index": {"kind": "snapshot", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "fund_daily": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "活跃代码末日"], "exceptions": ["E17"]},
+    "fund_adj": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "etf_limit": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fund_factor_pro": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E17"]},
+    "etf_share_size": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E03"]},
+    "etf_sh_cons": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "etf_sz_cons": {"kind": "day", "markets": ["SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "etf_bs_sh_detail": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "etf_bs_sz_detail": {"kind": "day", "markets": ["SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "index_basic": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "index_daily": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "活跃代码末日"], "exceptions": ["E07","E17"]},
+    "index_weekly": {"kind": "week", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E17"]},
+    "index_monthly": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E17"]},
+    "index_weight": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "index_dailybasic": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "index_classify": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "index_member_all": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "sw_daily": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "活跃代码末日"], "exceptions": ["E17"]},
+    "ci_index_member": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "ci_daily": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E15","E17"]},
+    "ci_index_weight_d": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "index_global": {"kind": "day", "markets": ["HK", "US"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E10", "E17"], "session_reference": true},
+    "idx_factor_pro": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E15","E17"]},
+    "daily_info": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "sz_daily_info": {"kind": "day", "markets": ["SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "vix_index": {"kind": "day", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E23"], "source_start": "20010117"},
+    "fund_basic": {"kind": "snapshot", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "fund_company": {"kind": "snapshot", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "fund_manager": {"kind": "snapshot", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "mkt_idx_bmk": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "fund_share": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "活跃代码末日", "份额照抄"], "exceptions": ["E04", "E08"]},
+    "fund_nav": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fund_div": {"kind": "event", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "fund_portfolio": {"kind": "quarter", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "csrc_fund_new": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "fut_basic": {"kind": "snapshot", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "fut_trade_cal": {"kind": "calendar", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E01", "E22", "E30"], "open_only": {"CFFEX": {"through":"20141231","peers":["SHFE","DCE","CZCE"]}}},
+    "fut_daily": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "活跃代码末日"], "exceptions": ["E17","E18"]},
+    "fut_daily_adj": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E17","E18"]},
+    "fut_adjfactor": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fut_weekly_monthly": {"kind": "mixed", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E02","E17","E18"]},
+    "fut_wsr": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "fut_settle": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fut_holding": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fut_index_daily": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E17"]},
+    "fut_inv_weekly": {"kind": "week", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "fut_rcpt_mat": {"kind": "month", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "fut_trade_param": {"kind": "day", "markets": ["CZCE"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fut_trade_param_cfx": {"kind": "day", "markets": ["CFFEX"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fut_trade_param_gfe": {"kind": "day", "markets": ["GFEX"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fut_trade_param_dce": {"kind": "day", "markets": ["DCE"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fut_mapping": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "fut_weekly_detail": {"kind": "week", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E06", "E11", "E16", "E27", "E28"], "last_verified": "20200424", "zero_quote": {"market":"CZCE", "price":"mc_close", "period":"week"}},
+    "ft_limit": {"kind": "day", "markets": ["CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "ts_code", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "sge_basic": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "sge_daily": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E17"]},
+    "opt_undl": {"kind": "snapshot", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "opt_basic": {"kind": "snapshot", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "opt_daily": {"kind": "day", "markets": ["SSE", "SZSE", "CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降", "活跃代码末日"], "exceptions": ["E17","E18","E21"]},
+    "opt_factor": {"kind": "day", "markets": ["SSE", "SZSE", "CFFEX", "SHFE", "DCE", "CZCE", "INE", "GFEX"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "opt_mkt_d": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "opt_mkt_m": {"kind": "month", "markets": ["SSE", "SZSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1},
+    "opt_vol_org": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "opt_oi_org": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "opt_rank_org": {"kind": "day", "markets": ["SSE", "SZSE"], "axis": "exchange", "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "repo_daily": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "bc_otcqt": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "bc_bestotcqt": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "bond_blk": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "bond_blk_detail": {"kind": "day", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E05"]},
+    "eco_cal": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": []},
+    "fx_midrate": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E26"], "archived_days": ["19940214", "19940620", "19940621", "19940622", "19940623", "19940624", "19940627", "19940628", "19940629", "19940630", "19940920", "19940921", "19940922", "19940923", "19940926", "19940927", "19940928", "19940929", "19940930", "19970704", "19970711", "19970718", "19970725", "19970801", "19970808", "19970815", "19970822", "19970829", "19970905", "19970912", "19970919", "19970926", "19971010", "19971017", "19971024", "19971205", "19971212", "19971219", "19971226"]},
+    "fx_obasic": {"kind": "snapshot", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "fx_daily": {"kind": "day", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E14"]},
+    "fx_reserves": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E29"], "period_lag": 1, "release_day": 7},
+    "gold_reserves": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E29"], "period_lag": 1, "release_day": 7},
+    "sdr_reserves": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E29"], "period_lag": 1, "release_day": 7},
+    "hk_basic": {"kind": "snapshot", "markets": ["HK"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "hk_tradecal": {"kind": "calendar", "markets": ["HK"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E01", "E22"]},
+    "us_basic": {"kind": "snapshot", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": ["E06"]},
+    "us_tradecal": {"kind": "calendar", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全"], "exceptions": ["E01", "E22"]},
+    "us_etf_basic": {"kind": "snapshot", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "快照单文件与排序", "行数骤降"], "exceptions": []},
+    "cn_schedule": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E23", "E31"], "period_lag": 1, "source_start": "20260101"},
+    "shibor": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "shibor_quote": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "shibor_lpr": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1},
+    "libor": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": ["E16"]},
+    "hibor": {"kind": "day", "markets": ["HK"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E26"], "archived_ranges": [["20051001", "20051130"],["20061001", "20061130"],["20071001", "20071130"],["20081001", "20081130"],["20091001", "20091130"],["20101001", "20101130"],["20111001", "20111130"]]},
+    "wz_index": {"kind": "day", "markets": ["SSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": []},
+    "gz_index": {"kind": "event", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围"], "exceptions": ["E16"]},
+    "cn_gdp": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1},
+    "cn_cpi": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1, "release_by_month": {"202601":9,"202602":11,"202603":9,"202604":10,"202605":11,"202606":10,"202607":9,"202608":9,"202609":9,"202610":14,"202611":9,"202612":9}},
+    "cn_ppi": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1, "release_by_month": {"202601":9,"202602":11,"202603":9,"202604":10,"202605":11,"202606":10,"202607":9,"202608":9,"202609":9,"202610":14,"202611":9,"202612":9}},
+    "cn_m": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1},
+    "sf_month": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1},
+    "cn_pmi": {"kind": "month", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1},
+    "us_tycr": {"kind": "day", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E24"], "bond_exclusions": true, "observed_open": ["20101011"]},
+    "us_trycr": {"kind": "day", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E24"], "bond_exclusions": true},
+    "us_tbr": {"kind": "day", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E23", "E24"], "source_start": "20020102", "bond_exclusions": true, "observed_open": ["20101011"]},
+    "us_tltr": {"kind": "day", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E24"], "bond_exclusions": true},
+    "us_trltr": {"kind": "day", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "交易日齐全", "行数骤降"], "exceptions": ["E24"], "bond_exclusions": true},
+    "us_pmi": {"kind": "month", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E23", "E31"], "period_lag": 1, "source_start": "20211201"},
+    "us_unemployment": {"kind": "month", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E31"], "period_lag": 1},
+    "us_rs": {"kind": "month", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E25"], "period_lag": 2},
+    "us_hs": {"kind": "month", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E25"], "period_lag": 2},
+    "us_bp": {"kind": "month", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E25"], "period_lag": 2},
+    "us_job_offers": {"kind": "month", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E25"], "period_lag": 2},
+    "us_pce": {"kind": "month", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E25"], "period_lag": 2},
+    "us_ppi": {"kind": "month", "markets": ["US"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E25"], "period_lag": 2},
+    "income_vip": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "balancesheet_vip": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "cashflow_vip": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "forecast_vip": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E13"]},
+    "express_vip": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E13"]},
+    "fina_indicator_vip": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": []},
+    "fina_mainbz_vip": {"kind": "quarter", "markets": ["SSE", "SZSE", "BSE"], "axis": null, "core": false, "rules": ["列与登记一致", "主键不重复", "跨分区主键不重复", "分区日期", "请求过但为空", "最新日期不落后", "取值范围", "期数连续"], "exceptions": ["E13"]}
+  }
+}

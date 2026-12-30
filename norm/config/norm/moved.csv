@@ -1,0 +1,151 @@
+name,old,new,say
+成交额,daily.amount,AShareEODPrices.S_DQ_AMOUNT,
+涨跌幅,daily.pct_chg,AShareEODPrices.S_DQ_PCTCHANGE,
+收盘价,daily.close,AShareEODPrices.S_DQ_CLOSE,
+开盘价,daily.open,AShareEODPrices.S_DQ_OPEN,
+最高价,daily.high,AShareEODPrices.S_DQ_HIGH,
+最低价,daily.low,AShareEODPrices.S_DQ_LOW,
+成交量,daily.vol,AShareEODPrices.S_DQ_VOLUME,
+换手率,daily_basic.turnover_rate,AShareEODDerivativeIndicator.S_DQ_TURN,
+自由流通换手率,daily_basic.turnover_rate_f,AShareEODDerivativeIndicator.S_DQ_FREETURNOVER,
+量比,daily_basic.volume_ratio,APP_AShareVolumeRatio.VOLUME_RATIO,算出来的
+涨停价,stk_limit.up_limit,AShareEODPrices.S_DQ_LIMIT,
+跌停价,stk_limit.down_limit,AShareEODPrices.S_DQ_STOPPING,
+复权因子,adj_factor.adj_factor,AShareEODPrices.S_DQ_ADJFACTOR,
+筹码平均成本,cyq_perf.weight_avg,,规范层没有，先用贴源层的
+筹码获利比例,cyq_perf.winner_rate,,规范层没有，先用贴源层的
+大宗交易成交额,block_trade.amount,AShareBlockTrade.S_BLOCK_AMOUNT,
+市盈率（近12个月）,daily_basic.pe_ttm,AShareEODDerivativeIndicator.S_VAL_PE_TTM,
+市盈率（静态）,daily_basic.pe,AShareEODDerivativeIndicator.S_VAL_PE,
+市净率,daily_basic.pb,AShareEODDerivativeIndicator.S_VAL_PB_NEW,
+市销率（近12个月）,daily_basic.ps_ttm,AShareEODDerivativeIndicator.S_VAL_PS_TTM,
+股息率（近12个月）,daily_basic.dv_ttm,APP_AShareDividendYield.DIVIDEND_YIELD_TTM,算出来的
+总市值,daily_basic.total_mv,AShareEODDerivativeIndicator.S_VAL_MV,
+流通市值,daily_basic.circ_mv,AShareEODDerivativeIndicator.S_DQ_MV,
+总股本,daily_basic.total_share,AShareEODDerivativeIndicator.TOT_SHR_TODAY,
+自由流通股本,daily_basic.free_share,AShareEODDerivativeIndicator.FREE_SHARES_TODAY,
+指数市盈率,index_dailybasic.pe_ttm,AIndexValuation.PE_TTM,
+指数市净率,index_dailybasic.pb,AIndexValuation.PB_LF,
+行业市盈率,sw_daily.pe,ASWSIndexEOD.S_VAL_PE,
+行业市净率,sw_daily.pb,ASWSIndexEOD.S_VAL_PB,
+营业收入,income_vip.revenue,AShareIncome.OPER_REV,
+归母净利润,income_vip.n_income_attr_p,AShareIncome.NET_PROFIT_EXCL_MIN_INT_INC,
+扣非净利润,fina_indicator_vip.profit_dedt,AShareFinancialIndicator.S_FA_DEDUCTEDPROFIT,
+营收同比增速,fina_indicator_vip.or_yoy,AShareFinancialIndicator.S_FA_YOY_OR,
+归母净利润同比增速,fina_indicator_vip.netprofit_yoy,AShareFinancialIndicator.S_FA_YOYNETPROFIT,
+净资产收益率,fina_indicator_vip.roe,AShareFinancialIndicator.S_FA_ROE,
+毛利率,fina_indicator_vip.grossprofit_margin,AShareFinancialIndicator.S_FA_GROSSPROFITMARGIN,
+净利率,fina_indicator_vip.netprofit_margin,AShareFinancialIndicator.S_FA_NETPROFITMARGIN,
+每股收益,income_vip.basic_eps,AShareIncome.S_FA_EPS_BASIC,
+每股净资产,fina_indicator_vip.bps,AShareFinancialIndicator.S_FA_BPS,
+资产负债率,fina_indicator_vip.debt_to_assets,AShareFinancialIndicator.S_FA_DEBTTOASSETS,
+经营现金流净额,cashflow_vip.n_cashflow_act,AShareCashFlow.NET_CASH_FLOWS_OPER_ACT,
+总资产,balancesheet_vip.total_assets,AShareBalanceSheet.TOT_ASSETS,
+商誉,balancesheet_vip.goodwill,AShareBalanceSheet.GOODWILL,
+研发费用,income_vip.rd_exp,AShareIncome.RD_EXPENSE,
+业绩预告增幅,forecast_vip.p_change_min,AShareProfitNotice.S_PROFITNOTICE_CHANGEMIN,
+券商预测每股收益,report_rc.eps,AShareEarningEst.EST_EPS_DILUTED,
+券商目标价,report_rc.max_price,AShareStockRating.S_EST_HIGHPRICE_INST,
+大盘主力净流入,moneyflow_mkt_dc.net_amount,,规范层没有，先用贴源层的
+个股主力净流入（大单）,moneyflow_dc.net_amount,,规范层没有，先用贴源层的
+个股净流入（主动买卖）,moneyflow.net_mf_amount,AShareMoneyFlow.S_MFD_INFLOW,
+大盘超大单净流入,moneyflow_mkt_dc.buy_elg_amount,,规范层没有，先用贴源层的
+行业主力净流入,moneyflow_ind_dc.net_amount,,规范层没有，先用贴源层的
+概念板块净流入,moneyflow_cnt_ths.net_amount,,规范层没有，先用贴源层的
+沪深股通十大成交股,hsgt_top10.amount,SHSCTop10ActiveStocks.TOTALTRADEVALUE,
+两融余额,margin_mkt_d.total_balance,EA_AShareMarginMarket.TOTAL_BALANCE,
+融资余额,margin_mkt_d.fin_balance,EA_AShareMarginMarket.FIN_BALANCE,
+融资买入额,margin_mkt_d.fin_buy_amt,EA_AShareMarginMarket.FIN_BUY_AMT,
+融券余额,margin_mkt_d.sec_balance,EA_AShareMarginMarket.SEC_BALANCE,
+两融余额占流通市值,margin_mkt_d.balance_ratio,EA_AShareMarginMarket.BALANCE_RATIO,
+平均维持担保比例,margin_mkt_d.maintenance_ratio,EA_AShareMarginMarket.MAINTENANCE_RATIO,
+个股融资余额,margin_detail.rzye,AShareMarginTrade.S_MARGIN_TRADINGBALANCE,
+个股融资买入额,margin_detail.rzmre,AShareMarginTrade.S_MARGIN_PURCHWITHBORROWMONEY,
+股东户数,stk_holdernumber.holder_num,AShareHolderNumber.S_HOLDER_NUM,
+股东增减持,stk_holdertrade.change_vol,AShareMjrHolderTrade.TRANSACT_QUANTITY,
+前十大股东持股比例,top10_holders.hold_ratio,AShareInsideHolder.S_HOLDER_PCT,
+质押比例,pledge_stat.pledge_ratio,ASharePledgeproportion.S_PLEDGE_RATIO,
+限售解禁股数,share_float.float_share,AShareCompRestricted.S_SHARE_LST,
+回购金额,repurchase.amount,AshareStockRepo.AMT,
+每股分红（税前）,dividend.cash_div_tax,AShareDividend.CASH_DVD_PER_SH_PRE_TAX,
+涨停股票,limit_list_d.limit_times,EA_AShareLimitList.S_DQ_AMOUNT,LIMIT_TYPE=涨停
+跌停股票,limit_list_d.pct_chg,EA_AShareLimitList.S_DQ_PCTCHANGE,LIMIT_TYPE=跌停
+涨停封单金额,limit_list_d.fd_amount,EA_AShareLimitList.SEAL_AMOUNT,LIMIT_TYPE=涨停
+连板数,limit_step.nums,EA_AShareLimitList.LIMIT_DAYS,LIMIT_TYPE=涨停
+炸板次数,limit_list_d.open_times,EA_AShareLimitList.OPEN_TIMES,LIMIT_TYPE=炸板
+涨停家数最多的板块,limit_cpt_list.up_nums,,规范层没有，先用贴源层的
+龙虎榜净买入额,top_list.net_amount,APP_AShareTopListNet.NET_AMOUNT,算出来的
+机构席位净买入额,top_inst.net_buy,APP_AShareInstitutionSeat.NET_AMOUNT,算出来的
+游资净买入额,hm_detail.net_amount,,规范层没有，先用贴源层的
+个股热度,ths_hot.hot,,规范层没有，先用贴源层的
+上证指数,index_daily.close,AIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=000001.SH
+深证成指,index_daily.close,AIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=399001.SZ
+沪深300,index_daily.close,AIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=000300.SH
+中证500,index_daily.close,AIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=000905.SH
+中证1000,index_daily.close,AIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=000852.SH
+创业板指,index_daily.close,AIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=399006.SZ
+科创50,index_daily.close,AIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=000688.SH
+沪市成交额,daily_info.amount,EA_ExchangeMarketStat.S_DQ_AMOUNT,MARKET_CODE=SH_MARKET
+深市成交额,daily_info.amount,EA_ExchangeMarketStat.S_DQ_AMOUNT,MARKET_CODE=SZ_股票
+指数成交额,index_daily.amount,AIndexEODPrices.S_DQ_AMOUNT,
+申万行业涨跌幅,sw_daily.pct_change,APP_SWIndexReturn.S_DQ_PCTCHANGE,算出来的
+申万行业成交额,sw_daily.amount,ASWSIndexEOD.S_DQ_AMOUNT,
+中信行业指数,ci_daily.close,AIndexIndustriesEODCITICS.S_DQ_CLOSE,
+概念板块指数,ths_daily.close,,规范层没有，先用贴源层的
+指数成分股权重,index_weight.weight,AIndexHS300CloseWeight.I_WEIGHT,
+中信行业成分权重,ci_index_weight_d.weight,EA_AIndexCITICSCloseWeight.I_WEIGHT,
+ETF 收盘价,fund_daily.close,ChinaClosedFundEODPrice.S_DQ_CLOSE,
+ETF 成交额,fund_daily.amount,ChinaClosedFundEODPrice.S_DQ_AMOUNT,
+ETF 份额,etf_share_size.total_share,EA_ETFShareSize.F_UNIT_TOTAL,
+ETF 规模,etf_share_size.total_size,EA_ETFShareSize.F_PRT_NETASSET,
+基金单位净值,fund_nav.unit_nav,ChinaMutualFundNAV.F_NAV_UNIT,
+基金累计净值,fund_nav.accum_nav,ChinaMutualFundNAV.F_NAV_ACCUMULATED,
+基金持仓市值,fund_portfolio.mkv,ChinaMutualFundStockPortfolio.F_PRT_STKVALUE,
+中国10年期国债收益率,eastmoney.cn_bond_10y.yield_10y,,规范层没有，先用贴源层的
+Shibor 隔夜,shibor.on,ShiborPrices.B_INFO_RATE,S_INFO_WINDCODE=SHIBORON.IR
+Shibor 1周,shibor.1w,ShiborPrices.B_INFO_RATE,S_INFO_WINDCODE=SHIBOR1W.IR
+Shibor 3个月,shibor.3m,ShiborPrices.B_INFO_RATE,S_INFO_WINDCODE=SHIBOR3M.IR
+国债逆回购 1 天,repo_daily.close,CBondEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=204001.SH
+美国10年期国债收益率,us_tycr.y10,EA_USTreasuryCurve.YIELD,CURVE_TYPE=名义收益率&TERM_NAME=10年
+美国2年期国债收益率,us_tycr.y2,EA_USTreasuryCurve.YIELD,CURVE_TYPE=名义收益率&TERM_NAME=2年
+美国10年期实际利率,us_trycr.y10,EA_USTreasuryCurve.YIELD,CURVE_TYPE=实际收益率&TERM_NAME=10年
+LPR 1年期,shibor_lpr.1y,CBondBenchmark.B_INFO_RATE,B_INFO_BENCHMARK=LPR1Y
+Hibor 隔夜,hibor.on,HiBorPrices.B_INFO_RATE,S_INFO_WINDCODE=HIBORON.IR
+GDP 同比,cn_gdp.gdp_yoy,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=CN.GDP.GDP_YOY
+CPI 同比,cn_cpi.nt_yoy,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=CN.CPI.NT_YOY
+PPI 同比,cn_ppi.ppi_yoy,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=CN.PPI.PPI_YOY
+M2 同比,cn_m.m2_yoy,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=CN.MONEY.M2_YOY
+M1 同比,cn_m.m1_yoy,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=CN.MONEY.M1_YOY
+社融增量,sf_month.inc_month,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=CN.TSF.INC_MONTH
+制造业 PMI,cn_pmi.pmi010000,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=CN.PMI.PMI010000
+外汇储备,fx_reserves.fc_res_usd,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=CN.FXR.FC_RES_USD
+财经日历（公布值）,eco_cal.value,,规范层没有，先用贴源层的
+美元兑人民币中间价,fx_midrate.mid_rate,FXRMBMidRate.CRNCY_MIDRATE,CRNCY_CODE=USD
+离岸人民币,fx_daily.bid_close,FXEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=USDCNH
+黄金现货 Au99.99,sge_daily.close,CGoldSpotEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=Au99.99.SGE
+螺纹钢主力,fut_daily.close,CCommodityFuturesEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=RB.SHF
+原油主力,fut_daily.close,CCommodityFuturesEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=SC.INE
+沪深300股指期货,fut_daily.close,CIndexFuturesEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=IF.CFE
+期货持仓量,fut_daily.oi,CCommodityFuturesEODPrices.S_DQ_OI,
+南华商品指数,fut_index_daily.close,CFutureIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=NHCI.NH
+仓单数量,fut_wsr.vol,CFuturesInstock.IN_STOCK,
+会员持买单量,fut_holding.long_hld,CCommodityFuturesPositions.FS_INFO_POSITIONSNUM,FS_INFO_TYPE=2
+认沽认购成交比,opt_mkt_d.put_call_vol_ratio,EA_ChinaOptionMarketStat.PUT_CALL_VOLUME_RATIO,
+认沽认购持仓比,opt_mkt_d.put_call_oi_ratio,EA_ChinaOptionMarketStat.PUT_CALL_OI_RATIO,
+期权成交量,opt_mkt_d.total_vol,EA_ChinaOptionMarketStat.S_DQ_VOLUME,
+期权收盘价,opt_daily.close,ChinaOptionEODPrices.S_DQ_CLOSE,
+期权 Delta,opt_factor.delta,ChinaOptionValuation.W_ANAL_DELTA,
+标普500,index_global.close,EA_GlobalIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=SPX
+纳斯达克,index_global.close,EA_GlobalIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=IXIC
+道琼斯,index_global.close,EA_GlobalIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=DJI
+恒生指数,index_global.close,HKIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=HSI.HI
+VIX 恐慌指数,vix_index.close,EA_GlobalIndexEODPrices.S_DQ_CLOSE,S_INFO_WINDCODE=VIX
+美国失业率,us_unemployment.value,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=US.EMP.UNEMPLOYMENT_RATE
+美国核心 PCE,us_pce.value,EA_MacroData.INDICATOR_VALUE,INDICATOR_CODE=US.PCE.CORE_YOY
+股票名单,stock_basic.name,AShareDescription.S_INFO_NAME,
+所属行业,index_member_all.l1_name,AShareSWNIndustriesClass.SW_IND_CODE,CUR_SIGN=1
+交易日历,trade_cal.is_open,AShareCalendar.TRADE_DAYS,
+ST 名单,stock_st.name,APP_AShareSTNow.S_INFO_NAME,算出来的
+停复牌,suspend_d.suspend_type,AShareTradingSuspension.S_DQ_SUSPENDTYPE,
+新股申购,new_share.price,AShareIPO.S_IPO_PRICE,
+财报披露日期,disclosure_date.pre_date,AShareIssuingDatePredict.S_STM_PREDICT_ISSUINGDATE,

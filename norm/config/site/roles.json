@@ -1,0 +1,28 @@
+{
+ "say": "看板里几个固定位置用哪张表哪一列。换表名只改这里，程序和网页都不写死。",
+ "stocks": {"table": "AShareDescription", "code": "S_INFO_WINDCODE", "name": "S_INFO_NAME", "py": "S_INFO_PINYIN", "gone": "S_INFO_DELISTDATE", "since": "S_INFO_LISTDATE"},
+ "trade": {"table": "stock_basic", "code": "ts_code", "name": "industry"},
+ "sector": {"table": "AShareSWNIndustriesClass", "code": "S_INFO_WINDCODE", "class": "SW_IND_CODE", "now": ["CUR_SIGN", "1"], "names": "AShareIndustriesCode", "key": "NEW_INDUSTRIESCODE", "name": "INDUSTRIESNAME"},
+ "now": {"AShareIndustriesCode": "USED"},
+ "yoy_in": "AShareFinancialIndicator",
+ "yoy": {"AShareIncome.OPER_REV": "S_FA_YOY_OR", "AShareIncome.NET_PROFIT_EXCL_MIN_INT_INC": "S_FA_YOYNETPROFIT", "AShareIncome.S_FA_EPS_BASIC": "S_FA_YOYEPS_BASIC", "AShareFinancialIndicator.S_FA_DEDUCTEDPROFIT": "S_FA_YOYNETPROFIT_DEDUCTED", "AShareCashFlow.NET_CASH_FLOWS_OPER_ACT": "S_FA_YOYOCF"},
+ "yoy_plain": "S_FA_YOY_OR",
+ "profit": "AShareIncome.NET_PROFIT_EXCL_MIN_INT_INC",
+ "lost": [["AShareIncome.S_FA_EPS_BASIC", "S_FA_YOYEPS_BASIC"], ["AShareFinancialIndicator.S_FA_DEDUCTEDPROFIT", "S_FA_YOYNETPROFIT_DEDUCTED"]],
+ "summed": ["AShareIncome", "AShareCashFlow", "AShareFinancialIndicator"],
+ "still": ["AShareFinancialIndicator.S_FA_BPS", "AShareFinancialIndicator.S_FA_DEBTTOASSETS"],
+ "rise": "AShareEODPrices.S_DQ_PCTCHANGE",
+ "sectors": "APP_SWIndexReturn.S_DQ_PCTCHANGE",
+ "index": "AIndexEODPrices.S_DQ_CLOSE",
+ "days": "AShareEODPrices",
+ "keys": [["AShareEODPrices.S_DQ_AMOUNT", "股票成交额"], ["EA_AShareMarginMarket.TOTAL_BALANCE", "两融余额"], ["moneyflow_mkt_dc.net_amount", "大盘主力净流入"], ["AShareEODDerivativeIndicator.S_VAL_PE_TTM", "市盈率中位数"], ["AShareEODDerivativeIndicator.S_VAL_PB_NEW", "市净率中位数"]],
+ "books": {
+  "index": [["AIndexDescription", "S_INFO_WINDCODE", "S_INFO_NAME"]],
+  "fund": [["ChinaMutualFundDescription", "F_INFO_WINDCODE", "F_INFO_NAME"]],
+  "fut": [["CFuturesDescription", "S_INFO_WINDCODE", "S_INFO_NAME"]],
+  "sw": [["AShareIndustriesCode", "INDUSTRIESCODE", "INDUSTRIESNAME"]],
+  "macro": [["EA_MacroIndicator", "INDICATOR_CODE", "INDICATOR_NAME"]],
+  "hk": [["hk_basic", "ts_code", "name"]],
+  "ths": [["ths_index", "ts_code", "name"]]
+ }
+}

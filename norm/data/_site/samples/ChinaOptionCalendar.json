@@ -1,0 +1,1 @@
+{"version":1,"id":"ChinaOptionCalendar","columns":["TRADE_DAYS","S_INFO_EXCHMARKET"],"rows":[["20261217","CFFEX"],["20261217","CZCE"],["20261217","DCE"],["20261217","GFEX"],["20261217","INE"],["20261217","SHFE"],["20261217","SSE"],["20261217","SZSE"],["20261216","CFFEX"],["20261216","CZCE"]],"files":["norm/ChinaOptionCalendar/ChinaOptionCalendar.parquet"],"order":"按日期从新到旧"}

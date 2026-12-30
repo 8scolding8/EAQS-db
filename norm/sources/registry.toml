@@ -1,0 +1,70 @@
+# EAQS-db 来源登记表（第二版计划第三节「tushare 为准，可替换，不可混用」）
+#
+# 自检（eaqs doctor）、测试和每次 update、backfill、ingest、failover 开头都核对本表，
+# 不合规就报错停下（故障码 E206），程序不会带着不合规的登记往下跑。
+#
+# 程序强制的规则：
+# 1. 一个数据集只有一个在用来源。tushare 的 190 张表（eaqs_db/contracts.json 里的接口）不在这里写，
+#    在用来源固定是 tushare。其他来源的数据集编号一律写成「来源.名称」；名称相同就是同一个数据集，
+#    在用的来源只能有一个。
+# 2. tushare 能取的数据不许登记别的在用来源。每个数据集写 tushare_api：tushare 里对应的接口名，没有就写「无」。
+#    写的接口在 sources/tushare/permissions.csv 里是「能取」或「能调通，0 行」（2026-12-15 实测，共 249 个），
+#    就拒绝登记。名称与 tushare 接口同名的，只能登记为备用源。
+# 3. 替代源必须写齐四项：why_not_tushare（tushare 为什么不行）、evidence（实测日期和返回原文）、
+#    decided_by（谁定的）、review_on（下次复核日期）。
+# 4. 备用源（role = "备用源"）平时不进数据目录、不对外读；只有 eaqs failover open 经人批准后才临时顶上。
+#    backs 写它备的 tushare 接口，名称与该接口相同（如 tencent.daily）。
+#
+# 字段写法：name 是英文标识符；from 是原文件里的列名（"#0" 表示第 1 列，"#sheet" 表示 xlsx 的页名）；
+# type 为 str、float、int；convert 为 date8（YYYYMMDD）、month6（YYYYMM）、quarter（如 2026Q3），只用于日期列。
+# 数值和单位不改。
+# 原文件：file.paths 写相对「导入目录」的路径（eaqs ingest <数据集> --from <导入目录>）。入库时原文件复制到
+# 数据根的 files/<来源>/<名称>/ 并记 SHA-256；以后不带 --from，就从这份留档重新入库。
+# 采集时间（每行的 _fetched_utc）：fetched = "column:<列名>" 取原文件里记的采集时间；
+# fetched = "ingest" 用这份原文件第一次入库的时间（原文件不变就一直不变）。
+#
+# 可见范围：public 进 GitHub 公开仓库；internal 只在本机和工作站；restricted 留给以后的权限分级。
+# 本表进代码仓库，只登记公开的数据集。internal、restricted 的数据集（如用户给的文件）登记在数据根里的
+# 本机登记表 registry.local.toml：写法相同，跟着数据走，不进代码仓库，程序合并两份后一起核对。
+
+version = 1
+
+[sources.tushare]
+name = "Tushare Pro"
+role = "主源"
+docs = "https://tushare.pro/document/2"
+
+[sources.eastmoney]
+name = "东方财富"
+
+[sources.user]
+name = "用户上传"
+note = "用户提供的文件，文件到哪天数据就到哪天，不向后补"
+
+# ---------------------------------------------------------------- 替代源
+
+[datasets."eastmoney.cn_bond_10y"]
+name = "中国10年期国债收益率"
+role = "替代源"
+visibility = "public"
+group = "债券专题"
+freq = "日"
+tushare_api = "yc_cb"
+why_not_tushare = "tushare 的国债收益率曲线 yc_cb 要单独付费，账号没有权限"
+evidence = "2026-12-15T08:21:51Z 实测 yc_cb，接口原话「抱歉，您没有接口(yc_cb)访问权限」（权限总表·接口总表 yc_cb 行）"
+decided_by = "P1 判定，用户 2026-12-16 确认；S0 替代源复核（2026-12-19）维持"
+review_on = "2027-06-30"
+origin = "东方财富「中美国债收益率」（akshare bond_zh_us_rate），取其中「中国国债收益率10年」一列"
+description = "中债国债 10 年期到期收益率，东方财富转载，日频，单位 %。原文件里其他列不入库（美国国债改用 tushare us_tycr）"
+note = "目前没有自动更新模块：数据到原文件的最后一天为止"
+key = ["trade_date"]
+date = "trade_date"
+fetched = "column:_fetched_utc"
+file = { paths = ["eastmoney/bond_zh_us_rate.parquet"], format = "parquet", drop_null = ["yield_10y"] }
+fields = [
+  { name = "trade_date", from = "日期", type = "str", convert = "date8", meaning = "交易日期", unit = "YYYYMMDD" },
+  { name = "yield_10y", from = "中国国债收益率10年", type = "float", meaning = "中国10年期国债到期收益率", unit = "%" },
+]
+
+# ---------------------------------------------------------------- 用户上传
+# 用户给的文件可见范围是 internal，登记在数据根的本机登记表 registry.local.toml，不写在这里。

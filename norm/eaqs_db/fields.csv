@@ -1,0 +1,2766 @@
+api,field,meaning,unit,default,source,unit_source
+stock_basic,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第2行,P2-1 T02
+stock_basic,symbol,股票代码,未注明,Y,数据库总表·输出字段明细 第3行,未注明
+stock_basic,name,股票名称,—,Y,数据库总表·输出字段明细 第4行,P2-1 T02
+stock_basic,area,地域,未注明,Y,数据库总表·输出字段明细 第5行,未注明
+stock_basic,industry,所属行业,未注明,Y,数据库总表·输出字段明细 第6行,未注明
+stock_basic,fullname,股票全称,—,N,数据库总表·输出字段明细 第7行,P2-1 T02
+stock_basic,enname,英文全称,未注明,N,数据库总表·输出字段明细 第8行,未注明
+stock_basic,cnspell,拼音缩写,未注明,Y,数据库总表·输出字段明细 第9行,未注明
+stock_basic,market,市场类型（主板/创业板/科创板/CDR）,未注明,Y,数据库总表·输出字段明细 第10行,未注明
+stock_basic,exchange,交易所代码,未注明,N,数据库总表·输出字段明细 第11行,未注明
+stock_basic,curr_type,交易货币,未注明,N,数据库总表·输出字段明细 第12行,未注明
+stock_basic,list_status,上市状态 L上市 D退市 G过会未交易 P暂停上市 UN未上市,未注明,N,数据库总表·输出字段明细 第13行,未注明
+stock_basic,list_date,上市日期,—,Y,数据库总表·输出字段明细 第14行,P2-1 T02
+stock_basic,delist_date,退市日期,—,N,数据库总表·输出字段明细 第15行,P2-1 T02
+stock_basic,is_hs,是否沪深港通标的，N否 H沪股通 S深股通,未注明,N,数据库总表·输出字段明细 第16行,未注明
+stock_basic,act_name,实控人名称,未注明,Y,数据库总表·输出字段明细 第17行,未注明
+stock_basic,act_ent_type,实控人企业性质,未注明,Y,数据库总表·输出字段明细 第18行,未注明
+trade_cal,exchange,交易所 SSE上交所 SZSE深交所,未注明,Y,数据库总表·输出字段明细 第19行,未注明
+trade_cal,cal_date,日历日期,—,Y,数据库总表·输出字段明细 第20行,P2-1 T01
+trade_cal,is_open,是否交易 0休市 1交易,未注明,Y,数据库总表·输出字段明细 第21行,未注明
+trade_cal,pretrade_date,上一个交易日,—,Y,数据库总表·输出字段明细 第22行,P2-1 T01
+stock_st,ts_code,股票代码,—,Y,数据库总表·输出字段明细 第23行,P2-1 T04
+stock_st,name,股票名称,—,Y,数据库总表·输出字段明细 第24行,P2-1 T04
+stock_st,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第25行,P2-1 T04
+stock_st,type,类型,未注明,Y,数据库总表·输出字段明细 第26行,未注明
+stock_st,type_name,类型名称,—,Y,数据库总表·输出字段明细 第27行,P2-1 T04
+st,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第28行,未注明
+st,name,股票名称,未注明,Y,数据库总表·输出字段明细 第29行,未注明
+st,pub_date,发布日期,未注明,Y,数据库总表·输出字段明细 第30行,未注明
+st,imp_date,实施日期,未注明,Y,数据库总表·输出字段明细 第31行,未注明
+st,st_type,类型,未注明,Y,数据库总表·输出字段明细 第32行,未注明
+st,st_reason,st变更原因,未注明,Y,数据库总表·输出字段明细 第33行,未注明
+st,st_explain,st变更详细原因,未注明,Y,数据库总表·输出字段明细 第34行,未注明
+stock_hsgt,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第35行,未注明
+stock_hsgt,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第36行,未注明
+stock_hsgt,type,类型,未注明,Y,数据库总表·输出字段明细 第37行,未注明
+stock_hsgt,name,股票名称,未注明,Y,数据库总表·输出字段明细 第38行,未注明
+stock_hsgt,type_name,类型名称,未注明,Y,数据库总表·输出字段明细 第39行,未注明
+namechange,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第40行,P2-1 T03
+namechange,name,证券名称,—,Y,数据库总表·输出字段明细 第41行,P2-1 T03
+namechange,start_date,开始日期,—,Y,数据库总表·输出字段明细 第42行,P2-1 T03
+namechange,end_date,结束日期,—,Y,数据库总表·输出字段明细 第43行,P2-1 T03
+namechange,ann_date,公告日期,—,Y,数据库总表·输出字段明细 第44行,P2-1 T03
+namechange,change_reason,变更原因,未注明,Y,数据库总表·输出字段明细 第45行,未注明
+stock_company,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第48行,未注明
+stock_company,exchange,交易所代码,未注明,Y,数据库总表·输出字段明细 第51行,未注明
+stock_company,com_name,公司全称,未注明,Y,数据库总表·输出字段明细 第49行,未注明
+stock_company,com_id,统一社会信用代码,未注明,Y,数据库总表·输出字段明细 第50行,未注明
+stock_company,chairman,法人代表,未注明,Y,数据库总表·输出字段明细 第52行,未注明
+stock_company,manager,总经理,未注明,Y,数据库总表·输出字段明细 第53行,未注明
+stock_company,secretary,董秘,未注明,Y,数据库总表·输出字段明细 第54行,未注明
+stock_company,reg_capital,注册资本(万元),万元,Y,数据库总表·输出字段明细 第55行,数据库总表·输出字段明细 第55行
+stock_company,setup_date,注册日期,未注明,Y,数据库总表·输出字段明细 第56行,未注明
+stock_company,province,所在省份,未注明,Y,数据库总表·输出字段明细 第57行,未注明
+stock_company,city,所在城市,未注明,Y,数据库总表·输出字段明细 第58行,未注明
+stock_company,introduction,公司介绍,未注明,N,数据库总表·输出字段明细 第59行,未注明
+stock_company,website,公司主页,未注明,Y,数据库总表·输出字段明细 第60行,未注明
+stock_company,email,电子邮件,未注明,Y,数据库总表·输出字段明细 第61行,未注明
+stock_company,office,办公室,未注明,N,数据库总表·输出字段明细 第62行,未注明
+stock_company,employees,员工人数,未注明,Y,数据库总表·输出字段明细 第63行,未注明
+stock_company,main_business,主要业务及产品,未注明,N,数据库总表·输出字段明细 第64行,未注明
+stock_company,business_scope,经营范围,未注明,N,数据库总表·输出字段明细 第65行,未注明
+stk_managers,ts_code,TS股票代码,未注明,Y,数据库总表·输出字段明细 第66行,未注明
+stk_managers,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第67行,未注明
+stk_managers,name,姓名,未注明,Y,数据库总表·输出字段明细 第68行,未注明
+stk_managers,gender,性别,未注明,Y,数据库总表·输出字段明细 第69行,未注明
+stk_managers,lev,岗位类别,未注明,Y,数据库总表·输出字段明细 第70行,未注明
+stk_managers,title,岗位,未注明,Y,数据库总表·输出字段明细 第71行,未注明
+stk_managers,edu,学历,未注明,Y,数据库总表·输出字段明细 第72行,未注明
+stk_managers,national,国籍,未注明,Y,数据库总表·输出字段明细 第73行,未注明
+stk_managers,birthday,出生年月,未注明,Y,数据库总表·输出字段明细 第74行,未注明
+stk_managers,begin_date,上任日期,未注明,Y,数据库总表·输出字段明细 第75行,未注明
+stk_managers,end_date,离任日期,未注明,Y,数据库总表·输出字段明细 第76行,未注明
+stk_managers,resume,个人简历,未注明,N,数据库总表·输出字段明细 第77行,未注明
+stk_rewards,ts_code,TS股票代码,未注明,Y,数据库总表·输出字段明细 第78行,未注明
+stk_rewards,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第79行,未注明
+stk_rewards,end_date,截止日期,未注明,Y,数据库总表·输出字段明细 第80行,未注明
+stk_rewards,name,姓名,未注明,Y,数据库总表·输出字段明细 第81行,未注明
+stk_rewards,title,职务,未注明,Y,数据库总表·输出字段明细 第82行,未注明
+stk_rewards,reward,报酬（元）,元,Y,数据库总表·输出字段明细 第83行,数据库总表·输出字段明细 第83行
+stk_rewards,hold_vol,持股数（股）,股,Y,数据库总表·输出字段明细 第84行,数据库总表·输出字段明细 第84行
+bse_mapping,name,股票名称,未注明,Y,数据库总表·输出字段明细 第85行,未注明
+bse_mapping,o_code,原代码,未注明,Y,数据库总表·输出字段明细 第86行,未注明
+bse_mapping,n_code,新代码,未注明,Y,数据库总表·输出字段明细 第87行,未注明
+bse_mapping,list_date,上市日期,未注明,Y,数据库总表·输出字段明细 第88行,未注明
+new_share,ts_code,TS股票代码,未注明,Y,数据库总表·输出字段明细 第89行,未注明
+new_share,sub_code,申购代码,未注明,Y,数据库总表·输出字段明细 第90行,未注明
+new_share,name,名称,未注明,Y,数据库总表·输出字段明细 第91行,未注明
+new_share,ipo_date,上网发行日期,未注明,Y,数据库总表·输出字段明细 第92行,未注明
+new_share,issue_date,上市日期,未注明,Y,数据库总表·输出字段明细 第93行,未注明
+new_share,amount,发行总量（万股）,万股,Y,数据库总表·输出字段明细 第94行,数据库总表·输出字段明细 第94行
+new_share,market_amount,上网发行总量（万股）,万股,Y,数据库总表·输出字段明细 第95行,数据库总表·输出字段明细 第95行
+new_share,price,发行价格,未注明,Y,数据库总表·输出字段明细 第96行,未注明
+new_share,pe,市盈率,未注明,Y,数据库总表·输出字段明细 第97行,未注明
+new_share,limit_amount,个人申购上限（万股）,万股,Y,数据库总表·输出字段明细 第98行,数据库总表·输出字段明细 第98行
+new_share,funds,募集资金（亿元）,亿元,Y,数据库总表·输出字段明细 第99行,数据库总表·输出字段明细 第99行
+new_share,ballot,中签率,未注明,Y,数据库总表·输出字段明细 第100行,未注明
+bak_basic,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第101行,未注明
+bak_basic,ts_code,TS股票代码,未注明,Y,数据库总表·输出字段明细 第102行,未注明
+bak_basic,name,股票名称,未注明,Y,数据库总表·输出字段明细 第103行,未注明
+bak_basic,industry,行业,未注明,Y,数据库总表·输出字段明细 第104行,未注明
+bak_basic,area,地域,未注明,Y,数据库总表·输出字段明细 第105行,未注明
+bak_basic,pe,市盈率（动）,未注明,Y,数据库总表·输出字段明细 第106行,未注明
+bak_basic,float_share,流通股本（亿）,亿,Y,数据库总表·输出字段明细 第107行,数据库总表·输出字段明细 第107行
+bak_basic,total_share,总股本（亿）,亿,Y,数据库总表·输出字段明细 第108行,数据库总表·输出字段明细 第108行
+bak_basic,total_assets,总资产（亿）,亿,Y,数据库总表·输出字段明细 第109行,数据库总表·输出字段明细 第109行
+bak_basic,liquid_assets,流动资产（亿）,亿,Y,数据库总表·输出字段明细 第110行,数据库总表·输出字段明细 第110行
+bak_basic,fixed_assets,固定资产（亿）,亿,Y,数据库总表·输出字段明细 第111行,数据库总表·输出字段明细 第111行
+bak_basic,reserved,公积金,未注明,Y,数据库总表·输出字段明细 第112行,未注明
+bak_basic,reserved_pershare,每股公积金,未注明,Y,数据库总表·输出字段明细 第113行,未注明
+bak_basic,eps,每股收益,未注明,Y,数据库总表·输出字段明细 第114行,未注明
+bak_basic,bvps,每股净资产,未注明,Y,数据库总表·输出字段明细 第115行,未注明
+bak_basic,pb,市净率,未注明,Y,数据库总表·输出字段明细 第116行,未注明
+bak_basic,list_date,上市日期,未注明,Y,数据库总表·输出字段明细 第117行,未注明
+bak_basic,undp,未分配利润,未注明,Y,数据库总表·输出字段明细 第118行,未注明
+bak_basic,per_undp,每股未分配利润,未注明,Y,数据库总表·输出字段明细 第119行,未注明
+bak_basic,rev_yoy,收入同比（%）,%,Y,数据库总表·输出字段明细 第120行,数据库总表·输出字段明细 第120行
+bak_basic,profit_yoy,利润同比（%）,%,Y,数据库总表·输出字段明细 第121行,数据库总表·输出字段明细 第121行
+bak_basic,gpr,毛利率（%）,%,Y,数据库总表·输出字段明细 第122行,数据库总表·输出字段明细 第122行
+bak_basic,npr,净利润率（%）,%,Y,数据库总表·输出字段明细 第123行,数据库总表·输出字段明细 第123行
+bak_basic,holder_num,股东人数,未注明,Y,数据库总表·输出字段明细 第124行,未注明
+daily,ts_code,股票代码,—,Y,数据库总表·输出字段明细 第125行,P2-1 T05
+daily,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第126行,P2-1 T05
+daily,open,开盘价,元,Y,数据库总表·输出字段明细 第127行,P2-1 T05
+daily,high,最高价,元,Y,数据库总表·输出字段明细 第128行,P2-1 T05
+daily,low,最低价,元,Y,数据库总表·输出字段明细 第129行,P2-1 T05
+daily,close,收盘价,元,Y,数据库总表·输出字段明细 第130行,P2-1 T05
+daily,pre_close,昨收价【除权价】,元,Y,数据库总表·输出字段明细 第131行,P2-1 T05
+daily,change,涨跌额,元,Y,数据库总表·输出字段明细 第132行,P2-1 T05
+daily,pct_chg,涨跌幅（%） 【基于除权后的昨收计算的涨跌幅：（今收-除权昨收）/除权昨收 】,%,Y,数据库总表·输出字段明细 第133行,P2-1 T05
+daily,vol,成交量 （手，不包含盘后的成交量）,手,Y,数据库总表·输出字段明细 第134行,P2-1 T05
+daily,amount,成交额 （千元，不包含盘后成交额）,千元,Y,数据库总表·输出字段明细 第135行,P2-1 T05
+daily,ah_vol,盘后成交量 （手）,手,N,数据库总表·输出字段明细 第136行,数据库总表·输出字段明细 第136行
+daily,ah_amount,盘后成交额 （千元）,千元,N,数据库总表·输出字段明细 第137行,数据库总表·输出字段明细 第137行
+weekly,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第138行,未注明
+weekly,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第139行,未注明
+weekly,close,周收盘价,未注明,Y,数据库总表·输出字段明细 第140行,未注明
+weekly,open,周开盘价,未注明,Y,数据库总表·输出字段明细 第141行,未注明
+weekly,high,周最高价,未注明,Y,数据库总表·输出字段明细 第142行,未注明
+weekly,low,周最低价,未注明,Y,数据库总表·输出字段明细 第143行,未注明
+weekly,pre_close,上一周收盘价,未注明,Y,数据库总表·输出字段明细 第144行,未注明
+weekly,change,周涨跌额,未注明,Y,数据库总表·输出字段明细 第145行,未注明
+weekly,pct_chg,周涨跌 （未复权，未 100，如果是复权请用 通用行情接口 ，如需%单位请 100 ）,未注明,Y,数据库总表·输出字段明细 第146行,未注明
+weekly,vol,周成交量,未注明,Y,数据库总表·输出字段明细 第147行,未注明
+weekly,amount,周成交额,未注明,Y,数据库总表·输出字段明细 第148行,未注明
+monthly,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第149行,未注明
+monthly,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第150行,未注明
+monthly,close,月收盘价,未注明,Y,数据库总表·输出字段明细 第151行,未注明
+monthly,open,月开盘价,未注明,Y,数据库总表·输出字段明细 第152行,未注明
+monthly,high,月最高价,未注明,Y,数据库总表·输出字段明细 第153行,未注明
+monthly,low,月最低价,未注明,Y,数据库总表·输出字段明细 第154行,未注明
+monthly,pre_close,上月收盘价,未注明,Y,数据库总表·输出字段明细 第155行,未注明
+monthly,change,月涨跌额,未注明,Y,数据库总表·输出字段明细 第156行,未注明
+monthly,pct_chg,月涨跌幅 （未复权，如果是复权请用 通用行情接口 ）,未注明,Y,数据库总表·输出字段明细 第157行,未注明
+monthly,vol,月成交量,未注明,Y,数据库总表·输出字段明细 第158行,未注明
+monthly,amount,月成交额,未注明,Y,数据库总表·输出字段明细 第159行,未注明
+stk_weekly_monthly,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第160行,未注明
+stk_weekly_monthly,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第161行,未注明
+stk_weekly_monthly,end_date,计算截至日期,未注明,Y,数据库总表·输出字段明细 第162行,未注明
+stk_weekly_monthly,freq,"频率(周week,月month)",未注明,Y,数据库总表·输出字段明细 第163行,未注明
+stk_weekly_monthly,open,(周/月)开盘价,未注明,Y,数据库总表·输出字段明细 第164行,未注明
+stk_weekly_monthly,high,(周/月)最高价,未注明,Y,数据库总表·输出字段明细 第165行,未注明
+stk_weekly_monthly,low,(周/月)最低价,未注明,Y,数据库总表·输出字段明细 第166行,未注明
+stk_weekly_monthly,close,(周/月)收盘价,未注明,Y,数据库总表·输出字段明细 第167行,未注明
+stk_weekly_monthly,pre_close,上一(周/月)收盘价,未注明,Y,数据库总表·输出字段明细 第168行,未注明
+stk_weekly_monthly,vol,(周/月)成交量,未注明,Y,数据库总表·输出字段明细 第169行,未注明
+stk_weekly_monthly,amount,(周/月)成交额,未注明,Y,数据库总表·输出字段明细 第170行,未注明
+stk_weekly_monthly,change,(周/月)涨跌额,未注明,Y,数据库总表·输出字段明细 第171行,未注明
+stk_weekly_monthly,pct_chg,"(周/月)涨跌幅(未复权,如果是复权请用 通用行情接口)",未注明,Y,数据库总表·输出字段明细 第172行,未注明
+stk_week_month_adj,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第173行,未注明
+stk_week_month_adj,trade_date,交易日期（每周五或者月末日期）,未注明,Y,数据库总表·输出字段明细 第174行,未注明
+stk_week_month_adj,end_date,计算截至日期,未注明,Y,数据库总表·输出字段明细 第175行,未注明
+stk_week_month_adj,freq,"频率(周week,月month)",未注明,Y,数据库总表·输出字段明细 第176行,未注明
+stk_week_month_adj,open,(周/月)开盘价,未注明,Y,数据库总表·输出字段明细 第177行,未注明
+stk_week_month_adj,high,(周/月)最高价,未注明,Y,数据库总表·输出字段明细 第178行,未注明
+stk_week_month_adj,low,(周/月)最低价,未注明,Y,数据库总表·输出字段明细 第179行,未注明
+stk_week_month_adj,close,(周/月)收盘价,未注明,Y,数据库总表·输出字段明细 第180行,未注明
+stk_week_month_adj,pre_close,上一(周/月)收盘价【除权价，前复权】,未注明,Y,数据库总表·输出字段明细 第181行,未注明
+stk_week_month_adj,open_qfq,前复权(周/月)开盘价,未注明,Y,数据库总表·输出字段明细 第182行,未注明
+stk_week_month_adj,high_qfq,前复权(周/月)最高价,未注明,Y,数据库总表·输出字段明细 第183行,未注明
+stk_week_month_adj,low_qfq,前复权(周/月)最低价,未注明,Y,数据库总表·输出字段明细 第184行,未注明
+stk_week_month_adj,close_qfq,前复权(周/月)收盘价,未注明,Y,数据库总表·输出字段明细 第185行,未注明
+stk_week_month_adj,open_hfq,后复权(周/月)开盘价,未注明,Y,数据库总表·输出字段明细 第186行,未注明
+stk_week_month_adj,high_hfq,后复权(周/月)最高价,未注明,Y,数据库总表·输出字段明细 第187行,未注明
+stk_week_month_adj,low_hfq,后复权(周/月)最低价,未注明,Y,数据库总表·输出字段明细 第188行,未注明
+stk_week_month_adj,close_hfq,后复权(周/月)收盘价,未注明,Y,数据库总表·输出字段明细 第189行,未注明
+stk_week_month_adj,vol,(周/月)成交量,未注明,Y,数据库总表·输出字段明细 第190行,未注明
+stk_week_month_adj,amount,(周/月)成交额,未注明,Y,数据库总表·输出字段明细 第191行,未注明
+stk_week_month_adj,change,(周/月)涨跌额,未注明,Y,数据库总表·输出字段明细 第192行,未注明
+stk_week_month_adj,pct_chg,(周/月)涨跌幅 【基于除权后的昨收计算的涨跌幅：（今收-除权昨收）/除权昨收 】,未注明,Y,数据库总表·输出字段明细 第193行,未注明
+adj_factor,ts_code,股票代码,—,Y,数据库总表·输出字段明细 第194行,P2-1 T06
+adj_factor,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第195行,P2-1 T06
+adj_factor,adj_factor,复权因子,倍数,Y,数据库总表·输出字段明细 第196行,P2-1 T06
+daily_basic,ts_code,TS股票代码,—,Y,数据库总表·输出字段明细 第197行,P2-1 T08
+daily_basic,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第198行,P2-1 T08
+daily_basic,close,当日收盘价,元,Y,数据库总表·输出字段明细 第199行,P2-1 T08
+daily_basic,turnover_rate,换手率（%） (成交量/无限售流通股数),%,Y,数据库总表·输出字段明细 第200行,P2-1 T08
+daily_basic,turnover_rate_f,换手率（%）（自由流通股）(成交量/自由流通股数),%,Y,数据库总表·输出字段明细 第201行,P2-1 T08
+daily_basic,volume_ratio,量比 VOL/MA,未注明,Y,数据库总表·输出字段明细 第202行,未注明
+daily_basic,pe,市盈率（总市值/净利润， 亏损的PE为空）,倍,Y,数据库总表·输出字段明细 第203行,P2-1 T08
+daily_basic,pe_ttm,市盈率（ 总市值/净利润TTM，亏损的PE为空）,倍,Y,数据库总表·输出字段明细 第204行,P2-1 T08
+daily_basic,pb,市净率（总市值/(净资产-其他权益工具)）,倍,Y,数据库总表·输出字段明细 第205行,P2-1 T08
+daily_basic,ps,市销率 (总市值/营业收入(最新年报)),倍,Y,数据库总表·输出字段明细 第206行,P2-1 T08
+daily_basic,ps_ttm,市销率（TTM）(总市值/营业收入TTM),倍,Y,数据库总表·输出字段明细 第207行,P2-1 T08
+daily_basic,dv_ratio,股息率 （%），除息日发生在去年期间的派现,%,Y,数据库总表·输出字段明细 第208行,P2-1 T08
+daily_basic,dv_ttm,股息率（TTM）（%），除息日在近12个月且分红报告期在12个月以内的派现,%,Y,数据库总表·输出字段明细 第209行,P2-1 T08
+daily_basic,total_share,总股本 （万股）,万股,Y,数据库总表·输出字段明细 第210行,P2-1 T08
+daily_basic,float_share,流通股本 （万股）,万股,Y,数据库总表·输出字段明细 第211行,P2-1 T08
+daily_basic,free_share,自由流通股本 （万股）,万股,Y,数据库总表·输出字段明细 第212行,P2-1 T08
+daily_basic,total_mv,总市值 （万元）,万元,Y,数据库总表·输出字段明细 第213行,P2-1 T08
+daily_basic,circ_mv,流通市值（万元）,万元,Y,数据库总表·输出字段明细 第214行,P2-1 T08
+daily_basic,limit_status,收盘涨跌状态：0-平盘，1-上涨(不含涨停)，2-涨停(不含一字涨停)，3-一字涨停，4-下跌(不含跌停)，5-跌停(不含一字跌停)，6-一字跌停,未注明,N,数据库总表·输出字段明细 第215行,未注明
+stk_limit,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第216行,P2-1 T09
+stk_limit,ts_code,TS股票代码,—,Y,数据库总表·输出字段明细 第217行,P2-1 T09
+stk_limit,pre_close,昨日收盘价,元,N,数据库总表·输出字段明细 第218行,P2-1 T09
+stk_limit,up_limit,涨停价,元,Y,数据库总表·输出字段明细 第219行,P2-1 T09
+stk_limit,down_limit,跌停价,元,Y,数据库总表·输出字段明细 第220行,P2-1 T09
+stk_limit,asset_type,类型 STK,未注明,N,数据库总表·输出字段明细 第221行,未注明
+stk_limit,exchange,交易所：SSE/SZSE/BSE,未注明,N,数据库总表·输出字段明细 第222行,未注明
+suspend_d,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第223行,P2-1 T07
+suspend_d,trade_date,停复牌日期（覆盖从停牌到覆盖期间的连续日期）,—,Y,数据库总表·输出字段明细 第224行,P2-1 T07
+suspend_d,suspend_timing,日内停牌时间段（日内停牌才有值，否则为空值）,未注明,Y,数据库总表·输出字段明细 第225行,未注明
+suspend_d,suspend_type,停复牌类型：S-停牌，R-复牌,未注明,Y,数据库总表·输出字段明细 第226行,未注明
+hsgt_top10,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第227行,未注明
+hsgt_top10,name,股票名称,未注明,Y,数据库总表·输出字段明细 第228行,未注明
+hsgt_top10,close,收盘价,未注明,Y,数据库总表·输出字段明细 第229行,未注明
+hsgt_top10,change,涨跌额,未注明,Y,数据库总表·输出字段明细 第230行,未注明
+hsgt_top10,rank,资金排名,未注明,Y,数据库总表·输出字段明细 第231行,未注明
+hsgt_top10,market_type,市场类型（1：沪市 3：深市）,未注明,Y,数据库总表·输出字段明细 第232行,未注明
+hsgt_top10,amount,成交金额（元）,元,Y,数据库总表·输出字段明细 第233行,数据库总表·输出字段明细 第233行
+hsgt_top10,net_amount,净成交金额（元）,元,Y,数据库总表·输出字段明细 第234行,数据库总表·输出字段明细 第234行
+hsgt_top10,buy,买入金额（元）,元,Y,数据库总表·输出字段明细 第235行,数据库总表·输出字段明细 第235行
+hsgt_top10,sell,卖出金额（元）,元,Y,数据库总表·输出字段明细 第236行,数据库总表·输出字段明细 第236行
+dividend,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第237行,P2-1 T10
+dividend,end_date,分红年度,—,Y,数据库总表·输出字段明细 第238行,P2-1 T10
+dividend,ann_date,公告日(预案，决案),—,Y,数据库总表·输出字段明细 第239行,P2-1 T10
+dividend,div_proc,实施进度,未注明,Y,数据库总表·输出字段明细 第240行,未注明
+dividend,stk_div,每股送转,股/股,Y,数据库总表·输出字段明细 第241行,P2-1 T10
+dividend,stk_bo_rate,每股送股比例（股）,股,Y,数据库总表·输出字段明细 第242行,数据库总表·输出字段明细 第242行
+dividend,stk_co_rate,每股转增比例（股）,股,Y,数据库总表·输出字段明细 第243行,数据库总表·输出字段明细 第243行
+dividend,cash_div,每股分红（税后）（元）,元/股（税后）,Y,数据库总表·输出字段明细 第244行,P2-1 T10
+dividend,cash_div_tax,每股分红（税前）（元）,元/股（税前）,Y,数据库总表·输出字段明细 第245行,P2-1 T10
+dividend,record_date,股权登记日,—,Y,数据库总表·输出字段明细 第246行,P2-1 T10
+dividend,ex_date,除权除息日,—,Y,数据库总表·输出字段明细 第247行,P2-1 T10
+dividend,pay_date,派息日,—,Y,数据库总表·输出字段明细 第248行,P2-1 T10
+dividend,div_listdate,红股上市日,—,Y,数据库总表·输出字段明细 第249行,P2-1 T10
+dividend,imp_ann_date,实施公告日,—,Y,数据库总表·输出字段明细 第250行,P2-1 T10
+dividend,base_date,基准日,—,N,数据库总表·输出字段明细 第251行,P2-1 T10
+dividend,base_share,基准股本（万）,万股,N,数据库总表·输出字段明细 第252行,P2-1 T10
+fina_audit,ts_code,TS股票代码,未注明,未注明,数据库总表·输出字段明细 第253行,未注明
+fina_audit,ann_date,公告日期,未注明,未注明,数据库总表·输出字段明细 第254行,未注明
+fina_audit,end_date,报告期,未注明,未注明,数据库总表·输出字段明细 第255行,未注明
+fina_audit,audit_result,审计结果,未注明,未注明,数据库总表·输出字段明细 第256行,未注明
+fina_audit,audit_fees,审计总费用（元）,元,未注明,数据库总表·输出字段明细 第257行,数据库总表·输出字段明细 第257行
+fina_audit,audit_agency,会计事务所,未注明,未注明,数据库总表·输出字段明细 第258行,未注明
+fina_audit,audit_sign,签字会计师,未注明,未注明,数据库总表·输出字段明细 第259行,未注明
+disclosure_date,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第260行,未注明
+disclosure_date,ann_date,最新披露公告日,未注明,Y,数据库总表·输出字段明细 第261行,未注明
+disclosure_date,end_date,报告期,未注明,Y,数据库总表·输出字段明细 第262行,未注明
+disclosure_date,pre_date,预计披露日期,未注明,Y,数据库总表·输出字段明细 第263行,未注明
+disclosure_date,actual_date,实际披露日期,未注明,Y,数据库总表·输出字段明细 第264行,未注明
+disclosure_date,modify_date,披露日期修正记录,未注明,N,数据库总表·输出字段明细 第265行,未注明
+stk_shock,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第266行,未注明
+stk_shock,trade_date,公告日期,未注明,Y,数据库总表·输出字段明细 第267行,未注明
+stk_shock,name,股票名称,未注明,Y,数据库总表·输出字段明细 第268行,未注明
+stk_shock,trade_market,交易所,未注明,Y,数据库总表·输出字段明细 第269行,未注明
+stk_shock,reason,异常说明,未注明,Y,数据库总表·输出字段明细 第270行,未注明
+stk_shock,period,异常期间,未注明,Y,数据库总表·输出字段明细 第271行,未注明
+stk_high_shock,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第272行,未注明
+stk_high_shock,trade_date,公告日期,未注明,Y,数据库总表·输出字段明细 第273行,未注明
+stk_high_shock,name,股票名称,未注明,Y,数据库总表·输出字段明细 第274行,未注明
+stk_high_shock,trade_market,交易所,未注明,Y,数据库总表·输出字段明细 第275行,未注明
+stk_high_shock,reason,异常说明,未注明,Y,数据库总表·输出字段明细 第276行,未注明
+stk_high_shock,period,异常期间,未注明,Y,数据库总表·输出字段明细 第277行,未注明
+stk_alert,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第278行,未注明
+stk_alert,name,股票名称,未注明,Y,数据库总表·输出字段明细 第279行,未注明
+stk_alert,start_date,交易所重点提示起始日期,未注明,Y,数据库总表·输出字段明细 第280行,未注明
+stk_alert,end_date,交易所重点提示参考截至日期,未注明,Y,数据库总表·输出字段明细 第281行,未注明
+stk_alert,type,提示类型,未注明,Y,数据库总表·输出字段明细 第282行,未注明
+top10_holders,ts_code,TS股票代码,未注明,未注明,数据库总表·输出字段明细 第283行,未注明
+top10_holders,ann_date,公告日期,未注明,未注明,数据库总表·输出字段明细 第284行,未注明
+top10_holders,end_date,报告期,未注明,未注明,数据库总表·输出字段明细 第285行,未注明
+top10_holders,holder_name,股东名称,未注明,未注明,数据库总表·输出字段明细 第286行,未注明
+top10_holders,hold_amount,持有数量（股）,股,未注明,数据库总表·输出字段明细 第287行,数据库总表·输出字段明细 第287行
+top10_holders,hold_ratio,占总股本比例(%),%,未注明,数据库总表·输出字段明细 第288行,数据库总表·输出字段明细 第288行
+top10_holders,hold_float_ratio,占流通股本比例(%),%,未注明,数据库总表·输出字段明细 第289行,数据库总表·输出字段明细 第289行
+top10_holders,hold_change,持股变动,未注明,未注明,数据库总表·输出字段明细 第290行,未注明
+top10_holders,holder_type,股东类型,未注明,未注明,数据库总表·输出字段明细 第291行,未注明
+top10_floatholders,ts_code,TS股票代码,未注明,未注明,数据库总表·输出字段明细 第292行,未注明
+top10_floatholders,ann_date,公告日期,未注明,未注明,数据库总表·输出字段明细 第293行,未注明
+top10_floatholders,end_date,报告期,未注明,未注明,数据库总表·输出字段明细 第294行,未注明
+top10_floatholders,holder_name,股东名称,未注明,未注明,数据库总表·输出字段明细 第295行,未注明
+top10_floatholders,hold_amount,持有数量（股）,股,未注明,数据库总表·输出字段明细 第296行,数据库总表·输出字段明细 第296行
+top10_floatholders,hold_ratio,占总股本比例(%),%,未注明,数据库总表·输出字段明细 第297行,数据库总表·输出字段明细 第297行
+top10_floatholders,hold_float_ratio,占流通股本比例(%),%,未注明,数据库总表·输出字段明细 第298行,数据库总表·输出字段明细 第298行
+top10_floatholders,hold_change,持股变动（0表示不变，空值表示 新进）,未注明,未注明,数据库总表·输出字段明细 第299行,未注明
+top10_floatholders,holder_type,股东类型,未注明,未注明,数据库总表·输出字段明细 第300行,未注明
+pledge_stat,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第301行,未注明
+pledge_stat,end_date,截止日期,未注明,Y,数据库总表·输出字段明细 第302行,未注明
+pledge_stat,pledge_count,质押次数,未注明,Y,数据库总表·输出字段明细 第303行,未注明
+pledge_stat,unrest_pledge,无限售股质押数量（万）,万,Y,数据库总表·输出字段明细 第304行,数据库总表·输出字段明细 第304行
+pledge_stat,rest_pledge,限售股份质押数量（万）,万,Y,数据库总表·输出字段明细 第305行,数据库总表·输出字段明细 第305行
+pledge_stat,total_share,总股本（万股）,万股,Y,数据库总表·输出字段明细 第306行,数据库总表·输出字段明细 第306行
+pledge_stat,pledge_ratio,质押比例（%）,%,Y,数据库总表·输出字段明细 第307行,数据库总表·输出字段明细 第307行
+pledge_detail,ts_code,TS股票代码,未注明,Y,数据库总表·输出字段明细 第308行,未注明
+pledge_detail,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第309行,未注明
+pledge_detail,holder_name,股东名称,未注明,Y,数据库总表·输出字段明细 第310行,未注明
+pledge_detail,pledge_amount,质押数量（万股）,万股,Y,数据库总表·输出字段明细 第311行,数据库总表·输出字段明细 第311行
+pledge_detail,start_date,质押开始日期,未注明,Y,数据库总表·输出字段明细 第312行,未注明
+pledge_detail,end_date,质押结束日期,未注明,Y,数据库总表·输出字段明细 第313行,未注明
+pledge_detail,is_release,是否已解押,未注明,Y,数据库总表·输出字段明细 第314行,未注明
+pledge_detail,release_date,解押日期,未注明,Y,数据库总表·输出字段明细 第315行,未注明
+pledge_detail,pledgor,质押方,未注明,Y,数据库总表·输出字段明细 第316行,未注明
+pledge_detail,holding_amount,持股总数（万股）,万股,Y,数据库总表·输出字段明细 第317行,数据库总表·输出字段明细 第317行
+pledge_detail,pledged_amount,质押总数（万股）,万股,Y,数据库总表·输出字段明细 第318行,数据库总表·输出字段明细 第318行
+pledge_detail,p_total_ratio,本次质押占总股本比例,未注明,Y,数据库总表·输出字段明细 第319行,未注明
+pledge_detail,h_total_ratio,持股总数占总股本比例,未注明,Y,数据库总表·输出字段明细 第320行,未注明
+pledge_detail,is_buyback,是否回购（0否 1是）,未注明,Y,数据库总表·输出字段明细 第321行,未注明
+repurchase,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第322行,未注明
+repurchase,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第323行,未注明
+repurchase,end_date,截止日期,未注明,Y,数据库总表·输出字段明细 第324行,未注明
+repurchase,proc,进度,未注明,Y,数据库总表·输出字段明细 第325行,未注明
+repurchase,exp_date,过期日期,未注明,Y,数据库总表·输出字段明细 第326行,未注明
+repurchase,vol,回购数量,未注明,Y,数据库总表·输出字段明细 第327行,未注明
+repurchase,amount,回购金额,未注明,Y,数据库总表·输出字段明细 第328行,未注明
+repurchase,high_limit,回购最高价,未注明,Y,数据库总表·输出字段明细 第329行,未注明
+repurchase,low_limit,回购最低价,未注明,Y,数据库总表·输出字段明细 第330行,未注明
+share_float,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第331行,未注明
+share_float,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第332行,未注明
+share_float,float_date,解禁日期,未注明,Y,数据库总表·输出字段明细 第333行,未注明
+share_float,float_share,流通股份(股),股,Y,数据库总表·输出字段明细 第334行,数据库总表·输出字段明细 第334行
+share_float,float_ratio,流通股份占总股本比率(%),%,Y,数据库总表·输出字段明细 第335行,数据库总表·输出字段明细 第335行
+share_float,holder_name,股东名称,未注明,Y,数据库总表·输出字段明细 第336行,未注明
+share_float,share_type,股份类型,未注明,Y,数据库总表·输出字段明细 第337行,未注明
+block_trade,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第338行,未注明
+block_trade,trade_date,交易日历,未注明,Y,数据库总表·输出字段明细 第339行,未注明
+block_trade,price,成交价,未注明,Y,数据库总表·输出字段明细 第340行,未注明
+block_trade,vol,成交量（万股）,万股,Y,数据库总表·输出字段明细 第341行,数据库总表·输出字段明细 第341行
+block_trade,amount,成交金额,未注明,Y,数据库总表·输出字段明细 第342行,未注明
+block_trade,buyer,买方营业部,未注明,Y,数据库总表·输出字段明细 第343行,未注明
+block_trade,seller,卖方营业部,未注明,Y,数据库总表·输出字段明细 第344行,未注明
+stk_account,date,统计周期,未注明,Y,数据库总表·输出字段明细 第345行,未注明
+stk_account,weekly_new,本周新增（万）,万,Y,数据库总表·输出字段明细 第346行,数据库总表·输出字段明细 第346行
+stk_account,total,期末总账户数（万）,万,Y,数据库总表·输出字段明细 第347行,数据库总表·输出字段明细 第347行
+stk_account,weekly_hold,本周持仓账户数（万）,万,Y,数据库总表·输出字段明细 第348行,数据库总表·输出字段明细 第348行
+stk_account,weekly_trade,本周参与交易账户数（万）,万,Y,数据库总表·输出字段明细 第349行,数据库总表·输出字段明细 第349行
+stk_holdernumber,ts_code,TS股票代码,未注明,Y,数据库总表·输出字段明细 第350行,未注明
+stk_holdernumber,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第351行,未注明
+stk_holdernumber,end_date,截止日期,未注明,Y,数据库总表·输出字段明细 第352行,未注明
+stk_holdernumber,holder_num,股东户数,未注明,Y,数据库总表·输出字段明细 第353行,未注明
+stk_holdertrade,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第354行,P2-1 T28
+stk_holdertrade,ann_date,公告日期,—,Y,数据库总表·输出字段明细 第355行,P2-1 T28
+stk_holdertrade,holder_name,股东名称,—,Y,数据库总表·输出字段明细 第356行,P2-1 T28
+stk_holdertrade,holder_type,股东类型G高管P个人C公司,未注明,Y,数据库总表·输出字段明细 第357行,未注明
+stk_holdertrade,in_de,类型IN增持DE减持,未注明,Y,数据库总表·输出字段明细 第358行,未注明
+stk_holdertrade,change_vol,变动数量,股,Y,数据库总表·输出字段明细 第359行,P2-1 T28
+stk_holdertrade,change_ratio,占流通比例（%）,%（占流通股）,Y,数据库总表·输出字段明细 第360行,P2-1 T28
+stk_holdertrade,after_share,变动后持股,股,Y,数据库总表·输出字段明细 第361行,P2-1 T28
+stk_holdertrade,after_ratio,变动后占流通比例（%）,%,Y,数据库总表·输出字段明细 第362行,P2-1 T28
+stk_holdertrade,avg_price,平均价格,元,Y,数据库总表·输出字段明细 第363行,P2-1 T28
+stk_holdertrade,total_share,持股总数,股,Y,数据库总表·输出字段明细 第364行,P2-1 T28
+stk_holdertrade,begin_date,增减持开始日期,—,N,数据库总表·输出字段明细 第365行,P2-1 T28
+stk_holdertrade,close_date,增减持结束日期,—,N,数据库总表·输出字段明细 第366行,P2-1 T28
+stk_holdertrade,cur_stage,进程(预案),未注明,N,数据库总表·输出字段明细 第367行,未注明
+stk_seasoned,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第368行,未注明
+stk_seasoned,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第369行,未注明
+stk_seasoned,first_ann_date,首次发布公告日期,未注明,Y,数据库总表·输出字段明细 第370行,未注明
+stk_seasoned,proj_info_source,信息来源,未注明,Y,数据库总表·输出字段明细 第371行,未注明
+stk_seasoned,board_approval_dt,董事会审议通过并公告日期,未注明,Y,数据库总表·输出字段明细 第372行,未注明
+stk_seasoned,sh_approval_dt,股东大会决议公告日期,未注明,Y,数据库总表·输出字段明细 第373行,未注明
+stk_seasoned,sasac_approval_dt,国资委通过公告日,未注明,Y,数据库总表·输出字段明细 第374行,未注明
+stk_seasoned,csrc_approval_dt,证监会批准公告日,未注明,Y,数据库总表·输出字段明细 第375行,未注明
+stk_seasoned,fo_type,增发类别:公开;非公开,未注明,Y,数据库总表·输出字段明细 第376行,未注明
+stk_seasoned,fo_stock_type,增发A股类型,未注明,Y,数据库总表·输出字段明细 第377行,未注明
+stk_seasoned,cur_stage,进程:意向;董事会预案;监管审批;实施;终止,未注明,Y,数据库总表·输出字段明细 第378行,未注明
+stk_seasoned,valid_st_dt,预案有效期起始日期,未注明,Y,数据库总表·输出字段明细 第379行,未注明
+stk_seasoned,valid_end_dt,预案有效期截止日期,未注明,Y,数据库总表·输出字段明细 第380行,未注明
+stk_seasoned,plan_chg_type,方案变动类型 方案调整 增发变更 推迟 终止,未注明,Y,数据库总表·输出字段明细 第381行,未注明
+stk_seasoned,plan_chg_ann_dt,方案变动公告日期,未注明,Y,数据库总表·输出字段明细 第382行,未注明
+stk_seasoned,pricing_method,定价方式 估值定价 协商定价 市价参考 询价方式投 限价约束,未注明,Y,数据库总表·输出字段明细 第383行,未注明
+stk_seasoned,pricing_base_dt,定价基准日,未注明,Y,数据库总表·输出字段明细 第384行,未注明
+stk_seasoned,price_basis,价格制定依据,未注明,Y,数据库总表·输出字段明细 第385行,未注明
+stk_seasoned,fo_vol_high,预计发行量上限（股）,股,Y,数据库总表·输出字段明细 第386行,数据库总表·输出字段明细 第386行
+stk_seasoned,fo_vol_low,预计发行量下限（股）,股,Y,数据库总表·输出字段明细 第387行,数据库总表·输出字段明细 第387行
+stk_seasoned,fo_price_high,预计发行价上限（元）,元,Y,数据库总表·输出字段明细 第388行,数据库总表·输出字段明细 第388行
+stk_seasoned,fo_price_low,预计发行价下限（元）,元,Y,数据库总表·输出字段明细 第389行,数据库总表·输出字段明细 第389行
+stk_seasoned,fo_price_ratio,预计价格相对基准价格比例（%）,%,Y,数据库总表·输出字段明细 第390行,数据库总表·输出字段明细 第390行
+stk_seasoned,fo_raise_total,预计募集资金总额（元）,元,Y,数据库总表·输出字段明细 第391行,数据库总表·输出字段明细 第391行
+stk_seasoned,fo_purpose,增发目的,未注明,Y,数据库总表·输出字段明细 第392行,未注明
+stk_seasoned,fo_investor,预计发行对象,未注明,Y,数据库总表·输出字段明细 第393行,未注明
+stk_seasoned,sub_method,认购方式 纯现金 资产类 其他,未注明,Y,数据库总表·输出字段明细 第394行,未注明
+stk_seasoned,fo_price_act,发行价（元）,元,Y,数据库总表·输出字段明细 第395行,数据库总表·输出字段明细 第395行
+stk_seasoned,fo_vol_act,发行量（股）,股,Y,数据库总表·输出字段明细 第396行,数据库总表·输出字段明细 第396行
+stk_seasoned,fo_raise_total_act,募集资金总额（元）,元,Y,数据库总表·输出字段明细 第397行,数据库总表·输出字段明细 第397行
+stk_seasoned,fo_raise_net_act,募集资金净额（元）,元,Y,数据库总表·输出字段明细 第398行,数据库总表·输出字段明细 第398行
+stk_seasoned,fo_exp_total,发行费用总额（元）,元,Y,数据库总表·输出字段明细 第399行,数据库总表·输出字段明细 第399行
+stk_seasoned,uw_fee,承销保荐费（元）,元,Y,数据库总表·输出字段明细 第400行,数据库总表·输出字段明细 第400行
+stk_seasoned,fo_exp_audit,审计费（元）,元,Y,数据库总表·输出字段明细 第401行,数据库总表·输出字段明细 第401行
+stk_seasoned,fo_exp_legal,律师费（元）,元,Y,数据库总表·输出字段明细 第402行,数据库总表·输出字段明细 第402行
+stk_seasoned,fo_exp_inst,中介机构费（元）,元,Y,数据库总表·输出字段明细 第403行,数据库总表·输出字段明细 第403行
+stk_seasoned,fo_exp_pub,上网发行费（元）,元,Y,数据库总表·输出字段明细 第404行,数据库总表·输出字段明细 第404行
+stk_seasoned,fo_exp_reg,股票登记费（元）,元,Y,数据库总表·输出字段明细 第405行,数据库总表·输出字段明细 第405行
+stk_seasoned,fo_exp_other,其他费用（元）,元,Y,数据库总表·输出字段明细 第406行,数据库总表·输出字段明细 第406行
+stk_seasoned,fo_exp_per_share,每股发行费（元）,元,Y,数据库总表·输出字段明细 第407行,数据库总表·输出字段明细 第407行
+stk_seasoned,issue_obj_type,发行对象类型 全体投资者 大股东及大股东关联方 机构投资者 自然人,未注明,Y,数据库总表·输出字段明细 第408行,未注明
+stk_seasoned,pe_issue,增发市盈率（按增发前总股本）,未注明,Y,数据库总表·输出字段明细 第409行,未注明
+stk_seasoned,pub_plac_qty,网上发行股数(股）,股,Y,数据库总表·输出字段明细 第410行,数据库总表·输出字段明细 第410行
+stk_seasoned,onl_pch_vol,网上发行有效申购数量（股）,股,Y,数据库总表·输出字段明细 第411行,数据库总表·输出字段明细 第411行
+stk_seasoned,onl_pch_num,网上发行有效申购户数（户）,户,Y,数据库总表·输出字段明细 第412行,数据库总表·输出字段明细 第412行
+stk_seasoned,onl_pch_excess,网上发行超额认购倍数,未注明,Y,数据库总表·输出字段明细 第413行,未注明
+stk_seasoned,onl_winning_rate,网上发行中签率（%）,%,Y,数据库总表·输出字段明细 第414行,数据库总表·输出字段明细 第414行
+stk_seasoned,inst_plac_qty,专业机构配售股数（股）,股,Y,数据库总表·输出字段明细 第415行,数据库总表·输出字段明细 第415行
+stk_seasoned,inst_sub_eff_total,专业机构有效申购总量（股）,股,Y,数据库总表·输出字段明细 第416行,数据库总表·输出字段明细 第416行
+stk_seasoned,inst_sub_eff_cnt,专业机构有效申购户数（户）,户,Y,数据库总表·输出字段明细 第417行,数据库总表·输出字段明细 第417行
+stk_seasoned,inst_oversub_times,专业机构超额认购倍数（倍）,倍,Y,数据库总表·输出字段明细 第418行,数据库总表·输出字段明细 第418行
+stk_seasoned,a_inv_plac_qty,A类投资者配售股数（股）,股,Y,数据库总表·输出字段明细 第419行,数据库总表·输出字段明细 第419行
+stk_seasoned,b_inv_plac_qty,B类投资者配售股数（股）,股,Y,数据库总表·输出字段明细 第420行,数据库总表·输出字段明细 第420行
+stk_seasoned,old_sh_pre_plac_qty,老股东优先配售股数（股）,股,Y,数据库总表·输出字段明细 第421行,数据库总表·输出字段明细 第421行
+stk_seasoned,old_sh_pre_plac_ratio,老股东优先配售比例 %,%,Y,数据库总表·输出字段明细 第422行,数据库总表·输出字段明细 第422行
+stk_seasoned,clw_between_inst_pub,网上网下回拨股数(股),股,Y,数据库总表·输出字段明细 第423行,数据库总表·输出字段明细 第423行
+stk_seasoned,prospectus_pub_dt,募集说明书对外披露日期,未注明,Y,数据库总表·输出字段明细 第424行,未注明
+stk_seasoned,offer_intent_pub_dt,发行意向文件披露日期,未注明,Y,数据库总表·输出字段明细 第425行,未注明
+stk_seasoned,apply_date,申购日,未注明,Y,数据库总表·输出字段明细 第426行,未注明
+stk_seasoned,old_sh_pre_plac_dt,老股东优先配售日期,未注明,Y,数据库总表·输出字段明细 第427行,未注明
+stk_seasoned,onl_issue_date,网上发行日期,未注明,Y,数据库总表·输出字段明细 第428行,未注明
+stk_seasoned,uw_start_dt,承销期起始日,未注明,Y,数据库总表·输出字段明细 第429行,未注明
+stk_seasoned,uw_end_dt,承销期截止日,未注明,Y,数据库总表·输出字段明细 第430行,未注明
+stk_seasoned,uw_mode,承销方式 券商包销 非包销代销 上市公司自销,未注明,Y,数据库总表·输出字段明细 第431行,未注明
+stk_seasoned,new_share_list_dt,新增股份上市日期,未注明,Y,数据库总表·输出字段明细 第432行,未注明
+stk_seasoned,list_circ_qty,本次上市流通股数（股）,股,Y,数据库总表·输出字段明细 第433行,数据库总表·输出字段明细 第433行
+stk_seasoned,right_reg_dt,股权登记日,未注明,Y,数据库总表·输出字段明细 第434行,未注明
+stk_seasoned,ex_right_dt,除权日,未注明,Y,数据库总表·输出字段明细 第435行,未注明
+stk_seasoned,update_flag,更新标识 默认为0 有更新时为1,未注明,Y,数据库总表·输出字段明细 第436行,未注明
+report_rc,ts_code,股票代码,—,Y,数据库总表·输出字段明细 第437行,P2-1 T32
+report_rc,name,股票名称,—,Y,数据库总表·输出字段明细 第438行,P2-1 T32
+report_rc,report_date,研报日期,—,Y,数据库总表·输出字段明细 第439行,P2-1 T32
+report_rc,report_title,报告标题,未注明,Y,数据库总表·输出字段明细 第440行,未注明
+report_rc,report_type,报告类型,未注明,Y,数据库总表·输出字段明细 第441行,未注明
+report_rc,classify,报告分类,未注明,Y,数据库总表·输出字段明细 第442行,未注明
+report_rc,org_name,机构名称,—,Y,数据库总表·输出字段明细 第443行,P2-1 T32
+report_rc,author_name,作者,—,Y,数据库总表·输出字段明细 第444行,P2-1 T32
+report_rc,quarter,预测报告期,未注明,Y,数据库总表·输出字段明细 第445行,未注明
+report_rc,op_rt,预测营业收入（万元）,万元,Y,数据库总表·输出字段明细 第446行,P2-1 T32
+report_rc,op_pr,预测营业利润（万元）,万元,Y,数据库总表·输出字段明细 第447行,P2-1 T32
+report_rc,tp,预测利润总额（万元）,万元,Y,数据库总表·输出字段明细 第448行,P2-1 T32
+report_rc,np,预测净利润（万元）,万元,Y,数据库总表·输出字段明细 第449行,P2-1 T32
+report_rc,eps,预测每股收益（元）,元,Y,数据库总表·输出字段明细 第450行,P2-1 T32
+report_rc,pe,预测市盈率,倍,Y,数据库总表·输出字段明细 第451行,P2-1 T32
+report_rc,rd,预测股息率,未注明,Y,数据库总表·输出字段明细 第452行,未注明
+report_rc,roe,预测净资产收益率,%,Y,数据库总表·输出字段明细 第453行,P2-1 T32
+report_rc,ev_ebitda,预测EV/EBITDA,未注明,Y,数据库总表·输出字段明细 第454行,未注明
+report_rc,rating,卖方评级,未注明,Y,数据库总表·输出字段明细 第455行,未注明
+report_rc,max_price,预测最高目标价,元,Y,数据库总表·输出字段明细 第456行,P2-1 T32
+report_rc,min_price,预测最低目标价,元,Y,数据库总表·输出字段明细 第457行,P2-1 T32
+report_rc,imp_dg,机构关注度,未注明,N,数据库总表·输出字段明细 第458行,未注明
+report_rc,create_time,TS数据更新时间,未注明,N,数据库总表·输出字段明细 第459行,未注明
+cyq_perf,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第460行,未注明
+cyq_perf,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第461行,未注明
+cyq_perf,his_low,历史最低价,未注明,Y,数据库总表·输出字段明细 第462行,未注明
+cyq_perf,his_high,历史最高价,未注明,Y,数据库总表·输出字段明细 第463行,未注明
+cyq_perf,cost_5pct,5分位成本,未注明,Y,数据库总表·输出字段明细 第464行,未注明
+cyq_perf,cost_15pct,15分位成本,未注明,Y,数据库总表·输出字段明细 第465行,未注明
+cyq_perf,cost_50pct,50分位成本,未注明,Y,数据库总表·输出字段明细 第466行,未注明
+cyq_perf,cost_85pct,85分位成本,未注明,Y,数据库总表·输出字段明细 第467行,未注明
+cyq_perf,cost_95pct,95分位成本,未注明,Y,数据库总表·输出字段明细 第468行,未注明
+cyq_perf,weight_avg,加权平均成本,未注明,Y,数据库总表·输出字段明细 第469行,未注明
+cyq_perf,winner_rate,胜率,未注明,Y,数据库总表·输出字段明细 第470行,未注明
+cyq_chips,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第471行,未注明
+cyq_chips,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第472行,未注明
+cyq_chips,price,成本价格,未注明,Y,数据库总表·输出字段明细 第473行,未注明
+cyq_chips,percent,价格占比（%）,%,Y,数据库总表·输出字段明细 第474行,数据库总表·输出字段明细 第474行
+broker_recommend,month,月度,未注明,Y,数据库总表·输出字段明细 第475行,未注明
+broker_recommend,broker,券商,未注明,Y,数据库总表·输出字段明细 第476行,未注明
+broker_recommend,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第477行,未注明
+broker_recommend,name,股票简称,未注明,Y,数据库总表·输出字段明细 第478行,未注明
+margin,trade_date,交易日期,—,未注明,数据库总表·输出字段明细 第479行,P2-1 T25
+margin,exchange_id,交易所代码（SSE上交所SZSE深交所BSE北交所）,未注明,未注明,数据库总表·输出字段明细 第480行,未注明
+margin,rzye,融资余额(元),元,未注明,数据库总表·输出字段明细 第481行,P2-1 T25
+margin,rzmre,融资买入额(元),元,未注明,数据库总表·输出字段明细 第482行,P2-1 T25
+margin,rzche,融资偿还额(元),元,未注明,数据库总表·输出字段明细 第483行,P2-1 T25
+margin,rqye,融券余额(元),元,未注明,数据库总表·输出字段明细 第484行,P2-1 T25
+margin,rqmcl,"融券卖出量(股,份,手)",股/份/手,未注明,数据库总表·输出字段明细 第485行,P2-1 T25
+margin,rzrqye,融资融券余额(元),元,未注明,数据库总表·输出字段明细 第486行,P2-1 T25
+margin,rqyl,"融券余量(股,份,手)",股/份/手,未注明,数据库总表·输出字段明细 第487行,P2-1 T25
+margin_detail,trade_date,交易日期,未注明,未注明,数据库总表·输出字段明细 第488行,未注明
+margin_detail,ts_code,TS股票代码,未注明,未注明,数据库总表·输出字段明细 第489行,未注明
+margin_detail,name,股票名称 （20190910后有数据）,未注明,未注明,数据库总表·输出字段明细 第490行,未注明
+margin_detail,rzye,融资余额(元),元,未注明,数据库总表·输出字段明细 第491行,数据库总表·输出字段明细 第491行
+margin_detail,rqye,融券余额(元),元,未注明,数据库总表·输出字段明细 第492行,数据库总表·输出字段明细 第492行
+margin_detail,rzmre,融资买入额(元),元,未注明,数据库总表·输出字段明细 第493行,数据库总表·输出字段明细 第493行
+margin_detail,rqyl,融券余量（股）,股,未注明,数据库总表·输出字段明细 第494行,数据库总表·输出字段明细 第494行
+margin_detail,rzche,融资偿还额(元),元,未注明,数据库总表·输出字段明细 第495行,数据库总表·输出字段明细 第495行
+margin_detail,rqchl,融券偿还量(股),股,未注明,数据库总表·输出字段明细 第496行,数据库总表·输出字段明细 第496行
+margin_detail,rqmcl,"融券卖出量(股,份,手)","股,份,手",未注明,数据库总表·输出字段明细 第497行,数据库总表·输出字段明细 第497行
+margin_detail,rzrqye,融资融券余额(元),元,未注明,数据库总表·输出字段明细 第498行,数据库总表·输出字段明细 第498行
+margin_secs,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第499行,未注明
+margin_secs,ts_code,标的代码,未注明,Y,数据库总表·输出字段明细 第500行,未注明
+margin_secs,name,标的名称,未注明,Y,数据库总表·输出字段明细 第501行,未注明
+margin_secs,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第502行,未注明
+margin_mkt_d,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第503行,未注明
+margin_mkt_d,fin_balance,融资余额（亿）,亿,Y,数据库总表·输出字段明细 第504行,数据库总表·输出字段明细 第504行
+margin_mkt_d,sec_balance,融券余额（亿）,亿,Y,数据库总表·输出字段明细 第505行,数据库总表·输出字段明细 第505行
+margin_mkt_d,total_balance,融资融券余额（亿）,亿,Y,数据库总表·输出字段明细 第506行,数据库总表·输出字段明细 第506行
+margin_mkt_d,balance_ratio,两融余额占A股流通市值比重(%),%,Y,数据库总表·输出字段明细 第507行,数据库总表·输出字段明细 第507行
+margin_mkt_d,fin_buy_amt,融资买入额（亿）,亿,Y,数据库总表·输出字段明细 第508行,数据库总表·输出字段明细 第508行
+margin_mkt_d,sec_sell_amt,融券卖出额（亿）,亿,Y,数据库总表·输出字段明细 第509行,数据库总表·输出字段明细 第509行
+margin_mkt_d,total_trade_amt,融资融券交易额（亿）,亿,Y,数据库总表·输出字段明细 第510行,数据库总表·输出字段明细 第510行
+margin_mkt_d,trade_amt_ratio,两融交易额占A股交易额比重（原值，小数）,原值，小数,Y,数据库总表·输出字段明细 第511行,数据库总表·输出字段明细 第511行
+margin_mkt_d,broker_num,证券公司数量（家）,家,Y,数据库总表·输出字段明细 第512行,数据库总表·输出字段明细 第512行
+margin_mkt_d,branch_num,营业部数量（家）,家,Y,数据库总表·输出字段明细 第513行,数据库总表·输出字段明细 第513行
+margin_mkt_d,individual_investor_num,个人投资者数量（万名）,万名,Y,数据库总表·输出字段明细 第514行,数据库总表·输出字段明细 第514行
+margin_mkt_d,institution_investor_num,机构投资者数量（家）,家,Y,数据库总表·输出字段明细 第515行,数据库总表·输出字段明细 第515行
+margin_mkt_d,trading_investor_num,参与交易的投资者数量（名）,名,Y,数据库总表·输出字段明细 第516行,数据库总表·输出字段明细 第516行
+margin_mkt_d,debt_investor_num,有融资融券负债的投资者数量（名）,名,Y,数据库总表·输出字段明细 第517行,数据库总表·输出字段明细 第517行
+margin_mkt_d,collateral_sec_mcap,可充抵保证金证券市值（亿元）,亿元,Y,数据库总表·输出字段明细 第518行,数据库总表·输出字段明细 第518行
+margin_mkt_d,collateral_cash,担保资金（亿元）,亿元,Y,数据库总表·输出字段明细 第519行,数据库总表·输出字段明细 第519行
+margin_mkt_d,collateral_total,担保物总价值（亿元）,亿元,Y,数据库总表·输出字段明细 第520行,数据库总表·输出字段明细 第520行
+margin_mkt_d,maintenance_ratio,平均维持担保比例（原值，小数）,原值，小数,Y,数据库总表·输出字段明细 第521行,数据库总表·输出字段明细 第521行
+margin_mkt_m,month,统计月份：YYYYMM,未注明,Y,数据库总表·输出字段明细 第522行,未注明
+margin_mkt_m,tgt_sec_cnt,标的证券数量（只）,未注明,Y,数据库总表·输出字段明细 第523行,未注明
+margin_mkt_m,rzmre,融资买入金额（亿元）,亿元,Y,数据库总表·输出字段明细 第524行,数据库总表·输出字段明细 第524行
+margin_mkt_m,rq_mre_amt,融券卖出金额（亿元）,亿元,Y,数据库总表·输出字段明细 第525行,数据库总表·输出字段明细 第525行
+margin_mkt_m,rzrq_mre_amt,融资融券交易金额（亿元）,亿元,Y,数据库总表·输出字段明细 第526行,数据库总表·输出字段明细 第526行
+margin_mkt_m,rzye,融资余额（亿元）,亿元,Y,数据库总表·输出字段明细 第527行,数据库总表·输出字段明细 第527行
+margin_mkt_m,rqye,融券余额（亿元）,亿元,Y,数据库总表·输出字段明细 第528行,数据库总表·输出字段明细 第528行
+margin_mkt_m,rzrqye,融资融券余额合计（亿元）,亿元,Y,数据库总表·输出字段明细 第529行,数据库总表·输出字段明细 第529行
+margin_mkt_m,broker_cnt,证券公司家数（家）,家,Y,数据库总表·输出字段明细 第530行,数据库总表·输出字段明细 第530行
+margin_mkt_m,dept_cnt,营业部数量（家）,家,Y,数据库总表·输出字段明细 第531行,数据库总表·输出字段明细 第531行
+margin_mkt_m,end_acct_cnt,期末账户数（户）,户,Y,数据库总表·输出字段明细 第532行,数据库总表·输出字段明细 第532行
+margin_mkt_m,new_acct_cnt,本期新开户数（户）,户,Y,数据库总表·输出字段明细 第533行,数据库总表·输出字段明细 第533行
+margin_mkt_m,margin_stk_val,可充抵保证金证券市值-股票（亿元）,亿元,Y,数据库总表·输出字段明细 第534行,数据库总表·输出字段明细 第534行
+margin_mkt_m,margin_bond_fund,可充抵保证金证券市值-债券基金及其他（亿元）,亿元,Y,数据库总表·输出字段明细 第535行,数据库总表·输出字段明细 第535行
+margin_mkt_m,margin_sec_val,可充抵保证金证券市值-小计（亿元）,亿元,Y,数据库总表·输出字段明细 第536行,数据库总表·输出字段明细 第536行
+margin_mkt_m,margin_cash,担保资金（亿元）,亿元,Y,数据库总表·输出字段明细 第537行,数据库总表·输出字段明细 第537行
+margin_mkt_m,margin_other_val,其他担保物价值（亿元）,亿元,Y,数据库总表·输出字段明细 第538行,数据库总表·输出字段明细 第538行
+margin_mkt_m,margin_total_val,担保物合计（亿元）,亿元,Y,数据库总表·输出字段明细 第539行,数据库总表·输出字段明细 第539行
+margin_mkt_m,avg_maint_ratio,全市场平均维持担保比例（%）,%,Y,数据库总表·输出字段明细 第540行,数据库总表·输出字段明细 第540行
+margin_coll,trade_date,统计日期，YYYYMMDD,未注明,Y,数据库总表·输出字段明细 第541行,未注明
+margin_coll,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第542行,未注明
+margin_coll,seq_no,序号,未注明,Y,数据库总表·输出字段明细 第543行,未注明
+margin_coll,name,股票名称,未注明,Y,数据库总表·输出字段明细 第544行,未注明
+margin_coll,pre_qty,上一交易日担保证券数量（万股）,万股,Y,数据库总表·输出字段明细 第545行,数据库总表·输出字段明细 第545行
+margin_coll,change_qty,当日担保证券数量变动（万股）,万股,Y,数据库总表·输出字段明细 第546行,数据库总表·输出字段明细 第546行
+margin_coll,qty,当日担保证券数量（万股）,万股,Y,数据库总表·输出字段明细 第547行,数据库总表·输出字段明细 第547行
+margin_coll,guar_mcap,担保证券市值（亿元）,亿元,Y,数据库总表·输出字段明细 第548行,数据库总表·输出字段明细 第548行
+margin_coll,total_mcap,证券总市值（亿元）,亿元,Y,数据库总表·输出字段明细 第549行,数据库总表·输出字段明细 第549行
+margin_coll,guar_ratio,担保证券市值占该证券总市值比重（%）,%,Y,数据库总表·输出字段明细 第550行,数据库总表·输出字段明细 第550行
+moneyflow,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第551行,未注明
+moneyflow,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第552行,未注明
+moneyflow,buy_sm_vol,小单买入量（手）,手,Y,数据库总表·输出字段明细 第553行,数据库总表·输出字段明细 第553行
+moneyflow,buy_sm_amount,小单买入金额（万元）,万元,Y,数据库总表·输出字段明细 第554行,数据库总表·输出字段明细 第554行
+moneyflow,sell_sm_vol,小单卖出量（手）,手,Y,数据库总表·输出字段明细 第555行,数据库总表·输出字段明细 第555行
+moneyflow,sell_sm_amount,小单卖出金额（万元）,万元,Y,数据库总表·输出字段明细 第556行,数据库总表·输出字段明细 第556行
+moneyflow,buy_md_vol,中单买入量（手）,手,Y,数据库总表·输出字段明细 第557行,数据库总表·输出字段明细 第557行
+moneyflow,buy_md_amount,中单买入金额（万元）,万元,Y,数据库总表·输出字段明细 第558行,数据库总表·输出字段明细 第558行
+moneyflow,sell_md_vol,中单卖出量（手）,手,Y,数据库总表·输出字段明细 第559行,数据库总表·输出字段明细 第559行
+moneyflow,sell_md_amount,中单卖出金额（万元）,万元,Y,数据库总表·输出字段明细 第560行,数据库总表·输出字段明细 第560行
+moneyflow,buy_lg_vol,大单买入量（手）,手,Y,数据库总表·输出字段明细 第561行,数据库总表·输出字段明细 第561行
+moneyflow,buy_lg_amount,大单买入金额（万元）,万元,Y,数据库总表·输出字段明细 第562行,数据库总表·输出字段明细 第562行
+moneyflow,sell_lg_vol,大单卖出量（手）,手,Y,数据库总表·输出字段明细 第563行,数据库总表·输出字段明细 第563行
+moneyflow,sell_lg_amount,大单卖出金额（万元）,万元,Y,数据库总表·输出字段明细 第564行,数据库总表·输出字段明细 第564行
+moneyflow,buy_elg_vol,特大单买入量（手）,手,Y,数据库总表·输出字段明细 第565行,数据库总表·输出字段明细 第565行
+moneyflow,buy_elg_amount,特大单买入金额（万元）,万元,Y,数据库总表·输出字段明细 第566行,数据库总表·输出字段明细 第566行
+moneyflow,sell_elg_vol,特大单卖出量（手）,手,Y,数据库总表·输出字段明细 第567行,数据库总表·输出字段明细 第567行
+moneyflow,sell_elg_amount,特大单卖出金额（万元）,万元,Y,数据库总表·输出字段明细 第568行,数据库总表·输出字段明细 第568行
+moneyflow,net_mf_vol,净流入量（手）（北交所不提供该字段）,手,Y,数据库总表·输出字段明细 第569行,数据库总表·输出字段明细 第569行
+moneyflow,net_mf_amount,净流入额（万元）（北交所不提供该字段）,万元,Y,数据库总表·输出字段明细 第570行,数据库总表·输出字段明细 第570行
+moneyflow_ths,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第571行,未注明
+moneyflow_ths,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第572行,未注明
+moneyflow_ths,name,股票名称,未注明,Y,数据库总表·输出字段明细 第573行,未注明
+moneyflow_ths,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第574行,未注明
+moneyflow_ths,latest,最新价,未注明,Y,数据库总表·输出字段明细 第575行,未注明
+moneyflow_ths,net_amount,资金净流入(万元),万元,Y,数据库总表·输出字段明细 第576行,数据库总表·输出字段明细 第576行
+moneyflow_ths,net_d5_amount,5日主力净额(万元),万元,Y,数据库总表·输出字段明细 第577行,数据库总表·输出字段明细 第577行
+moneyflow_ths,buy_lg_amount,今日大单净流入额(万元),万元,Y,数据库总表·输出字段明细 第578行,数据库总表·输出字段明细 第578行
+moneyflow_ths,buy_lg_amount_rate,今日大单净流入占比(%),%,Y,数据库总表·输出字段明细 第579行,数据库总表·输出字段明细 第579行
+moneyflow_ths,buy_md_amount,今日中单净流入额(万元),万元,Y,数据库总表·输出字段明细 第580行,数据库总表·输出字段明细 第580行
+moneyflow_ths,buy_md_amount_rate,今日中单净流入占比(%),%,Y,数据库总表·输出字段明细 第581行,数据库总表·输出字段明细 第581行
+moneyflow_ths,buy_sm_amount,今日小单净流入额(万元),万元,Y,数据库总表·输出字段明细 第582行,数据库总表·输出字段明细 第582行
+moneyflow_ths,buy_sm_amount_rate,今日小单净流入占比(%),%,Y,数据库总表·输出字段明细 第583行,数据库总表·输出字段明细 第583行
+moneyflow_dc,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第584行,未注明
+moneyflow_dc,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第585行,未注明
+moneyflow_dc,name,股票名称,未注明,Y,数据库总表·输出字段明细 第586行,未注明
+moneyflow_dc,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第587行,未注明
+moneyflow_dc,close,最新价,未注明,Y,数据库总表·输出字段明细 第588行,未注明
+moneyflow_dc,net_amount,今日主力净流入额（万元）,万元,Y,数据库总表·输出字段明细 第589行,数据库总表·输出字段明细 第589行
+moneyflow_dc,net_amount_rate,今日主力净流入净占比（%）,%,Y,数据库总表·输出字段明细 第590行,数据库总表·输出字段明细 第590行
+moneyflow_dc,buy_elg_amount,今日超大单净流入额（万元）,万元,Y,数据库总表·输出字段明细 第591行,数据库总表·输出字段明细 第591行
+moneyflow_dc,buy_elg_amount_rate,今日超大单净流入占比（%）,%,Y,数据库总表·输出字段明细 第592行,数据库总表·输出字段明细 第592行
+moneyflow_dc,buy_lg_amount,今日大单净流入额（万元）,万元,Y,数据库总表·输出字段明细 第593行,数据库总表·输出字段明细 第593行
+moneyflow_dc,buy_lg_amount_rate,今日大单净流入占比（%）,%,Y,数据库总表·输出字段明细 第594行,数据库总表·输出字段明细 第594行
+moneyflow_dc,buy_md_amount,今日中单净流入额（万元）,万元,Y,数据库总表·输出字段明细 第595行,数据库总表·输出字段明细 第595行
+moneyflow_dc,buy_md_amount_rate,今日中单净流入占比（%）,%,Y,数据库总表·输出字段明细 第596行,数据库总表·输出字段明细 第596行
+moneyflow_dc,buy_sm_amount,今日小单净流入额（万元）,万元,Y,数据库总表·输出字段明细 第597行,数据库总表·输出字段明细 第597行
+moneyflow_dc,buy_sm_amount_rate,今日小单净流入占比（%）,%,Y,数据库总表·输出字段明细 第598行,数据库总表·输出字段明细 第598行
+moneyflow_cnt_ths,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第599行,未注明
+moneyflow_cnt_ths,ts_code,板块代码,未注明,Y,数据库总表·输出字段明细 第600行,未注明
+moneyflow_cnt_ths,name,板块名称,未注明,Y,数据库总表·输出字段明细 第601行,未注明
+moneyflow_cnt_ths,lead_stock,领涨股票名称,未注明,Y,数据库总表·输出字段明细 第602行,未注明
+moneyflow_cnt_ths,close_price,最新价,未注明,Y,数据库总表·输出字段明细 第603行,未注明
+moneyflow_cnt_ths,pct_change,行业涨跌幅,未注明,Y,数据库总表·输出字段明细 第604行,未注明
+moneyflow_cnt_ths,industry_index,板块指数点位,未注明,Y,数据库总表·输出字段明细 第605行,未注明
+moneyflow_cnt_ths,company_num,公司数量,未注明,Y,数据库总表·输出字段明细 第606行,未注明
+moneyflow_cnt_ths,pct_change_stock,领涨股涨跌幅,未注明,Y,数据库总表·输出字段明细 第607行,未注明
+moneyflow_cnt_ths,net_buy_amount,流入资金(亿元),亿元,Y,数据库总表·输出字段明细 第608行,数据库总表·输出字段明细 第608行
+moneyflow_cnt_ths,net_sell_amount,流出资金(亿元),亿元,Y,数据库总表·输出字段明细 第609行,数据库总表·输出字段明细 第609行
+moneyflow_cnt_ths,net_amount,净额(亿元),亿元,Y,数据库总表·输出字段明细 第610行,数据库总表·输出字段明细 第610行
+moneyflow_ind_ths,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第611行,未注明
+moneyflow_ind_ths,ts_code,板块代码,未注明,Y,数据库总表·输出字段明细 第612行,未注明
+moneyflow_ind_ths,industry,板块名称,未注明,Y,数据库总表·输出字段明细 第613行,未注明
+moneyflow_ind_ths,lead_stock,领涨股票名称,未注明,Y,数据库总表·输出字段明细 第614行,未注明
+moneyflow_ind_ths,close,收盘指数,未注明,Y,数据库总表·输出字段明细 第615行,未注明
+moneyflow_ind_ths,pct_change,指数涨跌幅,未注明,Y,数据库总表·输出字段明细 第616行,未注明
+moneyflow_ind_ths,company_num,公司数量,未注明,Y,数据库总表·输出字段明细 第617行,未注明
+moneyflow_ind_ths,pct_change_stock,领涨股涨跌幅,未注明,Y,数据库总表·输出字段明细 第618行,未注明
+moneyflow_ind_ths,close_price,领涨股最新价,未注明,Y,数据库总表·输出字段明细 第619行,未注明
+moneyflow_ind_ths,net_buy_amount,流入资金(亿元),亿元,Y,数据库总表·输出字段明细 第620行,数据库总表·输出字段明细 第620行
+moneyflow_ind_ths,net_sell_amount,流出资金(亿元),亿元,Y,数据库总表·输出字段明细 第621行,数据库总表·输出字段明细 第621行
+moneyflow_ind_ths,net_amount,净额(亿元),亿元,Y,数据库总表·输出字段明细 第622行,数据库总表·输出字段明细 第622行
+moneyflow_ind_dc,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第623行,未注明
+moneyflow_ind_dc,content_type,数据类型,未注明,Y,数据库总表·输出字段明细 第624行,未注明
+moneyflow_ind_dc,ts_code,DC板块代码（行业、概念、地域）,未注明,Y,数据库总表·输出字段明细 第625行,未注明
+moneyflow_ind_dc,name,板块名称,未注明,Y,数据库总表·输出字段明细 第626行,未注明
+moneyflow_ind_dc,pct_change,板块涨跌幅（%）,%,Y,数据库总表·输出字段明细 第627行,数据库总表·输出字段明细 第627行
+moneyflow_ind_dc,close,板块最新指数,未注明,Y,数据库总表·输出字段明细 第628行,未注明
+moneyflow_ind_dc,net_amount,今日主力净流入 净额（元）,元,Y,数据库总表·输出字段明细 第629行,数据库总表·输出字段明细 第629行
+moneyflow_ind_dc,net_amount_rate,今日主力净流入净占比%,%,Y,数据库总表·输出字段明细 第630行,数据库总表·输出字段明细 第630行
+moneyflow_ind_dc,buy_elg_amount,今日超大单净流入 净额（元）,元,Y,数据库总表·输出字段明细 第631行,数据库总表·输出字段明细 第631行
+moneyflow_ind_dc,buy_elg_amount_rate,今日超大单净流入 净占比%,%,Y,数据库总表·输出字段明细 第632行,数据库总表·输出字段明细 第632行
+moneyflow_ind_dc,buy_lg_amount,今日大单净流入 净额（元）,元,Y,数据库总表·输出字段明细 第633行,数据库总表·输出字段明细 第633行
+moneyflow_ind_dc,buy_lg_amount_rate,今日大单净流入 净占比%,%,Y,数据库总表·输出字段明细 第634行,数据库总表·输出字段明细 第634行
+moneyflow_ind_dc,buy_md_amount,今日中单净流入 净额（元）,元,Y,数据库总表·输出字段明细 第635行,数据库总表·输出字段明细 第635行
+moneyflow_ind_dc,buy_md_amount_rate,今日中单净流入 净占比%,%,Y,数据库总表·输出字段明细 第636行,数据库总表·输出字段明细 第636行
+moneyflow_ind_dc,buy_sm_amount,今日小单净流入 净额（元）,元,Y,数据库总表·输出字段明细 第637行,数据库总表·输出字段明细 第637行
+moneyflow_ind_dc,buy_sm_amount_rate,今日小单净流入 净占比%,%,Y,数据库总表·输出字段明细 第638行,数据库总表·输出字段明细 第638行
+moneyflow_ind_dc,buy_sm_amount_stock,今日主力净流入最大股,未注明,Y,数据库总表·输出字段明细 第639行,未注明
+moneyflow_ind_dc,rank,序号,未注明,Y,数据库总表·输出字段明细 第640行,未注明
+moneyflow_mkt_dc,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第641行,未注明
+moneyflow_mkt_dc,close_sh,上证收盘价（点）,点,Y,数据库总表·输出字段明细 第642行,数据库总表·输出字段明细 第642行
+moneyflow_mkt_dc,pct_change_sh,上证涨跌幅(%),%,Y,数据库总表·输出字段明细 第643行,数据库总表·输出字段明细 第643行
+moneyflow_mkt_dc,close_sz,深证收盘价（点）,点,Y,数据库总表·输出字段明细 第644行,数据库总表·输出字段明细 第644行
+moneyflow_mkt_dc,pct_change_sz,深证涨跌幅(%),%,Y,数据库总表·输出字段明细 第645行,数据库总表·输出字段明细 第645行
+moneyflow_mkt_dc,net_amount,今日主力净流入 净额（元）,元,Y,数据库总表·输出字段明细 第646行,数据库总表·输出字段明细 第646行
+moneyflow_mkt_dc,net_amount_rate,今日主力净流入净占比%,%,Y,数据库总表·输出字段明细 第647行,数据库总表·输出字段明细 第647行
+moneyflow_mkt_dc,buy_elg_amount,今日超大单净流入 净额（元）,元,Y,数据库总表·输出字段明细 第648行,数据库总表·输出字段明细 第648行
+moneyflow_mkt_dc,buy_elg_amount_rate,今日超大单净流入 净占比%,%,Y,数据库总表·输出字段明细 第649行,数据库总表·输出字段明细 第649行
+moneyflow_mkt_dc,buy_lg_amount,今日大单净流入 净额（元）,元,Y,数据库总表·输出字段明细 第650行,数据库总表·输出字段明细 第650行
+moneyflow_mkt_dc,buy_lg_amount_rate,今日大单净流入 净占比%,%,Y,数据库总表·输出字段明细 第651行,数据库总表·输出字段明细 第651行
+moneyflow_mkt_dc,buy_md_amount,今日中单净流入 净额（元）,元,Y,数据库总表·输出字段明细 第652行,数据库总表·输出字段明细 第652行
+moneyflow_mkt_dc,buy_md_amount_rate,今日中单净流入 净占比%,%,Y,数据库总表·输出字段明细 第653行,数据库总表·输出字段明细 第653行
+moneyflow_mkt_dc,buy_sm_amount,今日小单净流入 净额（元）,元,Y,数据库总表·输出字段明细 第654行,数据库总表·输出字段明细 第654行
+moneyflow_mkt_dc,buy_sm_amount_rate,今日小单净流入 净占比%,%,Y,数据库总表·输出字段明细 第655行,数据库总表·输出字段明细 第655行
+top_list,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第656行,未注明
+top_list,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第657行,未注明
+top_list,name,名称,未注明,Y,数据库总表·输出字段明细 第658行,未注明
+top_list,close,收盘价,未注明,Y,数据库总表·输出字段明细 第659行,未注明
+top_list,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第660行,未注明
+top_list,turnover_rate,换手率,未注明,Y,数据库总表·输出字段明细 第661行,未注明
+top_list,amount,总成交额,未注明,Y,数据库总表·输出字段明细 第662行,未注明
+top_list,l_sell,龙虎榜卖出额,未注明,Y,数据库总表·输出字段明细 第663行,未注明
+top_list,l_buy,龙虎榜买入额,未注明,Y,数据库总表·输出字段明细 第664行,未注明
+top_list,l_amount,龙虎榜成交额,未注明,Y,数据库总表·输出字段明细 第665行,未注明
+top_list,net_amount,龙虎榜净买入额,未注明,Y,数据库总表·输出字段明细 第666行,未注明
+top_list,net_rate,龙虎榜净买额占比,未注明,Y,数据库总表·输出字段明细 第667行,未注明
+top_list,amount_rate,龙虎榜成交额占比,未注明,Y,数据库总表·输出字段明细 第668行,未注明
+top_list,float_values,当日流通市值,未注明,Y,数据库总表·输出字段明细 第669行,未注明
+top_list,reason,上榜理由,未注明,Y,数据库总表·输出字段明细 第670行,未注明
+top_inst,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第671行,未注明
+top_inst,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第672行,未注明
+top_inst,exalter,营业部名称,未注明,Y,数据库总表·输出字段明细 第673行,未注明
+top_inst,side,买卖类型0：买入金额最大的前5名， 1：卖出金额最大的前5名,未注明,Y,数据库总表·输出字段明细 第674行,未注明
+top_inst,buy,买入额（元）,元,Y,数据库总表·输出字段明细 第675行,数据库总表·输出字段明细 第675行
+top_inst,buy_rate,买入占总成交比例,未注明,Y,数据库总表·输出字段明细 第676行,未注明
+top_inst,sell,卖出额（元）,元,Y,数据库总表·输出字段明细 第677行,数据库总表·输出字段明细 第677行
+top_inst,sell_rate,卖出占总成交比例,未注明,Y,数据库总表·输出字段明细 第678行,未注明
+top_inst,net_buy,净成交额（元）,元,Y,数据库总表·输出字段明细 第679行,数据库总表·输出字段明细 第679行
+top_inst,reason,上榜理由,未注明,Y,数据库总表·输出字段明细 第680行,未注明
+limit_list_ths,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第681行,未注明
+limit_list_ths,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第682行,未注明
+limit_list_ths,name,股票名称,未注明,Y,数据库总表·输出字段明细 第683行,未注明
+limit_list_ths,price,收盘价(元),元,Y,数据库总表·输出字段明细 第684行,数据库总表·输出字段明细 第684行
+limit_list_ths,pct_chg,涨跌幅%,%,Y,数据库总表·输出字段明细 第685行,数据库总表·输出字段明细 第685行
+limit_list_ths,open_num,打开次数,未注明,Y,数据库总表·输出字段明细 第686行,未注明
+limit_list_ths,lu_desc,涨停原因,未注明,Y,数据库总表·输出字段明细 第687行,未注明
+limit_list_ths,limit_type,板单类别,未注明,Y,数据库总表·输出字段明细 第688行,未注明
+limit_list_ths,tag,涨停标签,未注明,Y,数据库总表·输出字段明细 第689行,未注明
+limit_list_ths,status,涨停状态（N连板、一字板）,未注明,Y,数据库总表·输出字段明细 第690行,未注明
+limit_list_ths,first_lu_time,首次涨停时间,未注明,N,数据库总表·输出字段明细 第691行,未注明
+limit_list_ths,last_lu_time,最后涨停时间,未注明,N,数据库总表·输出字段明细 第692行,未注明
+limit_list_ths,first_ld_time,首次跌停时间,未注明,N,数据库总表·输出字段明细 第693行,未注明
+limit_list_ths,last_ld_time,最后跌停时间,未注明,N,数据库总表·输出字段明细 第694行,未注明
+limit_list_ths,limit_order,封单量(元|个),元|个,Y,数据库总表·输出字段明细 第695行,数据库总表·输出字段明细 第695行
+limit_list_ths,limit_amount,封单额(元|个),元|个,Y,数据库总表·输出字段明细 第696行,数据库总表·输出字段明细 第696行
+limit_list_ths,turnover_rate,换手率%,%,Y,数据库总表·输出字段明细 第697行,数据库总表·输出字段明细 第697行
+limit_list_ths,free_float,实际流通(元|个),元|个,Y,数据库总表·输出字段明细 第698行,数据库总表·输出字段明细 第698行
+limit_list_ths,lu_limit_order,最大封单(元|个),元|个,Y,数据库总表·输出字段明细 第699行,数据库总表·输出字段明细 第699行
+limit_list_ths,limit_up_suc_rate,近一年涨停封板率,未注明,Y,数据库总表·输出字段明细 第700行,未注明
+limit_list_ths,turnover,成交额,未注明,Y,数据库总表·输出字段明细 第701行,未注明
+limit_list_ths,rise_rate,涨速,未注明,N,数据库总表·输出字段明细 第702行,未注明
+limit_list_ths,sum_float,总市值（亿元）,亿元,N,数据库总表·输出字段明细 第703行,数据库总表·输出字段明细 第703行
+limit_list_ths,market_type,股票类型：HS沪深主板、GEM创业板、STAR科创板,未注明,Y,数据库总表·输出字段明细 第704行,未注明
+limit_list_d,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第705行,未注明
+limit_list_d,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第706行,未注明
+limit_list_d,industry,所属行业,未注明,Y,数据库总表·输出字段明细 第707行,未注明
+limit_list_d,name,股票名称,未注明,Y,数据库总表·输出字段明细 第708行,未注明
+limit_list_d,close,收盘价,未注明,Y,数据库总表·输出字段明细 第709行,未注明
+limit_list_d,pct_chg,涨跌幅（%）,%,Y,数据库总表·输出字段明细 第710行,数据库总表·输出字段明细 第710行
+limit_list_d,amount,成交额（元）,元,Y,数据库总表·输出字段明细 第711行,数据库总表·输出字段明细 第711行
+limit_list_d,limit_amount,板上成交金额(元，成交价格为该股票跌停价的所有成交额的总和，涨停无此数据),元,Y,数据库总表·输出字段明细 第712行,数据库总表·输出字段明细 第712行
+limit_list_d,float_mv,流通市值(元）,元,Y,数据库总表·输出字段明细 第713行,数据库总表·输出字段明细 第713行
+limit_list_d,total_mv,总市值（元）,元,Y,数据库总表·输出字段明细 第714行,数据库总表·输出字段明细 第714行
+limit_list_d,turnover_ratio,换手率(%),%,Y,数据库总表·输出字段明细 第715行,数据库总表·输出字段明细 第715行
+limit_list_d,fd_amount,封单金额（元，以涨停价买入挂单的资金总量）,元,Y,数据库总表·输出字段明细 第716行,数据库总表·输出字段明细 第716行
+limit_list_d,first_time,首次封板时间（跌停无此数据-个股第一次触及涨停的时间）,未注明,Y,数据库总表·输出字段明细 第717行,未注明
+limit_list_d,last_time,最后封板时间（个股最后一次触及涨跌停的时间）,未注明,Y,数据库总表·输出字段明细 第718行,未注明
+limit_list_d,open_times,炸板次数(跌停为开板次数),未注明,Y,数据库总表·输出字段明细 第719行,未注明
+limit_list_d,up_stat,涨停统计（N/T T天有N次涨停）,未注明,Y,数据库总表·输出字段明细 第720行,未注明
+limit_list_d,limit_times,连板数（个股连续封板数量）,未注明,Y,数据库总表·输出字段明细 第721行,未注明
+limit_list_d,limit,D跌停U涨停Z炸板,未注明,Y,数据库总表·输出字段明细 第722行,未注明
+limit_step,ts_code,代码,未注明,Y,数据库总表·输出字段明细 第723行,未注明
+limit_step,name,名称,未注明,Y,数据库总表·输出字段明细 第724行,未注明
+limit_step,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第725行,未注明
+limit_step,nums,连板次数,未注明,Y,数据库总表·输出字段明细 第726行,未注明
+limit_cpt_list,ts_code,板块代码,未注明,Y,数据库总表·输出字段明细 第727行,未注明
+limit_cpt_list,name,板块名称,未注明,Y,数据库总表·输出字段明细 第728行,未注明
+limit_cpt_list,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第729行,未注明
+limit_cpt_list,days,上榜天数,未注明,Y,数据库总表·输出字段明细 第730行,未注明
+limit_cpt_list,up_stat,连板高度,未注明,Y,数据库总表·输出字段明细 第731行,未注明
+limit_cpt_list,cons_nums,连板家数,未注明,Y,数据库总表·输出字段明细 第732行,未注明
+limit_cpt_list,up_nums,涨停家数,未注明,Y,数据库总表·输出字段明细 第733行,未注明
+limit_cpt_list,pct_chg,涨跌幅%,%,Y,数据库总表·输出字段明细 第734行,数据库总表·输出字段明细 第734行
+limit_cpt_list,rank,板块热点排名,未注明,Y,数据库总表·输出字段明细 第735行,未注明
+ths_index,ts_code,代码,未注明,Y,数据库总表·输出字段明细 第736行,未注明
+ths_index,name,名称,未注明,Y,数据库总表·输出字段明细 第737行,未注明
+ths_index,count,成分个数,未注明,Y,数据库总表·输出字段明细 第738行,未注明
+ths_index,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第739行,未注明
+ths_index,list_date,上市日期,未注明,Y,数据库总表·输出字段明细 第740行,未注明
+ths_index,type,N概念指数S特色指数,未注明,Y,数据库总表·输出字段明细 第741行,未注明
+ths_daily,ts_code,TS指数代码,未注明,Y,数据库总表·输出字段明细 第742行,未注明
+ths_daily,trade_date,交易日,未注明,Y,数据库总表·输出字段明细 第743行,未注明
+ths_daily,close,收盘点位,未注明,Y,数据库总表·输出字段明细 第744行,未注明
+ths_daily,open,开盘点位,未注明,Y,数据库总表·输出字段明细 第745行,未注明
+ths_daily,high,最高点位,未注明,Y,数据库总表·输出字段明细 第746行,未注明
+ths_daily,low,最低点位,未注明,Y,数据库总表·输出字段明细 第747行,未注明
+ths_daily,pre_close,昨日收盘点,未注明,Y,数据库总表·输出字段明细 第748行,未注明
+ths_daily,avg_price,平均价,未注明,Y,数据库总表·输出字段明细 第749行,未注明
+ths_daily,change,涨跌点位,未注明,Y,数据库总表·输出字段明细 第750行,未注明
+ths_daily,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第751行,未注明
+ths_daily,vol,成交量（手）,手,Y,数据库总表·输出字段明细 第752行,数据库总表·输出字段明细 第752行
+ths_daily,turnover_rate,换手率（%）,%,Y,数据库总表·输出字段明细 第753行,数据库总表·输出字段明细 第753行
+ths_daily,total_mv,总市值（元）,元,N,数据库总表·输出字段明细 第754行,数据库总表·输出字段明细 第754行
+ths_daily,float_mv,流通市值（元）,元,N,数据库总表·输出字段明细 第755行,数据库总表·输出字段明细 第755行
+ths_member,ts_code,指数代码,未注明,Y,数据库总表·输出字段明细 第756行,未注明
+ths_member,con_code,股票代码,未注明,Y,数据库总表·输出字段明细 第757行,未注明
+ths_member,con_name,股票名称,未注明,Y,数据库总表·输出字段明细 第758行,未注明
+ths_member,weight,权重(暂无),未注明,N,数据库总表·输出字段明细 第759行,未注明
+ths_member,in_date,纳入日期(暂无),未注明,N,数据库总表·输出字段明细 第760行,未注明
+ths_member,out_date,剔除日期(暂无),未注明,N,数据库总表·输出字段明细 第761行,未注明
+ths_member,is_new,是否最新Y是N否,未注明,N,数据库总表·输出字段明细 第762行,未注明
+dc_index,ts_code,概念代码,未注明,Y,数据库总表·输出字段明细 第763行,未注明
+dc_index,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第764行,未注明
+dc_index,name,概念名称,未注明,Y,数据库总表·输出字段明细 第765行,未注明
+dc_index,leading,领涨股票名称,未注明,Y,数据库总表·输出字段明细 第766行,未注明
+dc_index,leading_code,领涨股票代码,未注明,Y,数据库总表·输出字段明细 第767行,未注明
+dc_index,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第768行,未注明
+dc_index,leading_pct,领涨股票涨跌幅,未注明,Y,数据库总表·输出字段明细 第769行,未注明
+dc_index,total_mv,总市值（万元）,万元,Y,数据库总表·输出字段明细 第770行,数据库总表·输出字段明细 第770行
+dc_index,turnover_rate,换手率,未注明,Y,数据库总表·输出字段明细 第771行,未注明
+dc_index,up_num,上涨家数,未注明,Y,数据库总表·输出字段明细 第772行,未注明
+dc_index,down_num,下降家数,未注明,Y,数据库总表·输出字段明细 第773行,未注明
+dc_index,idx_type,板块类型(行业板块、概念板块、地域板块),未注明,Y,数据库总表·输出字段明细 第774行,未注明
+dc_index,level,行业层级,未注明,Y,数据库总表·输出字段明细 第775行,未注明
+dc_member,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第776行,未注明
+dc_member,ts_code,概念代码,未注明,Y,数据库总表·输出字段明细 第777行,未注明
+dc_member,con_code,成分代码,未注明,Y,数据库总表·输出字段明细 第778行,未注明
+dc_member,name,成分股名称,未注明,Y,数据库总表·输出字段明细 第779行,未注明
+dc_daily,ts_code,板块代码,未注明,Y,数据库总表·输出字段明细 第780行,未注明
+dc_daily,trade_date,交易日,未注明,Y,数据库总表·输出字段明细 第781行,未注明
+dc_daily,close,收盘点位,未注明,Y,数据库总表·输出字段明细 第782行,未注明
+dc_daily,open,开盘点位,未注明,Y,数据库总表·输出字段明细 第783行,未注明
+dc_daily,high,最高点位,未注明,Y,数据库总表·输出字段明细 第784行,未注明
+dc_daily,low,最低点位,未注明,Y,数据库总表·输出字段明细 第785行,未注明
+dc_daily,change,涨跌点位,未注明,Y,数据库总表·输出字段明细 第786行,未注明
+dc_daily,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第787行,未注明
+dc_daily,vol,成交量(股),股,Y,数据库总表·输出字段明细 第788行,数据库总表·输出字段明细 第788行
+dc_daily,amount,成交额(元),元,Y,数据库总表·输出字段明细 第789行,数据库总表·输出字段明细 第789行
+dc_daily,swing,振幅,未注明,Y,数据库总表·输出字段明细 第790行,未注明
+dc_daily,turnover_rate,换手率,未注明,Y,数据库总表·输出字段明细 第791行,未注明
+dc_daily,category,分类板块,未注明,Y,数据库总表·输出字段明细 第792行,未注明
+hm_list,name,游资名称,未注明,Y,数据库总表·输出字段明细 第793行,未注明
+hm_list,desc,说明,未注明,Y,数据库总表·输出字段明细 第794行,未注明
+hm_list,orgs,关联机构,未注明,Y,数据库总表·输出字段明细 第795行,未注明
+hm_detail,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第796行,未注明
+hm_detail,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第797行,未注明
+hm_detail,ts_name,股票名称,未注明,Y,数据库总表·输出字段明细 第798行,未注明
+hm_detail,buy_amount,买入金额（元）,元,Y,数据库总表·输出字段明细 第799行,数据库总表·输出字段明细 第799行
+hm_detail,sell_amount,卖出金额（元）,元,Y,数据库总表·输出字段明细 第800行,数据库总表·输出字段明细 第800行
+hm_detail,net_amount,净买卖（元）,元,Y,数据库总表·输出字段明细 第801行,数据库总表·输出字段明细 第801行
+hm_detail,hm_name,游资名称,未注明,Y,数据库总表·输出字段明细 第802行,未注明
+hm_detail,hm_orgs,关联机构（一般为营业部或机构专用）,未注明,Y,数据库总表·输出字段明细 第803行,未注明
+hm_detail,tag,标签,未注明,N,数据库总表·输出字段明细 第804行,未注明
+ths_hot,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第805行,未注明
+ths_hot,data_type,数据类型,未注明,Y,数据库总表·输出字段明细 第806行,未注明
+ths_hot,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第807行,未注明
+ths_hot,ts_name,股票名称,未注明,Y,数据库总表·输出字段明细 第808行,未注明
+ths_hot,rank,排行,未注明,Y,数据库总表·输出字段明细 第809行,未注明
+ths_hot,pct_change,涨跌幅%,%,Y,数据库总表·输出字段明细 第810行,数据库总表·输出字段明细 第810行
+ths_hot,current_price,当前价格,未注明,Y,数据库总表·输出字段明细 第811行,未注明
+ths_hot,concept,标签,未注明,Y,数据库总表·输出字段明细 第812行,未注明
+ths_hot,rank_reason,上榜解读,未注明,Y,数据库总表·输出字段明细 第813行,未注明
+ths_hot,hot,热度值,未注明,Y,数据库总表·输出字段明细 第814行,未注明
+ths_hot,rank_time,排行榜获取时间,未注明,Y,数据库总表·输出字段明细 第815行,未注明
+dc_hot,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第816行,未注明
+dc_hot,data_type,数据类型,未注明,Y,数据库总表·输出字段明细 第817行,未注明
+dc_hot,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第818行,未注明
+dc_hot,ts_name,股票名称,未注明,Y,数据库总表·输出字段明细 第819行,未注明
+dc_hot,rank,排行或者热度,未注明,Y,数据库总表·输出字段明细 第820行,未注明
+dc_hot,pct_change,涨跌幅%,%,Y,数据库总表·输出字段明细 第821行,数据库总表·输出字段明细 第821行
+dc_hot,current_price,当前价,未注明,Y,数据库总表·输出字段明细 第822行,未注明
+dc_hot,rank_time,排行榜获取时间,未注明,Y,数据库总表·输出字段明细 第823行,未注明
+etf_basic,ts_code,基金交易代码,未注明,Y,数据库总表·输出字段明细 第824行,未注明
+etf_basic,csname,ETF中文简称,未注明,Y,数据库总表·输出字段明细 第825行,未注明
+etf_basic,extname,ETF扩位简称(对应交易所简称),未注明,Y,数据库总表·输出字段明细 第826行,未注明
+etf_basic,cname,基金中文全称,未注明,Y,数据库总表·输出字段明细 第827行,未注明
+etf_basic,index_code,ETF基准指数代码,未注明,Y,数据库总表·输出字段明细 第828行,未注明
+etf_basic,index_name,ETF基准指数中文全称,未注明,Y,数据库总表·输出字段明细 第829行,未注明
+etf_basic,setup_date,设立日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第830行,未注明
+etf_basic,list_date,上市日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第831行,未注明
+etf_basic,list_status,存续状态（L上市 D退市 P待上市）,未注明,Y,数据库总表·输出字段明细 第832行,未注明
+etf_basic,exchange,交易所（上交所SH 深交所SZ）,未注明,Y,数据库总表·输出字段明细 第833行,未注明
+etf_basic,mgr_name,基金管理人简称,未注明,Y,数据库总表·输出字段明细 第834行,未注明
+etf_basic,custod_name,基金托管人名称,未注明,Y,数据库总表·输出字段明细 第835行,未注明
+etf_basic,mgt_fee,基金管理人收取的费用,未注明,Y,数据库总表·输出字段明细 第836行,未注明
+etf_basic,etf_type,基金投资通道类型（境内、QDII）,未注明,Y,数据库总表·输出字段明细 第837行,未注明
+etf_basic,etflof,ETF或LOF型基金,未注明,N,数据库总表·输出字段明细 第838行,未注明
+etf_index,ts_code,指数代码,未注明,Y,数据库总表·输出字段明细 第841行,未注明
+etf_index,indx_name,指数全称,未注明,Y,数据库总表·输出字段明细 第842行,未注明
+etf_index,indx_csname,指数简称,未注明,Y,数据库总表·输出字段明细 第843行,未注明
+etf_index,pub_party_name,指数发布机构,未注明,Y,数据库总表·输出字段明细 第844行,未注明
+etf_index,pub_date,指数发布日期,未注明,Y,数据库总表·输出字段明细 第845行,未注明
+etf_index,base_date,指数基日,未注明,Y,数据库总表·输出字段明细 第846行,未注明
+etf_index,bp,指数基点(点),点,Y,数据库总表·输出字段明细 第847行,数据库总表·输出字段明细 第847行
+etf_index,adj_circle,指数成份证券调整周期,未注明,Y,数据库总表·输出字段明细 第848行,未注明
+fund_daily,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第849行,P2-1 T19
+fund_daily,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第850行,P2-1 T19
+fund_daily,open,开盘价(元),元,Y,数据库总表·输出字段明细 第851行,数据库总表·输出字段明细 第851行
+fund_daily,high,最高价(元),元,Y,数据库总表·输出字段明细 第852行,数据库总表·输出字段明细 第852行
+fund_daily,low,最低价(元),元,Y,数据库总表·输出字段明细 第853行,数据库总表·输出字段明细 第853行
+fund_daily,close,收盘价(元),元,Y,数据库总表·输出字段明细 第854行,P2-1 T19
+fund_daily,pre_close,昨收盘价(元),元,Y,数据库总表·输出字段明细 第855行,数据库总表·输出字段明细 第855行
+fund_daily,change,涨跌额(元),元,Y,数据库总表·输出字段明细 第856行,数据库总表·输出字段明细 第856行
+fund_daily,pct_chg,涨跌幅(%),%,Y,数据库总表·输出字段明细 第857行,P2-1 T19
+fund_daily,vol,成交量(手),手,Y,数据库总表·输出字段明细 第858行,P2-1 T19
+fund_daily,amount,成交额(千元),千元,Y,数据库总表·输出字段明细 第859行,P2-1 T19
+fund_adj,ts_code,ts基金代码,未注明,Y,数据库总表·输出字段明细 第860行,未注明
+fund_adj,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第861行,未注明
+fund_adj,adj_factor,复权因子,未注明,Y,数据库总表·输出字段明细 第862行,未注明
+etf_limit,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第863行,未注明
+etf_limit,ts_code,合约代码,未注明,Y,数据库总表·输出字段明细 第864行,未注明
+etf_limit,pre_close,昨日收盘价,未注明,N,数据库总表·输出字段明细 第865行,未注明
+etf_limit,up_limit,涨停价,未注明,Y,数据库总表·输出字段明细 第866行,未注明
+etf_limit,down_limit,跌停价,未注明,Y,数据库总表·输出字段明细 第867行,未注明
+etf_limit,asset_type,类型 ETF,未注明,N,数据库总表·输出字段明细 第868行,未注明
+etf_limit,exchange,交易所：SSE/SZSE,未注明,N,数据库总表·输出字段明细 第869行,未注明
+fund_factor_pro,ts_code,基金代码,未注明,Y,数据库总表·输出字段明细 第870行,未注明
+fund_factor_pro,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第871行,未注明
+fund_factor_pro,trade_date_doris,日期,未注明,Y,数据库总表·输出字段明细 第872行,未注明
+fund_factor_pro,open,开盘价,未注明,Y,数据库总表·输出字段明细 第873行,未注明
+fund_factor_pro,high,最高价,未注明,Y,数据库总表·输出字段明细 第874行,未注明
+fund_factor_pro,low,最低价,未注明,Y,数据库总表·输出字段明细 第875行,未注明
+fund_factor_pro,close,收盘价,未注明,Y,数据库总表·输出字段明细 第876行,未注明
+fund_factor_pro,pre_close,昨收价,未注明,Y,数据库总表·输出字段明细 第877行,未注明
+fund_factor_pro,change,涨跌额,未注明,Y,数据库总表·输出字段明细 第878行,未注明
+fund_factor_pro,pct_change,涨跌幅 （未复权，如果是复权请用 通用行情接口 ）,未注明,Y,数据库总表·输出字段明细 第879行,未注明
+fund_factor_pro,vol,成交量 （手）,手,Y,数据库总表·输出字段明细 第880行,数据库总表·输出字段明细 第880行
+fund_factor_pro,amount,成交额 （千元）,千元,Y,数据库总表·输出字段明细 第881行,数据库总表·输出字段明细 第881行
+fund_factor_pro,asi_bfq,"振动升降指标-OPEN, CLOSE, HIGH, LOW, M1=26, M2=10",未注明,Y,数据库总表·输出字段明细 第882行,未注明
+fund_factor_pro,asit_bfq,"振动升降指标-OPEN, CLOSE, HIGH, LOW, M1=26, M2=10",未注明,Y,数据库总表·输出字段明细 第883行,未注明
+fund_factor_pro,atr_bfq,"真实波动N日平均值-CLOSE, HIGH, LOW, N=20",未注明,Y,数据库总表·输出字段明细 第884行,未注明
+fund_factor_pro,bbi_bfq,"BBI多空指标-CLOSE, M1=3, M2=6, M3=12, M4=20",未注明,Y,数据库总表·输出字段明细 第885行,未注明
+fund_factor_pro,bias1_bfq,"BIAS乖离率-CLOSE, L1=6, L2=12, L3=24",未注明,Y,数据库总表·输出字段明细 第886行,未注明
+fund_factor_pro,bias2_bfq,"BIAS乖离率-CLOSE, L1=6, L2=12, L3=24",未注明,Y,数据库总表·输出字段明细 第887行,未注明
+fund_factor_pro,bias3_bfq,"BIAS乖离率-CLOSE, L1=6, L2=12, L3=24",未注明,Y,数据库总表·输出字段明细 第888行,未注明
+fund_factor_pro,boll_lower_bfq,"BOLL指标，布林带-CLOSE, N=20, P=2",未注明,Y,数据库总表·输出字段明细 第889行,未注明
+fund_factor_pro,boll_mid_bfq,"BOLL指标，布林带-CLOSE, N=20, P=2",未注明,Y,数据库总表·输出字段明细 第890行,未注明
+fund_factor_pro,boll_upper_bfq,"BOLL指标，布林带-CLOSE, N=20, P=2",未注明,Y,数据库总表·输出字段明细 第891行,未注明
+fund_factor_pro,brar_ar_bfq,"BRAR情绪指标-OPEN, CLOSE, HIGH, LOW, M1=26",未注明,Y,数据库总表·输出字段明细 第892行,未注明
+fund_factor_pro,brar_br_bfq,"BRAR情绪指标-OPEN, CLOSE, HIGH, LOW, M1=26",未注明,Y,数据库总表·输出字段明细 第893行,未注明
+fund_factor_pro,cci_bfq,"顺势指标又叫CCI指标-CLOSE, HIGH, LOW, N=14",未注明,Y,数据库总表·输出字段明细 第894行,未注明
+fund_factor_pro,cr_bfq,"CR价格动量指标-CLOSE, HIGH, LOW, N=20",未注明,Y,数据库总表·输出字段明细 第895行,未注明
+fund_factor_pro,dfma_dif_bfq,"平行线差指标-CLOSE, N1=10, N2=50, M=10",未注明,Y,数据库总表·输出字段明细 第896行,未注明
+fund_factor_pro,dfma_difma_bfq,"平行线差指标-CLOSE, N1=10, N2=50, M=10",未注明,Y,数据库总表·输出字段明细 第897行,未注明
+fund_factor_pro,dmi_adx_bfq,"动向指标-CLOSE, HIGH, LOW, M1=14, M2=6",未注明,Y,数据库总表·输出字段明细 第898行,未注明
+fund_factor_pro,dmi_adxr_bfq,"动向指标-CLOSE, HIGH, LOW, M1=14, M2=6",未注明,Y,数据库总表·输出字段明细 第899行,未注明
+fund_factor_pro,dmi_mdi_bfq,"动向指标-CLOSE, HIGH, LOW, M1=14, M2=6",未注明,Y,数据库总表·输出字段明细 第900行,未注明
+fund_factor_pro,dmi_pdi_bfq,"动向指标-CLOSE, HIGH, LOW, M1=14, M2=6",未注明,Y,数据库总表·输出字段明细 第901行,未注明
+fund_factor_pro,downdays,连跌天数,未注明,Y,数据库总表·输出字段明细 第902行,未注明
+fund_factor_pro,updays,连涨天数,未注明,Y,数据库总表·输出字段明细 第903行,未注明
+fund_factor_pro,dpo_bfq,"区间震荡线-CLOSE, M1=20, M2=10, M3=6",未注明,Y,数据库总表·输出字段明细 第904行,未注明
+fund_factor_pro,madpo_bfq,"区间震荡线-CLOSE, M1=20, M2=10, M3=6",未注明,Y,数据库总表·输出字段明细 第905行,未注明
+fund_factor_pro,ema_bfq_10,指数移动平均-N=10,未注明,Y,数据库总表·输出字段明细 第906行,未注明
+fund_factor_pro,ema_bfq_20,指数移动平均-N=20,未注明,Y,数据库总表·输出字段明细 第907行,未注明
+fund_factor_pro,ema_bfq_250,指数移动平均-N=250,未注明,Y,数据库总表·输出字段明细 第908行,未注明
+fund_factor_pro,ema_bfq_30,指数移动平均-N=30,未注明,Y,数据库总表·输出字段明细 第909行,未注明
+fund_factor_pro,ema_bfq_5,指数移动平均-N=5,未注明,Y,数据库总表·输出字段明细 第910行,未注明
+fund_factor_pro,ema_bfq_60,指数移动平均-N=60,未注明,Y,数据库总表·输出字段明细 第911行,未注明
+fund_factor_pro,ema_bfq_90,指数移动平均-N=90,未注明,Y,数据库总表·输出字段明细 第912行,未注明
+fund_factor_pro,emv_bfq,"简易波动指标-HIGH, LOW, VOL, N=14, M=9",未注明,Y,数据库总表·输出字段明细 第913行,未注明
+fund_factor_pro,maemv_bfq,"简易波动指标-HIGH, LOW, VOL, N=14, M=9",未注明,Y,数据库总表·输出字段明细 第914行,未注明
+fund_factor_pro,expma_12_bfq,"EMA指数平均数指标-CLOSE, N1=12, N2=50",未注明,Y,数据库总表·输出字段明细 第915行,未注明
+fund_factor_pro,expma_50_bfq,"EMA指数平均数指标-CLOSE, N1=12, N2=50",未注明,Y,数据库总表·输出字段明细 第916行,未注明
+fund_factor_pro,kdj_bfq,"KDJ指标-CLOSE, HIGH, LOW, N=9, M1=3, M2=3",未注明,Y,数据库总表·输出字段明细 第917行,未注明
+fund_factor_pro,kdj_d_bfq,"KDJ指标-CLOSE, HIGH, LOW, N=9, M1=3, M2=3",未注明,Y,数据库总表·输出字段明细 第918行,未注明
+fund_factor_pro,kdj_k_bfq,"KDJ指标-CLOSE, HIGH, LOW, N=9, M1=3, M2=3",未注明,Y,数据库总表·输出字段明细 第919行,未注明
+fund_factor_pro,ktn_down_bfq,"肯特纳交易通道, N选20日，ATR选10日-CLOSE, HIGH, LOW, N=20, M=10",未注明,Y,数据库总表·输出字段明细 第920行,未注明
+fund_factor_pro,ktn_mid_bfq,"肯特纳交易通道, N选20日，ATR选10日-CLOSE, HIGH, LOW, N=20, M=10",未注明,Y,数据库总表·输出字段明细 第921行,未注明
+fund_factor_pro,ktn_upper_bfq,"肯特纳交易通道, N选20日，ATR选10日-CLOSE, HIGH, LOW, N=20, M=10",未注明,Y,数据库总表·输出字段明细 第922行,未注明
+fund_factor_pro,lowdays,LOWRANGE(LOW)表示当前最低价是近多少周期内最低价的最小值,未注明,Y,数据库总表·输出字段明细 第923行,未注明
+fund_factor_pro,topdays,TOPRANGE(HIGH)表示当前最高价是近多少周期内最高价的最大值,未注明,Y,数据库总表·输出字段明细 第924行,未注明
+fund_factor_pro,ma_bfq_10,简单移动平均-N=10,未注明,Y,数据库总表·输出字段明细 第925行,未注明
+fund_factor_pro,ma_bfq_20,简单移动平均-N=20,未注明,Y,数据库总表·输出字段明细 第926行,未注明
+fund_factor_pro,ma_bfq_250,简单移动平均-N=250,未注明,Y,数据库总表·输出字段明细 第927行,未注明
+fund_factor_pro,ma_bfq_30,简单移动平均-N=30,未注明,Y,数据库总表·输出字段明细 第928行,未注明
+fund_factor_pro,ma_bfq_5,简单移动平均-N=5,未注明,Y,数据库总表·输出字段明细 第929行,未注明
+fund_factor_pro,ma_bfq_60,简单移动平均-N=60,未注明,Y,数据库总表·输出字段明细 第930行,未注明
+fund_factor_pro,ma_bfq_90,简单移动平均-N=90,未注明,Y,数据库总表·输出字段明细 第931行,未注明
+fund_factor_pro,macd_bfq,"MACD指标-CLOSE, SHORT=12, LONG=26, M=9",未注明,Y,数据库总表·输出字段明细 第932行,未注明
+fund_factor_pro,macd_dea_bfq,"MACD指标-CLOSE, SHORT=12, LONG=26, M=9",未注明,Y,数据库总表·输出字段明细 第933行,未注明
+fund_factor_pro,macd_dif_bfq,"MACD指标-CLOSE, SHORT=12, LONG=26, M=9",未注明,Y,数据库总表·输出字段明细 第934行,未注明
+fund_factor_pro,mass_bfq,"梅斯线-HIGH, LOW, N1=9, N2=25, M=6",未注明,Y,数据库总表·输出字段明细 第935行,未注明
+fund_factor_pro,ma_mass_bfq,"梅斯线-HIGH, LOW, N1=9, N2=25, M=6",未注明,Y,数据库总表·输出字段明细 第936行,未注明
+fund_factor_pro,mfi_bfq,"MFI指标是成交量的RSI指标-CLOSE, HIGH, LOW, VOL, N=14",未注明,Y,数据库总表·输出字段明细 第937行,未注明
+fund_factor_pro,mtm_bfq,"动量指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第938行,未注明
+fund_factor_pro,mtmma_bfq,"动量指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第939行,未注明
+fund_factor_pro,obv_bfq,"能量潮指标-CLOSE, VOL",未注明,Y,数据库总表·输出字段明细 第940行,未注明
+fund_factor_pro,psy_bfq,"投资者对股市涨跌产生心理波动的情绪指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第941行,未注明
+fund_factor_pro,psyma_bfq,"投资者对股市涨跌产生心理波动的情绪指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第942行,未注明
+fund_factor_pro,roc_bfq,"变动率指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第943行,未注明
+fund_factor_pro,maroc_bfq,"变动率指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第944行,未注明
+fund_factor_pro,rsi_bfq_12,"RSI指标-CLOSE, N=12",未注明,Y,数据库总表·输出字段明细 第945行,未注明
+fund_factor_pro,rsi_bfq_24,"RSI指标-CLOSE, N=24",未注明,Y,数据库总表·输出字段明细 第946行,未注明
+fund_factor_pro,rsi_bfq_6,"RSI指标-CLOSE, N=6",未注明,Y,数据库总表·输出字段明细 第947行,未注明
+fund_factor_pro,taq_down_bfq,"唐安奇通道(海龟)交易指标-HIGH, LOW, 20",未注明,Y,数据库总表·输出字段明细 第948行,未注明
+fund_factor_pro,taq_mid_bfq,"唐安奇通道(海龟)交易指标-HIGH, LOW, 20",未注明,Y,数据库总表·输出字段明细 第949行,未注明
+fund_factor_pro,taq_up_bfq,"唐安奇通道(海龟)交易指标-HIGH, LOW, 20",未注明,Y,数据库总表·输出字段明细 第950行,未注明
+fund_factor_pro,trix_bfq,"三重指数平滑平均线-CLOSE, M1=12, M2=20",未注明,Y,数据库总表·输出字段明细 第951行,未注明
+fund_factor_pro,trma_bfq,"三重指数平滑平均线-CLOSE, M1=12, M2=20",未注明,Y,数据库总表·输出字段明细 第952行,未注明
+fund_factor_pro,vr_bfq,"VR容量比率-CLOSE, VOL, M1=26",未注明,Y,数据库总表·输出字段明细 第953行,未注明
+fund_factor_pro,wr_bfq,"W&R 威廉指标-CLOSE, HIGH, LOW, N=10, N1=6",未注明,Y,数据库总表·输出字段明细 第954行,未注明
+fund_factor_pro,wr1_bfq,"W&R 威廉指标-CLOSE, HIGH, LOW, N=10, N1=6",未注明,Y,数据库总表·输出字段明细 第955行,未注明
+fund_factor_pro,xsii_td1_bfq,"薛斯通道II-CLOSE, HIGH, LOW, N=102, M=7",未注明,Y,数据库总表·输出字段明细 第956行,未注明
+fund_factor_pro,xsii_td2_bfq,"薛斯通道II-CLOSE, HIGH, LOW, N=102, M=7",未注明,Y,数据库总表·输出字段明细 第957行,未注明
+fund_factor_pro,xsii_td3_bfq,"薛斯通道II-CLOSE, HIGH, LOW, N=102, M=7",未注明,Y,数据库总表·输出字段明细 第958行,未注明
+fund_factor_pro,xsii_td4_bfq,"薛斯通道II-CLOSE, HIGH, LOW, N=102, M=7",未注明,Y,数据库总表·输出字段明细 第959行,未注明
+etf_share_size,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第960行,未注明
+etf_share_size,ts_code,ETF代码,未注明,Y,数据库总表·输出字段明细 第961行,未注明
+etf_share_size,etf_name,基金名称,未注明,Y,数据库总表·输出字段明细 第962行,未注明
+etf_share_size,total_share,总份额（万份）,万份,Y,数据库总表·输出字段明细 第963行,数据库总表·输出字段明细 第963行
+etf_share_size,total_size,总规模（万元）,万元,Y,数据库总表·输出字段明细 第964行,数据库总表·输出字段明细 第964行
+etf_share_size,nav,基金份额净值(元),元,N,数据库总表·输出字段明细 第965行,数据库总表·输出字段明细 第965行
+etf_share_size,close,收盘价（元）,元,N,数据库总表·输出字段明细 第966行,数据库总表·输出字段明细 第966行
+etf_share_size,exchange,交易所（SSE上交所 SZSE深交所 BSE北交所）,未注明,Y,数据库总表·输出字段明细 第967行,未注明
+etf_sh_cons,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第968行,未注明
+etf_sh_cons,ts_code,ETF代码,未注明,Y,数据库总表·输出字段明细 第969行,未注明
+etf_sh_cons,con_code,成分代码,未注明,Y,数据库总表·输出字段明细 第970行,未注明
+etf_sh_cons,con_name,成分名称,未注明,Y,数据库总表·输出字段明细 第971行,未注明
+etf_sh_cons,qty,股票数量(股),股,Y,数据库总表·输出字段明细 第972行,数据库总表·输出字段明细 第972行
+etf_sh_cons,sub_flag,现金替代标志：允许;必须,未注明,Y,数据库总表·输出字段明细 第973行,未注明
+etf_sh_cons,cpr,申购现金替代溢价比率（%）,%,Y,数据库总表·输出字段明细 第974行,数据库总表·输出字段明细 第974行
+etf_sh_cons,rdr,赎回现金替代折价比率（%）,%,Y,数据库总表·输出字段明细 第975行,数据库总表·输出字段明细 第975行
+etf_sh_cons,sca,替代金额(人民币元),人民币元,Y,数据库总表·输出字段明细 第976行,数据库总表·输出字段明细 第976行
+etf_sh_cons,exchange,交易所代码 HK港交所 SH上交所 SZ深交所 OTH其他 BJ北交所 IB银行间 SGEX上海黄金交易所,未注明,Y,数据库总表·输出字段明细 第977行,未注明
+etf_sz_cons,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第978行,未注明
+etf_sz_cons,ts_code,ETF代码,未注明,Y,数据库总表·输出字段明细 第979行,未注明
+etf_sz_cons,con_code,成分代码,未注明,Y,数据库总表·输出字段明细 第980行,未注明
+etf_sz_cons,con_name,成分名称,未注明,Y,数据库总表·输出字段明细 第981行,未注明
+etf_sz_cons,qty,股票数量(股),股,Y,数据库总表·输出字段明细 第982行,数据库总表·输出字段明细 第982行
+etf_sz_cons,sub_flag,现金替代标志：允许;必须,未注明,Y,数据库总表·输出字段明细 第983行,未注明
+etf_sz_cons,cpr,申购现金替代保证金率（%）,%,Y,数据库总表·输出字段明细 第984行,数据库总表·输出字段明细 第984行
+etf_sz_cons,rdr,赎回现金替代保证金率（%）,%,Y,数据库总表·输出字段明细 第985行,数据库总表·输出字段明细 第985行
+etf_sz_cons,sub_cc,申购替代金额(人民币元),人民币元,Y,数据库总表·输出字段明细 第986行,数据库总表·输出字段明细 第986行
+etf_sz_cons,red_cc,赎回替代金额(人民币元),人民币元,Y,数据库总表·输出字段明细 第987行,数据库总表·输出字段明细 第987行
+etf_sz_cons,exchange,交易所代码  HK港交所 SH上交所 SZ深交所 OTH其他 BJ北交所 IB银行间 SGEX上海黄金交易所,未注明,Y,数据库总表·输出字段明细 第988行,未注明
+etf_bs_sh_detail,ann_date,披露日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第989行,未注明
+etf_bs_sh_detail,trade_date,交易日日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第990行,未注明
+etf_bs_sh_detail,ts_code,ETF代码,未注明,Y,数据库总表·输出字段明细 第991行,未注明
+etf_bs_sh_detail,etf_name,基金名称,未注明,Y,数据库总表·输出字段明细 第992行,未注明
+etf_bs_sh_detail,comp_name,基金管理公司名称,未注明,Y,数据库总表·输出字段明细 第993行,未注明
+etf_bs_sh_detail,pre_cash_component,现金差额(元),元,Y,数据库总表·输出字段明细 第994行,数据库总表·输出字段明细 第994行
+etf_bs_sh_detail,navpercu,最小申购、赎回单位净值(元),元,Y,数据库总表·输出字段明细 第995行,数据库总表·输出字段明细 第995行
+etf_bs_sh_detail,nav,基金份额净值(元),元,Y,数据库总表·输出字段明细 第996行,数据库总表·输出字段明细 第996行
+etf_bs_sh_detail,estimated_cash_component,预估现金差额,未注明,Y,数据库总表·输出字段明细 第997行,未注明
+etf_bs_sh_detail,max_cash_ratio,现金替代比例上限(%),%,Y,数据库总表·输出字段明细 第998行,数据库总表·输出字段明细 第998行
+etf_bs_sh_detail,creation_limit,申购上限,未注明,Y,数据库总表·输出字段明细 第999行,未注明
+etf_bs_sh_detail,redemption_limit,赎回上限,未注明,Y,数据库总表·输出字段明细 第1000行,未注明
+etf_bs_sh_detail,publish_iopv,是否需要公布IOPV,未注明,Y,数据库总表·输出字段明细 第1001行,未注明
+etf_bs_sh_detail,creation_redemption_unit,最小申购、赎回单位(份),份,Y,数据库总表·输出字段明细 第1002行,数据库总表·输出字段明细 第1002行
+etf_bs_sh_detail,creation_redemption,申购赎回的允许情况,未注明,Y,数据库总表·输出字段明细 第1003行,未注明
+etf_bs_sh_detail,etf_class,ETF分类：01沪市单市场股票ETF、02债券ETF、03跨市场股票ETF、05货币ETF、06黄金ETF、08沪港深ETF、09科创板ETF、31科创创业ETF、32科创债ETF、33港股通ETF、37其他债券/可转债ETF,未注明,Y,数据库总表·输出字段明细 第1004行,未注明
+etf_bs_sz_detail,ann_date,披露日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1005行,未注明
+etf_bs_sz_detail,trade_date,交易日日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1006行,未注明
+etf_bs_sz_detail,ts_code,ETF代码,未注明,Y,数据库总表·输出字段明细 第1007行,未注明
+etf_bs_sz_detail,etf_name,基金名称,未注明,Y,数据库总表·输出字段明细 第1008行,未注明
+etf_bs_sz_detail,comp_name,基金管理公司名称,未注明,Y,数据库总表·输出字段明细 第1009行,未注明
+etf_bs_sz_detail,pre_cash_component,现金差额(元),元,Y,数据库总表·输出字段明细 第1010行,数据库总表·输出字段明细 第1010行
+etf_bs_sz_detail,navpercu,最小申购、赎回单位净值(元),元,Y,数据库总表·输出字段明细 第1011行,数据库总表·输出字段明细 第1011行
+etf_bs_sz_detail,nav,基金份额净值(元),元,Y,数据库总表·输出字段明细 第1012行,数据库总表·输出字段明细 第1012行
+etf_bs_sz_detail,estimated_cash_component,预估现金差额,未注明,Y,数据库总表·输出字段明细 第1013行,未注明
+etf_bs_sz_detail,max_cash_ratio,现金替代比例上限(%),%,Y,数据库总表·输出字段明细 第1014行,数据库总表·输出字段明细 第1014行
+etf_bs_sz_detail,creation_limit,申购上限,未注明,Y,数据库总表·输出字段明细 第1015行,未注明
+etf_bs_sz_detail,redemption_limit,赎回上限,未注明,Y,数据库总表·输出字段明细 第1016行,未注明
+etf_bs_sz_detail,publish_iopv,是否需要公布IOPV,未注明,Y,数据库总表·输出字段明细 第1017行,未注明
+etf_bs_sz_detail,creation_redemption_unit,最小申购、赎回单位(份),份,Y,数据库总表·输出字段明细 第1018行,数据库总表·输出字段明细 第1018行
+etf_bs_sz_detail,creation_redemption,申购赎回的允许情况,未注明,Y,数据库总表·输出字段明细 第1019行,未注明
+index_basic,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第1020行,P2-1 T11
+index_basic,name,简称,—,Y,数据库总表·输出字段明细 第1021行,P2-1 T11
+index_basic,fullname,指数全称,—,N,数据库总表·输出字段明细 第1022行,P2-1 T11
+index_basic,market,市场,未注明,Y,数据库总表·输出字段明细 第1023行,未注明
+index_basic,publisher,发布方,未注明,Y,数据库总表·输出字段明细 第1024行,未注明
+index_basic,index_type,指数风格,未注明,N,数据库总表·输出字段明细 第1025行,未注明
+index_basic,category,指数类别,未注明,Y,数据库总表·输出字段明细 第1026行,未注明
+index_basic,base_date,基期,—,Y,数据库总表·输出字段明细 第1027行,P2-1 T11
+index_basic,base_point,基点,未注明,Y,数据库总表·输出字段明细 第1028行,未注明
+index_basic,list_date,发布日期,—,Y,数据库总表·输出字段明细 第1029行,P2-1 T11
+index_basic,weight_rule,加权方式,未注明,N,数据库总表·输出字段明细 第1030行,未注明
+index_basic,desc,描述,未注明,N,数据库总表·输出字段明细 第1031行,未注明
+index_basic,exp_date,终止日期,—,N,数据库总表·输出字段明细 第1032行,P2-1 T11
+index_daily,ts_code,TS指数代码,—,Y,数据库总表·输出字段明细 第1033行,P2-1 T12
+index_daily,trade_date,交易日,—,Y,数据库总表·输出字段明细 第1034行,P2-1 T12
+index_daily,close,收盘点位,点,Y,数据库总表·输出字段明细 第1035行,P2-1 T12
+index_daily,open,开盘点位,点,Y,数据库总表·输出字段明细 第1036行,P2-1 T12
+index_daily,high,最高点位,点,Y,数据库总表·输出字段明细 第1037行,P2-1 T12
+index_daily,low,最低点位,点,Y,数据库总表·输出字段明细 第1038行,P2-1 T12
+index_daily,pre_close,昨日收盘点,点,Y,数据库总表·输出字段明细 第1039行,P2-1 T12
+index_daily,change,涨跌点,未注明,Y,数据库总表·输出字段明细 第1040行,未注明
+index_daily,pct_chg,涨跌幅（%）,%,Y,数据库总表·输出字段明细 第1041行,P2-1 T12
+index_daily,vol,成交量（手）,手,Y,数据库总表·输出字段明细 第1042行,P2-1 T12
+index_daily,amount,成交额（千元）,千元,Y,数据库总表·输出字段明细 第1043行,P2-1 T12
+index_weekly,ts_code,TS指数代码,未注明,Y,数据库总表·输出字段明细 第1044行,未注明
+index_weekly,trade_date,交易日,未注明,Y,数据库总表·输出字段明细 第1045行,未注明
+index_weekly,close,收盘点位,未注明,Y,数据库总表·输出字段明细 第1046行,未注明
+index_weekly,open,开盘点位,未注明,Y,数据库总表·输出字段明细 第1047行,未注明
+index_weekly,high,最高点位,未注明,Y,数据库总表·输出字段明细 第1048行,未注明
+index_weekly,low,最低点位,未注明,Y,数据库总表·输出字段明细 第1049行,未注明
+index_weekly,pre_close,昨日收盘点,未注明,Y,数据库总表·输出字段明细 第1050行,未注明
+index_weekly,change,涨跌点位,未注明,Y,数据库总表·输出字段明细 第1051行,未注明
+index_weekly,pct_chg,涨跌幅,未注明,Y,数据库总表·输出字段明细 第1052行,未注明
+index_weekly,vol,成交量（手）,手,Y,数据库总表·输出字段明细 第1053行,数据库总表·输出字段明细 第1053行
+index_weekly,amount,成交额（千元）,千元,Y,数据库总表·输出字段明细 第1054行,数据库总表·输出字段明细 第1054行
+index_monthly,ts_code,TS指数代码,未注明,Y,数据库总表·输出字段明细 第1055行,未注明
+index_monthly,trade_date,交易日,未注明,Y,数据库总表·输出字段明细 第1056行,未注明
+index_monthly,close,收盘点位,未注明,Y,数据库总表·输出字段明细 第1057行,未注明
+index_monthly,open,开盘点位,未注明,Y,数据库总表·输出字段明细 第1058行,未注明
+index_monthly,high,最高点位,未注明,Y,数据库总表·输出字段明细 第1059行,未注明
+index_monthly,low,最低点位,未注明,Y,数据库总表·输出字段明细 第1060行,未注明
+index_monthly,pre_close,昨日收盘点,未注明,Y,数据库总表·输出字段明细 第1061行,未注明
+index_monthly,change,涨跌点位,未注明,Y,数据库总表·输出字段明细 第1062行,未注明
+index_monthly,pct_chg,涨跌幅,未注明,Y,数据库总表·输出字段明细 第1063行,未注明
+index_monthly,vol,成交量（手）,手,Y,数据库总表·输出字段明细 第1064行,数据库总表·输出字段明细 第1064行
+index_monthly,amount,成交额（千元）,千元,Y,数据库总表·输出字段明细 第1065行,数据库总表·输出字段明细 第1065行
+index_weight,index_code,指数代码,—,Y,数据库总表·输出字段明细 第1066行,P2-1 T16
+index_weight,con_code,成分代码,—,Y,数据库总表·输出字段明细 第1067行,P2-1 T16
+index_weight,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第1068行,P2-1 T16
+index_weight,weight,权重,%,Y,数据库总表·输出字段明细 第1069行,P2-1 T16
+index_dailybasic,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第1070行,未注明
+index_dailybasic,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1071行,未注明
+index_dailybasic,total_mv,当日总市值（元）,元,Y,数据库总表·输出字段明细 第1072行,数据库总表·输出字段明细 第1072行
+index_dailybasic,float_mv,当日流通市值（元）,元,Y,数据库总表·输出字段明细 第1073行,数据库总表·输出字段明细 第1073行
+index_dailybasic,total_share,当日总股本（股）,股,Y,数据库总表·输出字段明细 第1074行,数据库总表·输出字段明细 第1074行
+index_dailybasic,float_share,当日流通股本（股）,股,Y,数据库总表·输出字段明细 第1075行,数据库总表·输出字段明细 第1075行
+index_dailybasic,free_share,当日自由流通股本（股）,股,Y,数据库总表·输出字段明细 第1076行,数据库总表·输出字段明细 第1076行
+index_dailybasic,turnover_rate,换手率,未注明,Y,数据库总表·输出字段明细 第1077行,未注明
+index_dailybasic,turnover_rate_f,换手率(基于自由流通股本),未注明,Y,数据库总表·输出字段明细 第1078行,未注明
+index_dailybasic,pe,市盈率（MV_TOTALV/∑最新年报归母普通股东净利润）,未注明,Y,数据库总表·输出字段明细 第1079行,未注明
+index_dailybasic,pe_ttm,市盈率TTM（最新价除以最近4个季度的每股收益）,未注明,Y,数据库总表·输出字段明细 第1080行,未注明
+index_dailybasic,pb,市净率（MV_TOTALV/∑最新归母普通股东权益）,未注明,Y,数据库总表·输出字段明细 第1081行,未注明
+index_classify,index_code,指数代码,—,Y,数据库总表·输出字段明细 第1082行,P2-1 T13
+index_classify,industry_name,行业名称,—,Y,数据库总表·输出字段明细 第1083行,P2-1 T13
+index_classify,parent_code,父级代码,—,Y,数据库总表·输出字段明细 第1084行,P2-1 T13
+index_classify,level,行业层级,未注明,Y,数据库总表·输出字段明细 第1085行,未注明
+index_classify,industry_code,行业代码,—,Y,数据库总表·输出字段明细 第1086行,P2-1 T13
+index_classify,is_pub,是否发布了指数,未注明,Y,数据库总表·输出字段明细 第1087行,未注明
+index_classify,src,行业分类（SW申万）,未注明,N,数据库总表·输出字段明细 第1088行,未注明
+index_member_all,l1_code,一级行业代码,—,Y,数据库总表·输出字段明细 第1089行,P2-1 T15
+index_member_all,l1_name,一级行业名称,—,Y,数据库总表·输出字段明细 第1090行,P2-1 T15
+index_member_all,l2_code,二级行业代码,—,Y,数据库总表·输出字段明细 第1091行,P2-1 T15
+index_member_all,l2_name,二级行业名称,—,Y,数据库总表·输出字段明细 第1092行,P2-1 T15
+index_member_all,l3_code,三级行业代码,—,Y,数据库总表·输出字段明细 第1093行,P2-1 T15
+index_member_all,l3_name,三级行业名称,—,Y,数据库总表·输出字段明细 第1094行,P2-1 T15
+index_member_all,ts_code,成分股票代码,—,Y,数据库总表·输出字段明细 第1095行,P2-1 T15
+index_member_all,name,成分股票名称,—,Y,数据库总表·输出字段明细 第1096行,P2-1 T15
+index_member_all,in_date,纳入日期,—,Y,数据库总表·输出字段明细 第1097行,P2-1 T15
+index_member_all,out_date,剔除日期,—,Y,数据库总表·输出字段明细 第1098行,P2-1 T15
+index_member_all,is_new,是否最新Y是N否,未注明,Y,数据库总表·输出字段明细 第1099行,未注明
+sw_daily,ts_code,指数代码,—,Y,数据库总表·输出字段明细 第1100行,P2-1 T14
+sw_daily,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第1101行,P2-1 T14
+sw_daily,name,指数名称,—,Y,数据库总表·输出字段明细 第1102行,P2-1 T14
+sw_daily,open,开盘点位,点,Y,数据库总表·输出字段明细 第1103行,P2-1 T14
+sw_daily,low,最低点位,点,Y,数据库总表·输出字段明细 第1104行,P2-1 T14
+sw_daily,high,最高点位,点,Y,数据库总表·输出字段明细 第1105行,P2-1 T14
+sw_daily,close,收盘点位,点,Y,数据库总表·输出字段明细 第1106行,P2-1 T14
+sw_daily,change,涨跌点位,未注明,Y,数据库总表·输出字段明细 第1107行,未注明
+sw_daily,pct_change,涨跌幅,%,Y,数据库总表·输出字段明细 第1108行,P2-1 T14
+sw_daily,vol,成交量（万股）,万股,Y,数据库总表·输出字段明细 第1109行,P2-1 T14
+sw_daily,amount,成交额（万元）,万元,Y,数据库总表·输出字段明细 第1110行,P2-1 T14
+sw_daily,pe,市盈率,倍,Y,数据库总表·输出字段明细 第1111行,P2-1 T14
+sw_daily,pb,市净率,倍,Y,数据库总表·输出字段明细 第1112行,P2-1 T14
+sw_daily,float_mv,流通市值（万元）,万元,Y,数据库总表·输出字段明细 第1113行,P2-1 T14
+sw_daily,total_mv,总市值（万元）,万元,Y,数据库总表·输出字段明细 第1114行,P2-1 T14
+ci_index_member,l1_code,一级行业代码,未注明,Y,数据库总表·输出字段明细 第1115行,未注明
+ci_index_member,l1_name,一级行业名称,未注明,Y,数据库总表·输出字段明细 第1116行,未注明
+ci_index_member,l2_code,二级行业代码,未注明,Y,数据库总表·输出字段明细 第1117行,未注明
+ci_index_member,l2_name,二级行业名称,未注明,Y,数据库总表·输出字段明细 第1118行,未注明
+ci_index_member,l3_code,三级行业代码,未注明,Y,数据库总表·输出字段明细 第1119行,未注明
+ci_index_member,l3_name,三级行业名称,未注明,Y,数据库总表·输出字段明细 第1120行,未注明
+ci_index_member,ts_code,成分股票代码,未注明,Y,数据库总表·输出字段明细 第1121行,未注明
+ci_index_member,name,成分股票名称,未注明,Y,数据库总表·输出字段明细 第1122行,未注明
+ci_index_member,in_date,纳入日期,未注明,Y,数据库总表·输出字段明细 第1123行,未注明
+ci_index_member,out_date,剔除日期,未注明,Y,数据库总表·输出字段明细 第1124行,未注明
+ci_index_member,is_new,是否最新Y是N否,未注明,Y,数据库总表·输出字段明细 第1125行,未注明
+ci_daily,ts_code,指数代码,未注明,Y,数据库总表·输出字段明细 第1126行,未注明
+ci_daily,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1127行,未注明
+ci_daily,open,开盘点位,未注明,Y,数据库总表·输出字段明细 第1128行,未注明
+ci_daily,low,最低点位,未注明,Y,数据库总表·输出字段明细 第1129行,未注明
+ci_daily,high,最高点位,未注明,Y,数据库总表·输出字段明细 第1130行,未注明
+ci_daily,close,收盘点位,未注明,Y,数据库总表·输出字段明细 第1131行,未注明
+ci_daily,pre_close,昨日收盘点位,未注明,Y,数据库总表·输出字段明细 第1132行,未注明
+ci_daily,change,涨跌点位,未注明,Y,数据库总表·输出字段明细 第1133行,未注明
+ci_daily,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第1134行,未注明
+ci_daily,vol,成交量（万股）,万股,Y,数据库总表·输出字段明细 第1135行,数据库总表·输出字段明细 第1135行
+ci_daily,amount,成交额（万元）,万元,Y,数据库总表·输出字段明细 第1136行,数据库总表·输出字段明细 第1136行
+ci_index_weight_d,ts_code,指数代码,未注明,Y,数据库总表·输出字段明细 第1137行,未注明
+ci_index_weight_d,con_code,成分代码,未注明,Y,数据库总表·输出字段明细 第1138行,未注明
+ci_index_weight_d,trade_date,交易日期（YYYYMMDD格式）,未注明,Y,数据库总表·输出字段明细 第1139行,未注明
+ci_index_weight_d,index_type,指数类别：l1:一级行业指数;l2:二级行业指数;l3:三级行业指数;,未注明,Y,数据库总表·输出字段明细 第1140行,未注明
+ci_index_weight_d,weight,权重,未注明,Y,数据库总表·输出字段明细 第1141行,未注明
+index_global,ts_code,TS指数代码,未注明,Y,数据库总表·输出字段明细 第1142行,未注明
+index_global,trade_date,交易日,未注明,Y,数据库总表·输出字段明细 第1143行,未注明
+index_global,open,开盘点位,未注明,Y,数据库总表·输出字段明细 第1144行,未注明
+index_global,close,收盘点位,未注明,Y,数据库总表·输出字段明细 第1145行,未注明
+index_global,high,最高点位,未注明,Y,数据库总表·输出字段明细 第1146行,未注明
+index_global,low,最低点位,未注明,Y,数据库总表·输出字段明细 第1147行,未注明
+index_global,pre_close,昨日收盘点,未注明,Y,数据库总表·输出字段明细 第1148行,未注明
+index_global,change,涨跌点位,未注明,Y,数据库总表·输出字段明细 第1149行,未注明
+index_global,pct_chg,涨跌幅,未注明,Y,数据库总表·输出字段明细 第1150行,未注明
+index_global,swing,振幅,未注明,Y,数据库总表·输出字段明细 第1151行,未注明
+index_global,vol,成交量 （大部分无此项数据）,未注明,Y,数据库总表·输出字段明细 第1152行,未注明
+index_global,amount,成交额 （大部分无此项数据）,未注明,N,数据库总表·输出字段明细 第1153行,未注明
+idx_factor_pro,ts_code,指数代码,未注明,Y,数据库总表·输出字段明细 第1154行,未注明
+idx_factor_pro,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1155行,未注明
+idx_factor_pro,open,开盘价,未注明,Y,数据库总表·输出字段明细 第1156行,未注明
+idx_factor_pro,high,最高价,未注明,Y,数据库总表·输出字段明细 第1157行,未注明
+idx_factor_pro,low,最低价,未注明,Y,数据库总表·输出字段明细 第1158行,未注明
+idx_factor_pro,close,收盘价,未注明,Y,数据库总表·输出字段明细 第1159行,未注明
+idx_factor_pro,pre_close,昨收价,未注明,Y,数据库总表·输出字段明细 第1160行,未注明
+idx_factor_pro,change,涨跌额,未注明,Y,数据库总表·输出字段明细 第1161行,未注明
+idx_factor_pro,pct_change,涨跌幅 （未复权，如果是复权请用 通用行情接口 ）,未注明,Y,数据库总表·输出字段明细 第1162行,未注明
+idx_factor_pro,vol,成交量 （手）,手,Y,数据库总表·输出字段明细 第1163行,数据库总表·输出字段明细 第1163行
+idx_factor_pro,amount,成交额 （千元）,千元,Y,数据库总表·输出字段明细 第1164行,数据库总表·输出字段明细 第1164行
+idx_factor_pro,asi_bfq,"振动升降指标-OPEN, CLOSE, HIGH, LOW, M1=26, M2=10",未注明,Y,数据库总表·输出字段明细 第1165行,未注明
+idx_factor_pro,asit_bfq,"振动升降指标-OPEN, CLOSE, HIGH, LOW, M1=26, M2=10",未注明,Y,数据库总表·输出字段明细 第1166行,未注明
+idx_factor_pro,atr_bfq,"真实波动N日平均值-CLOSE, HIGH, LOW, N=20",未注明,Y,数据库总表·输出字段明细 第1167行,未注明
+idx_factor_pro,bbi_bfq,"BBI多空指标-CLOSE, M1=3, M2=6, M3=12, M4=20",未注明,Y,数据库总表·输出字段明细 第1168行,未注明
+idx_factor_pro,bias1_bfq,"BIAS乖离率-CLOSE, L1=6, L2=12, L3=24",未注明,Y,数据库总表·输出字段明细 第1169行,未注明
+idx_factor_pro,bias2_bfq,"BIAS乖离率-CLOSE, L1=6, L2=12, L3=24",未注明,Y,数据库总表·输出字段明细 第1170行,未注明
+idx_factor_pro,bias3_bfq,"BIAS乖离率-CLOSE, L1=6, L2=12, L3=24",未注明,Y,数据库总表·输出字段明细 第1171行,未注明
+idx_factor_pro,boll_lower_bfq,"BOLL指标，布林带-CLOSE, N=20, P=2",未注明,Y,数据库总表·输出字段明细 第1172行,未注明
+idx_factor_pro,boll_mid_bfq,"BOLL指标，布林带-CLOSE, N=20, P=2",未注明,Y,数据库总表·输出字段明细 第1173行,未注明
+idx_factor_pro,boll_upper_bfq,"BOLL指标，布林带-CLOSE, N=20, P=2",未注明,Y,数据库总表·输出字段明细 第1174行,未注明
+idx_factor_pro,brar_ar_bfq,"BRAR情绪指标-OPEN, CLOSE, HIGH, LOW, M1=26",未注明,Y,数据库总表·输出字段明细 第1175行,未注明
+idx_factor_pro,brar_br_bfq,"BRAR情绪指标-OPEN, CLOSE, HIGH, LOW, M1=26",未注明,Y,数据库总表·输出字段明细 第1176行,未注明
+idx_factor_pro,cci_bfq,"顺势指标又叫CCI指标-CLOSE, HIGH, LOW, N=14",未注明,Y,数据库总表·输出字段明细 第1177行,未注明
+idx_factor_pro,cr_bfq,"CR价格动量指标-CLOSE, HIGH, LOW, N=20",未注明,Y,数据库总表·输出字段明细 第1178行,未注明
+idx_factor_pro,dfma_dif_bfq,"平行线差指标-CLOSE, N1=10, N2=50, M=10",未注明,Y,数据库总表·输出字段明细 第1179行,未注明
+idx_factor_pro,dfma_difma_bfq,"平行线差指标-CLOSE, N1=10, N2=50, M=10",未注明,Y,数据库总表·输出字段明细 第1180行,未注明
+idx_factor_pro,dmi_adx_bfq,"动向指标-CLOSE, HIGH, LOW, M1=14, M2=6",未注明,Y,数据库总表·输出字段明细 第1181行,未注明
+idx_factor_pro,dmi_adxr_bfq,"动向指标-CLOSE, HIGH, LOW, M1=14, M2=6",未注明,Y,数据库总表·输出字段明细 第1182行,未注明
+idx_factor_pro,dmi_mdi_bfq,"动向指标-CLOSE, HIGH, LOW, M1=14, M2=6",未注明,Y,数据库总表·输出字段明细 第1183行,未注明
+idx_factor_pro,dmi_pdi_bfq,"动向指标-CLOSE, HIGH, LOW, M1=14, M2=6",未注明,Y,数据库总表·输出字段明细 第1184行,未注明
+idx_factor_pro,downdays,连跌天数,未注明,Y,数据库总表·输出字段明细 第1185行,未注明
+idx_factor_pro,updays,连涨天数,未注明,Y,数据库总表·输出字段明细 第1186行,未注明
+idx_factor_pro,dpo_bfq,"区间震荡线-CLOSE, M1=20, M2=10, M3=6",未注明,Y,数据库总表·输出字段明细 第1187行,未注明
+idx_factor_pro,madpo_bfq,"区间震荡线-CLOSE, M1=20, M2=10, M3=6",未注明,Y,数据库总表·输出字段明细 第1188行,未注明
+idx_factor_pro,ema_bfq_10,指数移动平均-N=10,未注明,Y,数据库总表·输出字段明细 第1189行,未注明
+idx_factor_pro,ema_bfq_20,指数移动平均-N=20,未注明,Y,数据库总表·输出字段明细 第1190行,未注明
+idx_factor_pro,ema_bfq_250,指数移动平均-N=250,未注明,Y,数据库总表·输出字段明细 第1191行,未注明
+idx_factor_pro,ema_bfq_30,指数移动平均-N=30,未注明,Y,数据库总表·输出字段明细 第1192行,未注明
+idx_factor_pro,ema_bfq_5,指数移动平均-N=5,未注明,Y,数据库总表·输出字段明细 第1193行,未注明
+idx_factor_pro,ema_bfq_60,指数移动平均-N=60,未注明,Y,数据库总表·输出字段明细 第1194行,未注明
+idx_factor_pro,ema_bfq_90,指数移动平均-N=90,未注明,Y,数据库总表·输出字段明细 第1195行,未注明
+idx_factor_pro,emv_bfq,"简易波动指标-HIGH, LOW, VOL, N=14, M=9",未注明,Y,数据库总表·输出字段明细 第1196行,未注明
+idx_factor_pro,maemv_bfq,"简易波动指标-HIGH, LOW, VOL, N=14, M=9",未注明,Y,数据库总表·输出字段明细 第1197行,未注明
+idx_factor_pro,expma_12_bfq,"EMA指数平均数指标-CLOSE, N1=12, N2=50",未注明,Y,数据库总表·输出字段明细 第1198行,未注明
+idx_factor_pro,expma_50_bfq,"EMA指数平均数指标-CLOSE, N1=12, N2=50",未注明,Y,数据库总表·输出字段明细 第1199行,未注明
+idx_factor_pro,kdj_bfq,"KDJ指标-CLOSE, HIGH, LOW, N=9, M1=3, M2=3",未注明,Y,数据库总表·输出字段明细 第1200行,未注明
+idx_factor_pro,kdj_d_bfq,"KDJ指标-CLOSE, HIGH, LOW, N=9, M1=3, M2=3",未注明,Y,数据库总表·输出字段明细 第1201行,未注明
+idx_factor_pro,kdj_k_bfq,"KDJ指标-CLOSE, HIGH, LOW, N=9, M1=3, M2=3",未注明,Y,数据库总表·输出字段明细 第1202行,未注明
+idx_factor_pro,ktn_down_bfq,"肯特纳交易通道, N选20日，ATR选10日-CLOSE, HIGH, LOW, N=20, M=10",未注明,Y,数据库总表·输出字段明细 第1203行,未注明
+idx_factor_pro,ktn_mid_bfq,"肯特纳交易通道, N选20日，ATR选10日-CLOSE, HIGH, LOW, N=20, M=10",未注明,Y,数据库总表·输出字段明细 第1204行,未注明
+idx_factor_pro,ktn_upper_bfq,"肯特纳交易通道, N选20日，ATR选10日-CLOSE, HIGH, LOW, N=20, M=10",未注明,Y,数据库总表·输出字段明细 第1205行,未注明
+idx_factor_pro,lowdays,LOWRANGE(LOW)表示当前最低价是近多少周期内最低价的最小值,未注明,Y,数据库总表·输出字段明细 第1206行,未注明
+idx_factor_pro,topdays,TOPRANGE(HIGH)表示当前最高价是近多少周期内最高价的最大值,未注明,Y,数据库总表·输出字段明细 第1207行,未注明
+idx_factor_pro,ma_bfq_10,简单移动平均-N=10,未注明,Y,数据库总表·输出字段明细 第1208行,未注明
+idx_factor_pro,ma_bfq_20,简单移动平均-N=20,未注明,Y,数据库总表·输出字段明细 第1209行,未注明
+idx_factor_pro,ma_bfq_250,简单移动平均-N=250,未注明,Y,数据库总表·输出字段明细 第1210行,未注明
+idx_factor_pro,ma_bfq_30,简单移动平均-N=30,未注明,Y,数据库总表·输出字段明细 第1211行,未注明
+idx_factor_pro,ma_bfq_5,简单移动平均-N=5,未注明,Y,数据库总表·输出字段明细 第1212行,未注明
+idx_factor_pro,ma_bfq_60,简单移动平均-N=60,未注明,Y,数据库总表·输出字段明细 第1213行,未注明
+idx_factor_pro,ma_bfq_90,简单移动平均-N=90,未注明,Y,数据库总表·输出字段明细 第1214行,未注明
+idx_factor_pro,macd_bfq,"MACD指标-CLOSE, SHORT=12, LONG=26, M=9",未注明,Y,数据库总表·输出字段明细 第1215行,未注明
+idx_factor_pro,macd_dea_bfq,"MACD指标-CLOSE, SHORT=12, LONG=26, M=9",未注明,Y,数据库总表·输出字段明细 第1216行,未注明
+idx_factor_pro,macd_dif_bfq,"MACD指标-CLOSE, SHORT=12, LONG=26, M=9",未注明,Y,数据库总表·输出字段明细 第1217行,未注明
+idx_factor_pro,mass_bfq,"梅斯线-HIGH, LOW, N1=9, N2=25, M=6",未注明,Y,数据库总表·输出字段明细 第1218行,未注明
+idx_factor_pro,ma_mass_bfq,"梅斯线-HIGH, LOW, N1=9, N2=25, M=6",未注明,Y,数据库总表·输出字段明细 第1219行,未注明
+idx_factor_pro,mfi_bfq,"MFI指标是成交量的RSI指标-CLOSE, HIGH, LOW, VOL, N=14",未注明,Y,数据库总表·输出字段明细 第1220行,未注明
+idx_factor_pro,mtm_bfq,"动量指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第1221行,未注明
+idx_factor_pro,mtmma_bfq,"动量指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第1222行,未注明
+idx_factor_pro,obv_bfq,"能量潮指标-CLOSE, VOL",未注明,Y,数据库总表·输出字段明细 第1223行,未注明
+idx_factor_pro,psy_bfq,"投资者对股市涨跌产生心理波动的情绪指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第1224行,未注明
+idx_factor_pro,psyma_bfq,"投资者对股市涨跌产生心理波动的情绪指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第1225行,未注明
+idx_factor_pro,roc_bfq,"变动率指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第1226行,未注明
+idx_factor_pro,maroc_bfq,"变动率指标-CLOSE, N=12, M=6",未注明,Y,数据库总表·输出字段明细 第1227行,未注明
+idx_factor_pro,rsi_bfq_12,"RSI指标-CLOSE, N=12",未注明,Y,数据库总表·输出字段明细 第1228行,未注明
+idx_factor_pro,rsi_bfq_24,"RSI指标-CLOSE, N=24",未注明,Y,数据库总表·输出字段明细 第1229行,未注明
+idx_factor_pro,rsi_bfq_6,"RSI指标-CLOSE, N=6",未注明,Y,数据库总表·输出字段明细 第1230行,未注明
+idx_factor_pro,taq_down_bfq,"唐安奇通道(海龟)交易指标-HIGH, LOW, 20",未注明,Y,数据库总表·输出字段明细 第1231行,未注明
+idx_factor_pro,taq_mid_bfq,"唐安奇通道(海龟)交易指标-HIGH, LOW, 20",未注明,Y,数据库总表·输出字段明细 第1232行,未注明
+idx_factor_pro,taq_up_bfq,"唐安奇通道(海龟)交易指标-HIGH, LOW, 20",未注明,Y,数据库总表·输出字段明细 第1233行,未注明
+idx_factor_pro,trix_bfq,"三重指数平滑平均线-CLOSE, M1=12, M2=20",未注明,Y,数据库总表·输出字段明细 第1234行,未注明
+idx_factor_pro,trma_bfq,"三重指数平滑平均线-CLOSE, M1=12, M2=20",未注明,Y,数据库总表·输出字段明细 第1235行,未注明
+idx_factor_pro,vr_bfq,"VR容量比率-CLOSE, VOL, M1=26",未注明,Y,数据库总表·输出字段明细 第1236行,未注明
+idx_factor_pro,wr_bfq,"W&R 威廉指标-CLOSE, HIGH, LOW, N=10, N1=6",未注明,Y,数据库总表·输出字段明细 第1237行,未注明
+idx_factor_pro,wr1_bfq,"W&R 威廉指标-CLOSE, HIGH, LOW, N=10, N1=6",未注明,Y,数据库总表·输出字段明细 第1238行,未注明
+idx_factor_pro,xsii_td1_bfq,"薛斯通道II-CLOSE, HIGH, LOW, N=102, M=7",未注明,Y,数据库总表·输出字段明细 第1239行,未注明
+idx_factor_pro,xsii_td2_bfq,"薛斯通道II-CLOSE, HIGH, LOW, N=102, M=7",未注明,Y,数据库总表·输出字段明细 第1240行,未注明
+idx_factor_pro,xsii_td3_bfq,"薛斯通道II-CLOSE, HIGH, LOW, N=102, M=7",未注明,Y,数据库总表·输出字段明细 第1241行,未注明
+idx_factor_pro,xsii_td4_bfq,"薛斯通道II-CLOSE, HIGH, LOW, N=102, M=7",未注明,Y,数据库总表·输出字段明细 第1242行,未注明
+daily_info,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1243行,未注明
+daily_info,ts_code,市场代码,未注明,Y,数据库总表·输出字段明细 第1244行,未注明
+daily_info,ts_name,市场名称,未注明,Y,数据库总表·输出字段明细 第1245行,未注明
+daily_info,com_count,挂牌数,未注明,Y,数据库总表·输出字段明细 第1246行,未注明
+daily_info,total_share,总股本（亿股）,亿股,Y,数据库总表·输出字段明细 第1247行,数据库总表·输出字段明细 第1247行
+daily_info,float_share,流通股本（亿股）,亿股,Y,数据库总表·输出字段明细 第1248行,数据库总表·输出字段明细 第1248行
+daily_info,total_mv,总市值（亿元）,亿元,Y,数据库总表·输出字段明细 第1249行,数据库总表·输出字段明细 第1249行
+daily_info,float_mv,流通市值（亿元）,亿元,Y,数据库总表·输出字段明细 第1250行,数据库总表·输出字段明细 第1250行
+daily_info,amount,交易金额（亿元）,亿元,Y,数据库总表·输出字段明细 第1251行,数据库总表·输出字段明细 第1251行
+daily_info,vol,成交量（亿股）,亿股,Y,数据库总表·输出字段明细 第1252行,数据库总表·输出字段明细 第1252行
+daily_info,trans_count,成交笔数（万笔）,万笔,Y,数据库总表·输出字段明细 第1253行,数据库总表·输出字段明细 第1253行
+daily_info,pe,平均市盈率,未注明,Y,数据库总表·输出字段明细 第1254行,未注明
+daily_info,tr,换手率（％），注：深交所暂无此列,%,Y,数据库总表·输出字段明细 第1255行,数据库总表·输出字段明细 第1255行
+daily_info,exchange,交易所（SH上交所 SZ深交所）,未注明,Y,数据库总表·输出字段明细 第1256行,未注明
+sz_daily_info,trade_date,交易日期,未注明,Y,权限总表·输出字段明细·sz_daily_info 第2184行,未注明
+sz_daily_info,ts_code,市场类型,未注明,Y,数据库总表·输出字段明细 第1258行,未注明
+sz_daily_info,count,股票个数,未注明,Y,数据库总表·输出字段明细 第1259行,未注明
+sz_daily_info,amount,成交金额,未注明,Y,数据库总表·输出字段明细 第1260行,未注明
+sz_daily_info,vol,成交量,未注明,Y,数据库总表·输出字段明细 第1261行,未注明
+sz_daily_info,total_share,总股本,未注明,Y,数据库总表·输出字段明细 第1262行,未注明
+sz_daily_info,total_mv,总市值,未注明,Y,数据库总表·输出字段明细 第1263行,未注明
+sz_daily_info,float_share,流通股票,未注明,Y,数据库总表·输出字段明细 第1264行,未注明
+sz_daily_info,float_mv,流通市值,未注明,Y,数据库总表·输出字段明细 第1265行,未注明
+vix_index,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1266行,未注明
+vix_index,high,最高价,未注明,Y,数据库总表·输出字段明细 第1267行,未注明
+vix_index,low,最低价,未注明,Y,数据库总表·输出字段明细 第1268行,未注明
+vix_index,open,开盘价,未注明,Y,数据库总表·输出字段明细 第1269行,未注明
+vix_index,close,收盘价,未注明,Y,数据库总表·输出字段明细 第1270行,未注明
+vix_index,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第1271行,未注明
+fund_basic,ts_code,基金代码,—,Y,数据库总表·输出字段明细 第1272行,P2-1 T21
+fund_basic,name,简称,—,Y,数据库总表·输出字段明细 第1273行,P2-1 T21
+fund_basic,management,管理人,未注明,Y,数据库总表·输出字段明细 第1274行,未注明
+fund_basic,custodian,托管人,未注明,Y,数据库总表·输出字段明细 第1275行,未注明
+fund_basic,fund_type,投资类型,未注明,Y,数据库总表·输出字段明细 第1276行,未注明
+fund_basic,found_date,成立日期,—,Y,数据库总表·输出字段明细 第1277行,P2-1 T21
+fund_basic,due_date,到期日期,—,Y,数据库总表·输出字段明细 第1278行,P2-1 T21
+fund_basic,list_date,上市时间,—,Y,数据库总表·输出字段明细 第1279行,P2-1 T21
+fund_basic,issue_date,发行日期,—,Y,数据库总表·输出字段明细 第1280行,P2-1 T21
+fund_basic,delist_date,退市日期,—,Y,数据库总表·输出字段明细 第1281行,P2-1 T21
+fund_basic,issue_amount,发行份额(亿),亿份,Y,数据库总表·输出字段明细 第1282行,P2-1 T21
+fund_basic,m_fee,管理费,%,Y,数据库总表·输出字段明细 第1283行,P2-1 T21
+fund_basic,c_fee,托管费,%,Y,数据库总表·输出字段明细 第1284行,P2-1 T21
+fund_basic,duration_year,存续期,未注明,Y,数据库总表·输出字段明细 第1285行,未注明
+fund_basic,p_value,面值,未注明,Y,数据库总表·输出字段明细 第1286行,未注明
+fund_basic,min_amount,起点金额(万元),万元,Y,数据库总表·输出字段明细 第1287行,P2-1 T21
+fund_basic,exp_return,预期收益率,未注明,Y,数据库总表·输出字段明细 第1288行,未注明
+fund_basic,benchmark,业绩比较基准,未注明,Y,数据库总表·输出字段明细 第1289行,未注明
+fund_basic,status,存续状态D摘牌/已到期 I发行 L已上市/存续中,未注明,Y,数据库总表·输出字段明细 第1290行,未注明
+fund_basic,invest_type,投资风格,未注明,Y,数据库总表·输出字段明细 第1291行,未注明
+fund_basic,type,基金类型,未注明,Y,数据库总表·输出字段明细 第1292行,未注明
+fund_basic,trustee,受托人,未注明,Y,数据库总表·输出字段明细 第1293行,未注明
+fund_basic,purc_startdate,日常申购起始日,—,Y,数据库总表·输出字段明细 第1294行,P2-1 T21
+fund_basic,redm_startdate,日常赎回起始日,—,Y,数据库总表·输出字段明细 第1295行,P2-1 T21
+fund_basic,market,E场内O场外,未注明,Y,数据库总表·输出字段明细 第1296行,未注明
+fund_company,name,基金公司名称,未注明,Y,数据库总表·输出字段明细 第1297行,未注明
+fund_company,shortname,简称,未注明,Y,数据库总表·输出字段明细 第1298行,未注明
+fund_company,short_enname,英文缩写,未注明,N,数据库总表·输出字段明细 第1299行,未注明
+fund_company,province,省份,未注明,Y,数据库总表·输出字段明细 第1300行,未注明
+fund_company,city,城市,未注明,Y,数据库总表·输出字段明细 第1301行,未注明
+fund_company,address,注册地址,未注明,Y,数据库总表·输出字段明细 第1302行,未注明
+fund_company,phone,电话,未注明,Y,数据库总表·输出字段明细 第1303行,未注明
+fund_company,office,办公地址,未注明,Y,数据库总表·输出字段明细 第1304行,未注明
+fund_company,website,公司网址,未注明,Y,数据库总表·输出字段明细 第1305行,未注明
+fund_company,chairman,法人代表,未注明,Y,数据库总表·输出字段明细 第1306行,未注明
+fund_company,manager,总经理,未注明,Y,数据库总表·输出字段明细 第1307行,未注明
+fund_company,reg_capital,注册资本,未注明,Y,数据库总表·输出字段明细 第1308行,未注明
+fund_company,setup_date,成立日期,未注明,Y,数据库总表·输出字段明细 第1309行,未注明
+fund_company,end_date,公司终止日期,未注明,Y,数据库总表·输出字段明细 第1310行,未注明
+fund_company,employees,员工总数,未注明,Y,数据库总表·输出字段明细 第1311行,未注明
+fund_company,main_business,主要产品及业务,未注明,Y,数据库总表·输出字段明细 第1312行,未注明
+fund_company,org_code,组织机构代码,未注明,Y,数据库总表·输出字段明细 第1313行,未注明
+fund_company,credit_code,统一社会信用代码,未注明,Y,数据库总表·输出字段明细 第1314行,未注明
+fund_manager,ts_code,基金代码,未注明,Y,数据库总表·输出字段明细 第1315行,未注明
+fund_manager,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第1316行,未注明
+fund_manager,name,基金经理姓名,未注明,Y,数据库总表·输出字段明细 第1317行,未注明
+fund_manager,gender,性别 F:女 M:男,未注明,Y,数据库总表·输出字段明细 第1318行,未注明
+fund_manager,birth_year,出生年份,未注明,Y,数据库总表·输出字段明细 第1319行,未注明
+fund_manager,edu,学历,未注明,Y,数据库总表·输出字段明细 第1320行,未注明
+fund_manager,nationality,国籍,未注明,Y,数据库总表·输出字段明细 第1321行,未注明
+fund_manager,begin_date,任职日期,未注明,Y,数据库总表·输出字段明细 第1322行,未注明
+fund_manager,end_date,离任日期,未注明,Y,数据库总表·输出字段明细 第1323行,未注明
+fund_manager,resume,简历,未注明,Y,数据库总表·输出字段明细 第1324行,未注明
+mkt_idx_bmk,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第1325行,未注明
+mkt_idx_bmk,symbol,代码,未注明,Y,数据库总表·输出字段明细 第1326行,未注明
+mkt_idx_bmk,name,指数简称,未注明,Y,数据库总表·输出字段明细 第1327行,未注明
+mkt_idx_bmk,fullname,指数名称,未注明,Y,数据库总表·输出字段明细 第1328行,未注明
+mkt_idx_bmk,bmk_level,基准库分层 一类库、二类库,未注明,Y,数据库总表·输出字段明细 第1329行,未注明
+mkt_idx_bmk,bmk_type,基准类型 策略、宽基、行业主题,未注明,Y,数据库总表·输出字段明细 第1330行,未注明
+mkt_idx_bmk,bmk_src,指数编制机构,未注明,Y,数据库总表·输出字段明细 第1331行,未注明
+mkt_idx_bmk,idx_type,指数类型 策略类指数；规模类指数；主题类指数；综合类指数；行业类指数；风格类指数,未注明,Y,数据库总表·输出字段明细 第1332行,未注明
+fund_share,ts_code,基金代码，支持多只基金同时提取，用逗号分隔,—,Y,数据库总表·输出字段明细 第1333行,P2-1 T20
+fund_share,trade_date,交易（变动）日期，格式YYYYMMDD,—,Y,数据库总表·输出字段明细 第1334行,P2-1 T20
+fund_share,fd_share,基金份额（万）,万份,Y,数据库总表·输出字段明细 第1335行,P2-1 T20
+fund_nav,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第1336行,未注明
+fund_nav,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第1337行,未注明
+fund_nav,nav_date,净值日期,未注明,Y,数据库总表·输出字段明细 第1338行,未注明
+fund_nav,unit_nav,单位净值,未注明,Y,数据库总表·输出字段明细 第1339行,未注明
+fund_nav,accum_nav,累计净值,未注明,Y,数据库总表·输出字段明细 第1340行,未注明
+fund_nav,accum_div,累计分红,未注明,Y,数据库总表·输出字段明细 第1341行,未注明
+fund_nav,net_asset,资产净值,未注明,Y,数据库总表·输出字段明细 第1342行,未注明
+fund_nav,total_netasset,合计资产净值,未注明,N,数据库总表·输出字段明细 第1343行,未注明
+fund_nav,adj_nav,复权单位净值,未注明,Y,数据库总表·输出字段明细 第1344行,未注明
+fund_div,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第1345行,未注明
+fund_div,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第1346行,未注明
+fund_div,imp_anndate,分红实施公告日,未注明,Y,数据库总表·输出字段明细 第1347行,未注明
+fund_div,base_date,分配收益基准日,未注明,Y,数据库总表·输出字段明细 第1348行,未注明
+fund_div,div_proc,方案进度,未注明,Y,数据库总表·输出字段明细 第1349行,未注明
+fund_div,record_date,权益登记日,未注明,Y,数据库总表·输出字段明细 第1350行,未注明
+fund_div,ex_date,除息日,未注明,Y,数据库总表·输出字段明细 第1351行,未注明
+fund_div,pay_date,派息日,未注明,Y,数据库总表·输出字段明细 第1352行,未注明
+fund_div,earpay_date,收益支付日,未注明,Y,数据库总表·输出字段明细 第1353行,未注明
+fund_div,net_ex_date,净值除权日,未注明,Y,数据库总表·输出字段明细 第1354行,未注明
+fund_div,div_cash,每份基金份额派息(元),元,Y,数据库总表·输出字段明细 第1355行,数据库总表·输出字段明细 第1355行
+fund_div,base_unit,基准基金份额(万份),万份,Y,数据库总表·输出字段明细 第1356行,数据库总表·输出字段明细 第1356行
+fund_div,ear_distr,可分配收益(元),元,Y,数据库总表·输出字段明细 第1357行,数据库总表·输出字段明细 第1357行
+fund_div,ear_amount,收益分配金额(元),元,Y,数据库总表·输出字段明细 第1358行,数据库总表·输出字段明细 第1358行
+fund_div,account_date,红利再投资到账日,未注明,Y,数据库总表·输出字段明细 第1359行,未注明
+fund_div,base_year,份额基准年度,未注明,Y,数据库总表·输出字段明细 第1360行,未注明
+fund_portfolio,ts_code,TS基金代码,未注明,Y,数据库总表·输出字段明细 第1361行,未注明
+fund_portfolio,ann_date,公告日期,未注明,Y,数据库总表·输出字段明细 第1362行,未注明
+fund_portfolio,end_date,截止日期,未注明,Y,数据库总表·输出字段明细 第1363行,未注明
+fund_portfolio,symbol,股票代码,未注明,Y,数据库总表·输出字段明细 第1364行,未注明
+fund_portfolio,mkv,持有股票市值(元),元,Y,数据库总表·输出字段明细 第1365行,数据库总表·输出字段明细 第1365行
+fund_portfolio,amount,持有股票数量（股）,股,Y,数据库总表·输出字段明细 第1366行,数据库总表·输出字段明细 第1366行
+fund_portfolio,stk_mkv_ratio,占股票市值比,未注明,Y,数据库总表·输出字段明细 第1367行,未注明
+fund_portfolio,stk_float_ratio,占流通股本比例,未注明,Y,数据库总表·输出字段明细 第1368行,未注明
+csrc_fund_new,title,基金申报标题,未注明,Y,数据库总表·输出字段明细 第1369行,未注明
+csrc_fund_new,company,基金公司名称,未注明,Y,数据库总表·输出字段明细 第1370行,未注明
+csrc_fund_new,fund_name,基金申报名称,未注明,Y,数据库总表·输出字段明细 第1371行,未注明
+csrc_fund_new,type,"基金类型(ETF,FOF,指数增强,债券型,混合型,股票型,货币型,普通指数,QDII,ETF联接,REITs)",未注明,Y,数据库总表·输出字段明细 第1372行,未注明
+csrc_fund_new,report_date,上报日期,未注明,Y,数据库总表·输出字段明细 第1373行,未注明
+csrc_fund_new,status,"状态(一次中止审查通知,一次书面反馈,一次恢复审查通知三次书面反馈,二次书面反馈,受理通知,接收书面回复,接收材料,接收补正材料,申请人主动撤销,行政许可决定书,补正通知)",未注明,Y,数据库总表·输出字段明细 第1374行,未注明
+csrc_fund_new,status_date,状态日期,未注明,Y,数据库总表·输出字段明细 第1375行,未注明
+csrc_fund_new,report_category,"分类(变更注册,申请注册)",未注明,Y,数据库总表·输出字段明细 第1376行,未注明
+csrc_fund_new,has_license,是否持证,未注明,Y,数据库总表·输出字段明细 第1377行,未注明
+fut_basic,ts_code,合约代码,—,Y,数据库总表·输出字段明细 第1378行,P2-1 T23
+fut_basic,symbol,交易标识,未注明,Y,数据库总表·输出字段明细 第1379行,未注明
+fut_basic,exchange,交易市场,未注明,Y,数据库总表·输出字段明细 第1380行,未注明
+fut_basic,name,中文简称,—,Y,数据库总表·输出字段明细 第1381行,P2-1 T23
+fut_basic,fut_code,合约产品代码,—,Y,数据库总表·输出字段明细 第1382行,P2-1 T23
+fut_basic,multiplier,合约乘数(只适用于国债期货、指数期货),未注明,Y,数据库总表·输出字段明细 第1383行,未注明
+fut_basic,trade_unit,交易计量单位,未注明,Y,数据库总表·输出字段明细 第1384行,未注明
+fut_basic,per_unit,交易单位(每手),未注明,Y,数据库总表·输出字段明细 第1385行,未注明
+fut_basic,quote_unit,报价单位,未注明,Y,数据库总表·输出字段明细 第1386行,未注明
+fut_basic,quote_unit_desc,最小报价单位说明,未注明,Y,数据库总表·输出字段明细 第1387行,未注明
+fut_basic,d_mode_desc,交割方式说明,未注明,Y,数据库总表·输出字段明细 第1388行,未注明
+fut_basic,list_date,上市日期,—,Y,数据库总表·输出字段明细 第1389行,P2-1 T23
+fut_basic,delist_date,最后交易日期,—,Y,数据库总表·输出字段明细 第1390行,P2-1 T23
+fut_basic,d_month,交割月份,未注明,Y,数据库总表·输出字段明细 第1391行,未注明
+fut_basic,last_ddate,最后交割日,—,Y,数据库总表·输出字段明细 第1392行,P2-1 T23
+fut_basic,trade_time_desc,交易时间说明,未注明,N,数据库总表·输出字段明细 第1393行,未注明
+fut_trade_cal,exchange,交易所 同参数部分描述,未注明,Y,数据库总表·输出字段明细 第1394行,未注明
+fut_trade_cal,cal_date,日历日期,未注明,Y,数据库总表·输出字段明细 第1395行,未注明
+fut_trade_cal,is_open,是否交易 0休市 1交易,未注明,Y,数据库总表·输出字段明细 第1396行,未注明
+fut_trade_cal,pretrade_date,上一个交易日,未注明,N,数据库总表·输出字段明细 第1397行,未注明
+fut_daily,ts_code,TS合约代码,—,Y,数据库总表·输出字段明细 第1398行,P2-1 T24
+fut_daily,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第1399行,P2-1 T24
+fut_daily,pre_close,昨收盘价,未注明,Y,数据库总表·输出字段明细 第1400行,未注明
+fut_daily,pre_settle,昨结算价,未注明,Y,数据库总表·输出字段明细 第1401行,未注明
+fut_daily,open,开盘价,未注明,Y,数据库总表·输出字段明细 第1402行,未注明
+fut_daily,high,最高价,未注明,Y,数据库总表·输出字段明细 第1403行,未注明
+fut_daily,low,最低价,未注明,Y,数据库总表·输出字段明细 第1404行,未注明
+fut_daily,close,收盘价,点,Y,数据库总表·输出字段明细 第1405行,P2-1 T24
+fut_daily,settle,结算价,点,Y,数据库总表·输出字段明细 第1406行,P2-1 T24
+fut_daily,change1,涨跌1 收盘价-昨结算价,未注明,Y,数据库总表·输出字段明细 第1407行,未注明
+fut_daily,change2,涨跌2 结算价-昨结算价,未注明,Y,数据库总表·输出字段明细 第1408行,未注明
+fut_daily,vol,成交量(手),手,Y,数据库总表·输出字段明细 第1409行,P2-1 T24
+fut_daily,amount,成交金额(万元),万元,Y,数据库总表·输出字段明细 第1410行,P2-1 T24
+fut_daily,oi,持仓量(手),手,Y,数据库总表·输出字段明细 第1411行,P2-1 T24
+fut_daily,oi_chg,持仓量变化,未注明,Y,数据库总表·输出字段明细 第1412行,未注明
+fut_daily,delv_settle,交割结算价,未注明,N,数据库总表·输出字段明细 第1413行,未注明
+fut_daily_adj,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第1414行,未注明
+fut_daily_adj,trade_date,交易代码,未注明,Y,数据库总表·输出字段明细 第1415行,未注明
+fut_daily_adj,pre_close,昨收盘价,未注明,Y,数据库总表·输出字段明细 第1416行,未注明
+fut_daily_adj,pre_settle,昨结算价,未注明,Y,数据库总表·输出字段明细 第1417行,未注明
+fut_daily_adj,open,开盘价,未注明,Y,数据库总表·输出字段明细 第1418行,未注明
+fut_daily_adj,high,最高价,未注明,Y,数据库总表·输出字段明细 第1419行,未注明
+fut_daily_adj,low,最低价,未注明,Y,数据库总表·输出字段明细 第1420行,未注明
+fut_daily_adj,close,收盘价,未注明,Y,数据库总表·输出字段明细 第1421行,未注明
+fut_daily_adj,settle,结算价,未注明,Y,数据库总表·输出字段明细 第1422行,未注明
+fut_daily_adj,change1,"涨跌1,收盘价-昨结算价",未注明,Y,数据库总表·输出字段明细 第1423行,未注明
+fut_daily_adj,change2,"涨跌2,结算价-昨结算价",未注明,Y,数据库总表·输出字段明细 第1424行,未注明
+fut_daily_adj,vol,成交量(手),手,Y,数据库总表·输出字段明细 第1425行,数据库总表·输出字段明细 第1425行
+fut_daily_adj,amount,成交金额(万元),万元,Y,数据库总表·输出字段明细 第1426行,数据库总表·输出字段明细 第1426行
+fut_daily_adj,oi,持仓量(手),手,Y,数据库总表·输出字段明细 第1427行,数据库总表·输出字段明细 第1427行
+fut_daily_adj,oi_chg,持仓量变化,未注明,Y,数据库总表·输出字段明细 第1428行,未注明
+fut_daily_adj,delv_settle,交割结算价,未注明,N,数据库总表·输出字段明细 第1429行,未注明
+fut_daily_adj,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第1430行,未注明
+fut_adjfactor,ts_code,股票代码,未注明,Y,数据库总表·输出字段明细 第1431行,未注明
+fut_adjfactor,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第1432行,未注明
+fut_adjfactor,trade_date,交易日（YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1433行,未注明
+fut_adjfactor,adj_factor,累计复权因子,未注明,Y,数据库总表·输出字段明细 第1434行,未注明
+fut_weekly_monthly,ts_code,期货代码,未注明,Y,数据库总表·输出字段明细 第1435行,未注明
+fut_weekly_monthly,trade_date,交易日期（每周五或者月末日期）,未注明,Y,数据库总表·输出字段明细 第1436行,未注明
+fut_weekly_monthly,end_date,计算截至日期,未注明,Y,数据库总表·输出字段明细 第1437行,未注明
+fut_weekly_monthly,freq,"频率(周week,月month)",未注明,Y,数据库总表·输出字段明细 第1438行,未注明
+fut_weekly_monthly,open,(周/月)开盘价,未注明,Y,数据库总表·输出字段明细 第1439行,未注明
+fut_weekly_monthly,high,(周/月)最高价,未注明,Y,数据库总表·输出字段明细 第1440行,未注明
+fut_weekly_monthly,low,(周/月)最低价,未注明,Y,数据库总表·输出字段明细 第1441行,未注明
+fut_weekly_monthly,close,(周/月)收盘价,未注明,Y,数据库总表·输出字段明细 第1442行,未注明
+fut_weekly_monthly,pre_close,前一(周/月)收盘价,未注明,Y,数据库总表·输出字段明细 第1443行,未注明
+fut_weekly_monthly,settle,(周/月)结算价,未注明,Y,数据库总表·输出字段明细 第1444行,未注明
+fut_weekly_monthly,pre_settle,前一(周/月)结算价,未注明,Y,数据库总表·输出字段明细 第1445行,未注明
+fut_weekly_monthly,vol,(周/月)成交量(手),手,Y,数据库总表·输出字段明细 第1446行,数据库总表·输出字段明细 第1446行
+fut_weekly_monthly,amount,(周/月)成交金额(万元),万元,Y,数据库总表·输出字段明细 第1447行,数据库总表·输出字段明细 第1447行
+fut_weekly_monthly,oi,(周/月)持仓量(手),手,Y,数据库总表·输出字段明细 第1448行,数据库总表·输出字段明细 第1448行
+fut_weekly_monthly,oi_chg,(周/月)持仓量变化,未注明,Y,数据库总表·输出字段明细 第1449行,未注明
+fut_weekly_monthly,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第1450行,未注明
+fut_weekly_monthly,change1,(周/月)涨跌1 收盘价-昨结算价,未注明,Y,数据库总表·输出字段明细 第1451行,未注明
+fut_weekly_monthly,change2,(周/月)涨跌2 结算价-昨结算价,未注明,Y,数据库总表·输出字段明细 第1452行,未注明
+fut_wsr,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1453行,未注明
+fut_wsr,symbol,产品代码,未注明,Y,数据库总表·输出字段明细 第1454行,未注明
+fut_wsr,fut_name,产品名称,未注明,Y,数据库总表·输出字段明细 第1455行,未注明
+fut_wsr,warehouse,仓库名称,未注明,Y,数据库总表·输出字段明细 第1456行,未注明
+fut_wsr,wh_id,仓库编号,未注明,N,数据库总表·输出字段明细 第1457行,未注明
+fut_wsr,pre_vol,昨日仓单量,未注明,Y,数据库总表·输出字段明细 第1458行,未注明
+fut_wsr,vol,今日仓单量,未注明,Y,数据库总表·输出字段明细 第1459行,未注明
+fut_wsr,vol_chg,增减量,未注明,Y,数据库总表·输出字段明细 第1460行,未注明
+fut_wsr,area,地区,未注明,N,数据库总表·输出字段明细 第1461行,未注明
+fut_wsr,year,年度,未注明,N,数据库总表·输出字段明细 第1462行,未注明
+fut_wsr,grade,等级,未注明,N,数据库总表·输出字段明细 第1463行,未注明
+fut_wsr,brand,品牌,未注明,N,数据库总表·输出字段明细 第1464行,未注明
+fut_wsr,place,产地,未注明,N,数据库总表·输出字段明细 第1465行,未注明
+fut_wsr,pd,升贴水,未注明,N,数据库总表·输出字段明细 第1466行,未注明
+fut_wsr,is_ct,是否折算仓单,未注明,N,数据库总表·输出字段明细 第1467行,未注明
+fut_wsr,unit,单位,未注明,Y,数据库总表·输出字段明细 第1468行,未注明
+fut_wsr,exchange,交易所,未注明,N,数据库总表·输出字段明细 第1469行,未注明
+fut_wsr,fore_vol,有效预报,未注明,N,数据库总表·输出字段明细 第1470行,未注明
+fut_settle,ts_code,合约代码,未注明,Y,数据库总表·输出字段明细 第1471行,未注明
+fut_settle,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1472行,未注明
+fut_settle,settle,结算价,未注明,Y,数据库总表·输出字段明细 第1473行,未注明
+fut_settle,trading_fee_rate,交易手续费率(%),%,Y,数据库总表·输出字段明细 第1474行,数据库总表·输出字段明细 第1474行
+fut_settle,trading_fee,交易手续费,未注明,Y,数据库总表·输出字段明细 第1475行,未注明
+fut_settle,delivery_fee,交割手续费,未注明,Y,数据库总表·输出字段明细 第1476行,未注明
+fut_settle,b_hedging_margin_rate,买套保交易保证金率(%),%,Y,数据库总表·输出字段明细 第1477行,数据库总表·输出字段明细 第1477行
+fut_settle,s_hedging_margin_rate,卖套保交易保证金率(%),%,Y,数据库总表·输出字段明细 第1478行,数据库总表·输出字段明细 第1478行
+fut_settle,long_margin_rate,买投机交易保证金率(%),%,Y,数据库总表·输出字段明细 第1479行,数据库总表·输出字段明细 第1479行
+fut_settle,short_margin_rate,卖投机交易保证金率(%),%,Y,数据库总表·输出字段明细 第1480行,数据库总表·输出字段明细 第1480行
+fut_settle,offset_today_fee,平今仓手续率(%),%,N,数据库总表·输出字段明细 第1481行,数据库总表·输出字段明细 第1481行
+fut_settle,exchange,交易所,未注明,N,数据库总表·输出字段明细 第1482行,未注明
+fut_settle,fee_unit,手续费单位,未注明,N,数据库总表·输出字段明细 第1483行,未注明
+fut_settle,fee_type,手续费收取方式（绝对值、比例值）,未注明,N,数据库总表·输出字段明细 第1484行,未注明
+fut_holding,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1485行,未注明
+fut_holding,symbol,合约代码或类型,未注明,Y,数据库总表·输出字段明细 第1486行,未注明
+fut_holding,broker,期货公司会员简称,未注明,Y,数据库总表·输出字段明细 第1487行,未注明
+fut_holding,vol,成交量,未注明,Y,数据库总表·输出字段明细 第1488行,未注明
+fut_holding,vol_chg,成交量变化,未注明,Y,数据库总表·输出字段明细 第1489行,未注明
+fut_holding,long_hld,持买仓量,未注明,Y,数据库总表·输出字段明细 第1490行,未注明
+fut_holding,long_chg,持买仓量变化,未注明,Y,数据库总表·输出字段明细 第1491行,未注明
+fut_holding,short_hld,持卖仓量,未注明,Y,数据库总表·输出字段明细 第1492行,未注明
+fut_holding,short_chg,持卖仓量变化,未注明,Y,数据库总表·输出字段明细 第1493行,未注明
+fut_holding,exchange,交易所,未注明,N,数据库总表·输出字段明细 第1494行,未注明
+fut_index_daily,ts_code,TS指数代码,未注明,Y,数据库总表·输出字段明细 第1495行,未注明
+fut_index_daily,trade_date,交易日,未注明,Y,数据库总表·输出字段明细 第1496行,未注明
+fut_index_daily,close,收盘点位,未注明,Y,数据库总表·输出字段明细 第1497行,未注明
+fut_index_daily,open,开盘点位,未注明,Y,数据库总表·输出字段明细 第1498行,未注明
+fut_index_daily,high,最高点位,未注明,Y,数据库总表·输出字段明细 第1499行,未注明
+fut_index_daily,low,最低点位,未注明,Y,数据库总表·输出字段明细 第1500行,未注明
+fut_index_daily,pre_close,昨日收盘点,未注明,Y,数据库总表·输出字段明细 第1501行,未注明
+fut_index_daily,change,涨跌点,未注明,Y,数据库总表·输出字段明细 第1502行,未注明
+fut_index_daily,pct_chg,涨跌幅,未注明,Y,数据库总表·输出字段明细 第1503行,未注明
+fut_index_daily,vol,成交量（手）,手,Y,数据库总表·输出字段明细 第1504行,数据库总表·输出字段明细 第1504行
+fut_index_daily,amount,成交额（千元）,千元,Y,数据库总表·输出字段明细 第1505行,数据库总表·输出字段明细 第1505行
+fut_inv_weekly,ts_code,期货代码,未注明,Y,数据库总表·输出字段明细 第1506行,未注明
+fut_inv_weekly,trade_date,交易日期（YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1507行,未注明
+fut_inv_weekly,fut_name,品种名称,未注明,Y,数据库总表·输出字段明细 第1508行,未注明
+fut_inv_weekly,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第1509行,未注明
+fut_inv_weekly,area,地区,未注明,Y,数据库总表·输出字段明细 第1510行,未注明
+fut_inv_weekly,warehouse,仓库名称,未注明,Y,数据库总表·输出字段明细 第1511行,未注明
+fut_inv_weekly,grade,品级/油种,未注明,Y,数据库总表·输出字段明细 第1512行,未注明
+fut_inv_weekly,pre_total,上周库存小计,未注明,Y,数据库总表·输出字段明细 第1513行,未注明
+fut_inv_weekly,pre_futures,上周库存期货,未注明,Y,数据库总表·输出字段明细 第1514行,未注明
+fut_inv_weekly,cur_total,本周库存小计,未注明,Y,数据库总表·输出字段明细 第1515行,未注明
+fut_inv_weekly,cur_futures,本周库存期货,未注明,Y,数据库总表·输出字段明细 第1516行,未注明
+fut_inv_weekly,chg_total,库存增减小计,未注明,Y,数据库总表·输出字段明细 第1517行,未注明
+fut_inv_weekly,chg_futures,库存增减期货,未注明,Y,数据库总表·输出字段明细 第1518行,未注明
+fut_inv_weekly,pre_capacity,可用库容量上周,未注明,Y,数据库总表·输出字段明细 第1519行,未注明
+fut_inv_weekly,cur_capacity,可用库容量本周,未注明,Y,数据库总表·输出字段明细 第1520行,未注明
+fut_inv_weekly,chg_capacity,可用库容量增减,未注明,Y,数据库总表·输出字段明细 第1521行,未注明
+fut_inv_weekly,unit,单位,未注明,Y,数据库总表·输出字段明细 第1522行,未注明
+fut_rcpt_mat,trade_date,交易日期（YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1523行,未注明
+fut_rcpt_mat,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第1524行,未注明
+fut_rcpt_mat,fut_code,期货代码,未注明,Y,数据库总表·输出字段明细 第1525行,未注明
+fut_rcpt_mat,fut_name,品种名称,未注明,Y,数据库总表·输出字段明细 第1526行,未注明
+fut_rcpt_mat,unit,单位,未注明,Y,数据库总表·输出字段明细 第1527行,未注明
+fut_rcpt_mat,cur_month,当月到期数量,未注明,Y,数据库总表·输出字段明细 第1528行,未注明
+fut_rcpt_mat,next_month,一个月到期数量,未注明,Y,数据库总表·输出字段明细 第1529行,未注明
+fut_rcpt_mat,next_two_month,两个月到期数量,未注明,Y,数据库总表·输出字段明细 第1530行,未注明
+fut_trade_param,ts_code,合约代码或类型,未注明,Y,数据库总表·输出字段明细 第1531行,未注明
+fut_trade_param,trade_date,交易日期（YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1532行,未注明
+fut_trade_param,exchange,期货公司会员简称,未注明,Y,数据库总表·输出字段明细 第1533行,未注明
+fut_trade_param,trade_unit,交易单位,未注明,Y,数据库总表·输出字段明细 第1534行,未注明
+fut_trade_param,tick_size,最小变动价位,未注明,Y,数据库总表·输出字段明细 第1535行,未注明
+fut_trade_param,pre_settle_price,上日结算价,未注明,Y,数据库总表·输出字段明细 第1536行,未注明
+fut_trade_param,price_limit,涨跌停板幅度(%),%,Y,数据库总表·输出字段明细 第1537行,数据库总表·输出字段明细 第1537行
+fut_trade_param,position_limit,日持仓限额,未注明,Y,数据库总表·输出字段明细 第1538行,未注明
+fut_trade_param,trade_limit,交易限额,未注明,Y,数据库总表·输出字段明细 第1539行,未注明
+fut_trade_param,min_order_qty,最小开仓量下单量,未注明,Y,数据库总表·输出字段明细 第1540行,未注明
+fut_trade_param,max_limit_order_qty,限价单最大下单量,未注明,Y,数据库总表·输出字段明细 第1541行,未注明
+fut_trade_param,max_market_order_qty,市价单最大下单量,未注明,Y,数据库总表·输出字段明细 第1542行,未注明
+fut_trade_param_cfx,ts_code,合约代码或类型,未注明,Y,数据库总表·输出字段明细 第1543行,未注明
+fut_trade_param_cfx,trade_date,交易日期（YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1544行,未注明
+fut_trade_param_cfx,exchange,期货公司会员简称,未注明,Y,数据库总表·输出字段明细 第1545行,未注明
+fut_trade_param_cfx,trade_type,交易类型,未注明,Y,数据库总表·输出字段明细 第1546行,未注明
+fut_trade_param_cfx,trade_month,交易月份,未注明,Y,数据库总表·输出字段明细 第1547行,未注明
+fut_trade_param_cfx,listing_date,上市日期,未注明,Y,数据库总表·输出字段明细 第1548行,未注明
+fut_trade_param_cfx,product_id,产品id,未注明,Y,数据库总表·输出字段明细 第1549行,未注明
+fut_trade_param_cfx,upper_limit,涨停板幅度(%),%,Y,数据库总表·输出字段明细 第1550行,数据库总表·输出字段明细 第1550行
+fut_trade_param_cfx,lower_limit,跌停板幅度(%),%,Y,数据库总表·输出字段明细 第1551行,数据库总表·输出字段明细 第1551行
+fut_trade_param_cfx,end_trade_date,最后交易日,未注明,Y,数据库总表·输出字段明细 第1552行,未注明
+fut_trade_param_cfx,basis_price,挂盘基准价,未注明,Y,数据库总表·输出字段明细 第1553行,未注明
+fut_trade_param_cfx,long_limit,持仓限额,未注明,Y,数据库总表·输出字段明细 第1554行,未注明
+fut_trade_param_cfx,upper_limit_price,涨停板价位,未注明,Y,数据库总表·输出字段明细 第1555行,未注明
+fut_trade_param_cfx,lower_limit_price,跌停板价位,未注明,Y,数据库总表·输出字段明细 第1556行,未注明
+fut_trade_param_gfe,ts_code,合约代码或类型,未注明,Y,数据库总表·输出字段明细 第1557行,未注明
+fut_trade_param_gfe,trade_date,交易日期（YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1558行,未注明
+fut_trade_param_gfe,exchange,期货公司会员简称,未注明,Y,数据库总表·输出字段明细 第1559行,未注明
+fut_trade_param_gfe,trade_type,交易类型,未注明,Y,数据库总表·输出字段明细 第1560行,未注明
+fut_trade_param_gfe,type,限仓模式,未注明,Y,数据库总表·输出字段明细 第1561行,未注明
+fut_trade_param_gfe,spec_buy_rate,投机买保证金率(%),%,Y,数据库总表·输出字段明细 第1562行,数据库总表·输出字段明细 第1562行
+fut_trade_param_gfe,spec_buy,投机买保证金金额(元/手),元/手,Y,数据库总表·输出字段明细 第1563行,数据库总表·输出字段明细 第1563行
+fut_trade_param_gfe,hedge_buy_rate,套保买保证金率(%),%,Y,数据库总表·输出字段明细 第1564行,数据库总表·输出字段明细 第1564行
+fut_trade_param_gfe,hedge_buy,套保买保证金金额(元/手),元/手,Y,数据库总表·输出字段明细 第1565行,数据库总表·输出字段明细 第1565行
+fut_trade_param_gfe,rise_limit_rate,涨停板比例(%),%,Y,数据库总表·输出字段明细 第1566行,数据库总表·输出字段明细 第1566行
+fut_trade_param_gfe,rise_limit,涨停板价格(元),元,Y,数据库总表·输出字段明细 第1567行,数据库总表·输出字段明细 第1567行
+fut_trade_param_gfe,fall_limit,跌停板价格(元),元,Y,数据库总表·输出字段明细 第1568行,数据库总表·输出字段明细 第1568行
+fut_trade_param_gfe,agent_tot_buy_posi_quota,经纪会员总买持仓限额(手),手,Y,数据库总表·输出字段明细 第1569行,数据库总表·输出字段明细 第1569行
+fut_trade_param_gfe,self_tot_buy_posi_quota,自营总买持仓限额(手),手,Y,数据库总表·输出字段明细 第1570行,数据库总表·输出字段明细 第1570行
+fut_trade_param_gfe,client_buy_posi_quota,客户买持仓限额(手),手,Y,数据库总表·输出字段明细 第1571行,数据库总表·输出字段明细 第1571行
+fut_trade_param_gfe,self_tot_buy_ser_limit,自营总买限仓(手),手,Y,数据库总表·输出字段明细 第1572行,数据库总表·输出字段明细 第1572行
+fut_trade_param_gfe,client_buy_ser_limit,客户买限仓(手),手,Y,数据库总表·输出字段明细 第1573行,数据库总表·输出字段明细 第1573行
+fut_trade_param_dce,ts_code,合约代码或类型,未注明,Y,数据库总表·输出字段明细 第1574行,未注明
+fut_trade_param_dce,trade_date,交易日期（YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1575行,未注明
+fut_trade_param_dce,exchange,期货公司会员简称,未注明,Y,数据库总表·输出字段明细 第1576行,未注明
+fut_trade_param_dce,trade_type,交易类型,未注明,Y,数据库总表·输出字段明细 第1577行,未注明
+fut_trade_param_dce,type,限仓模式,未注明,Y,数据库总表·输出字段明细 第1578行,未注明
+fut_trade_param_dce,spec_buy_rate,投机买保证金率(%),%,Y,数据库总表·输出字段明细 第1579行,数据库总表·输出字段明细 第1579行
+fut_trade_param_dce,spec_buy,投机买保证金金额(元/手),元/手,Y,数据库总表·输出字段明细 第1580行,数据库总表·输出字段明细 第1580行
+fut_trade_param_dce,hedge_buy_rate,套保买保证金率(%),%,Y,数据库总表·输出字段明细 第1581行,数据库总表·输出字段明细 第1581行
+fut_trade_param_dce,hedge_buy,套保买保证金金额(元/手),元/手,Y,数据库总表·输出字段明细 第1582行,数据库总表·输出字段明细 第1582行
+fut_trade_param_dce,rise_limit_rate,涨跌停板比例(%),%,Y,数据库总表·输出字段明细 第1583行,数据库总表·输出字段明细 第1583行
+fut_trade_param_dce,rise_limit,涨停板价格(元),元,Y,数据库总表·输出字段明细 第1584行,数据库总表·输出字段明细 第1584行
+fut_trade_param_dce,fall_limit,跌停板价格(元),元,Y,数据库总表·输出字段明细 第1585行,数据库总表·输出字段明细 第1585行
+fut_trade_param_dce,self_tot_buy_posi_quota,非期货公司会员-期货,未注明,Y,数据库总表·输出字段明细 第1586行,未注明
+fut_trade_param_dce,client_buy_posi_quota,客户-持仓限额(手)-期货,手,Y,数据库总表·输出字段明细 第1587行,数据库总表·输出字段明细 第1587行
+fut_trade_param_dce,self_tot_buy_posi_quota_ser_limit,非期货公司会员-期权,未注明,Y,数据库总表·输出字段明细 第1588行,未注明
+fut_trade_param_dce,client_buy_posi_quota_ser_limit,客户-持仓限额(手)-期权,手,Y,数据库总表·输出字段明细 第1589行,数据库总表·输出字段明细 第1589行
+fut_trade_param_dce,fut_code_limit,合约限额,未注明,Y,数据库总表·输出字段明细 第1590行,未注明
+fut_trade_param_dce,variety_limit,品种限额,未注明,Y,数据库总表·输出字段明细 第1591行,未注明
+fut_mapping,ts_code,连续合约代码,未注明,Y,数据库总表·输出字段明细 第1592行,未注明
+fut_mapping,trade_date,起始日期,未注明,Y,数据库总表·输出字段明细 第1593行,未注明
+fut_mapping,mapping_ts_code,期货合约代码,未注明,Y,数据库总表·输出字段明细 第1594行,未注明
+fut_weekly_detail,exchange,交易所代码,未注明,Y,数据库总表·输出字段明细 第1595行,未注明
+fut_weekly_detail,prd,期货品种代码,未注明,Y,数据库总表·输出字段明细 第1596行,未注明
+fut_weekly_detail,name,品种名称,未注明,Y,数据库总表·输出字段明细 第1597行,未注明
+fut_weekly_detail,vol,成交量（手）,手,Y,数据库总表·输出字段明细 第1598行,数据库总表·输出字段明细 第1598行
+fut_weekly_detail,vol_yoy,同比增减（%）,%,Y,数据库总表·输出字段明细 第1599行,数据库总表·输出字段明细 第1599行
+fut_weekly_detail,amount,成交金额（亿元）,亿元,Y,数据库总表·输出字段明细 第1600行,数据库总表·输出字段明细 第1600行
+fut_weekly_detail,amout_yoy,同比增减（%）,%,Y,数据库总表·输出字段明细 第1601行,数据库总表·输出字段明细 第1601行
+fut_weekly_detail,cumvol,年累计成交总量（手）,手,Y,数据库总表·输出字段明细 第1602行,数据库总表·输出字段明细 第1602行
+fut_weekly_detail,cumvol_yoy,同比增减（%）,%,Y,数据库总表·输出字段明细 第1603行,数据库总表·输出字段明细 第1603行
+fut_weekly_detail,cumamt,年累计成交金额（亿元）,亿元,Y,数据库总表·输出字段明细 第1604行,数据库总表·输出字段明细 第1604行
+fut_weekly_detail,cumamt_yoy,同比增减（%）,%,Y,数据库总表·输出字段明细 第1605行,数据库总表·输出字段明细 第1605行
+fut_weekly_detail,open_interest,持仓量（手）,手,Y,数据库总表·输出字段明细 第1606行,数据库总表·输出字段明细 第1606行
+fut_weekly_detail,interest_wow,环比增减（%）,%,Y,数据库总表·输出字段明细 第1607行,数据库总表·输出字段明细 第1607行
+fut_weekly_detail,mc_close,本周主力合约收盘价,未注明,Y,数据库总表·输出字段明细 第1608行,未注明
+fut_weekly_detail,close_wow,环比涨跌（%）,%,Y,数据库总表·输出字段明细 第1609行,数据库总表·输出字段明细 第1609行
+fut_weekly_detail,week,周期,未注明,Y,数据库总表·输出字段明细 第1610行,未注明
+fut_weekly_detail,week_date,周日期,未注明,Y,数据库总表·输出字段明细 第1611行,未注明
+ft_limit,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1612行,未注明
+ft_limit,ts_code,TS股票代码,未注明,Y,数据库总表·输出字段明细 第1613行,未注明
+ft_limit,name,合约名称,未注明,Y,数据库总表·输出字段明细 第1614行,未注明
+ft_limit,up_limit,涨停价,未注明,Y,数据库总表·输出字段明细 第1615行,未注明
+ft_limit,down_limit,跌停价,未注明,Y,数据库总表·输出字段明细 第1616行,未注明
+ft_limit,m_ratio,最低交易保证金率（%）,%,Y,数据库总表·输出字段明细 第1617行,数据库总表·输出字段明细 第1617行
+ft_limit,cont,合约代码,未注明,Y,数据库总表·输出字段明细 第1618行,未注明
+ft_limit,exchange,交易所代码,未注明,Y,数据库总表·输出字段明细 第1619行,未注明
+sge_basic,ts_code,品种代码,未注明,Y,数据库总表·输出字段明细 第1620行,未注明
+sge_basic,ts_name,品种名称,未注明,Y,数据库总表·输出字段明细 第1621行,未注明
+sge_basic,trade_type,交易类型,未注明,Y,数据库总表·输出字段明细 第1622行,未注明
+sge_basic,t_unit,交易单位(克/手),克/手,Y,数据库总表·输出字段明细 第1623行,数据库总表·输出字段明细 第1623行
+sge_basic,p_unit,报价单位,未注明,Y,数据库总表·输出字段明细 第1624行,未注明
+sge_basic,min_change,最小变动价位,未注明,Y,数据库总表·输出字段明细 第1625行,未注明
+sge_basic,price_limit,每日价格最大波动限制,未注明,Y,数据库总表·输出字段明细 第1626行,未注明
+sge_basic,min_vol,最小单笔报价量(手),手,Y,数据库总表·输出字段明细 第1627行,数据库总表·输出字段明细 第1627行
+sge_basic,max_vol,最大单笔报价量(手),手,Y,数据库总表·输出字段明细 第1628行,数据库总表·输出字段明细 第1628行
+sge_basic,trade_mode,交易期限,未注明,Y,数据库总表·输出字段明细 第1629行,未注明
+sge_basic,margin_rate,保证金比例,未注明,Y,数据库总表·输出字段明细 第1630行,未注明
+sge_basic,liq_rate,违约金比例(%),%,Y,数据库总表·输出字段明细 第1631行,数据库总表·输出字段明细 第1631行
+sge_basic,trade_time,交易时间,未注明,Y,数据库总表·输出字段明细 第1632行,未注明
+sge_basic,list_date,上市日期,未注明,Y,数据库总表·输出字段明细 第1633行,未注明
+sge_daily,ts_code,现货合约代码,未注明,Y,数据库总表·输出字段明细 第1634行,未注明
+sge_daily,trade_date,交易日,未注明,Y,数据库总表·输出字段明细 第1635行,未注明
+sge_daily,close,收盘点(元/克),元/克,Y,数据库总表·输出字段明细 第1636行,数据库总表·输出字段明细 第1636行
+sge_daily,open,开盘点(元/克),元/克,Y,数据库总表·输出字段明细 第1637行,数据库总表·输出字段明细 第1637行
+sge_daily,high,最高点(元/克),元/克,Y,数据库总表·输出字段明细 第1638行,数据库总表·输出字段明细 第1638行
+sge_daily,low,最低点(元/克),元/克,Y,数据库总表·输出字段明细 第1639行,数据库总表·输出字段明细 第1639行
+sge_daily,price_avg,加权平均价(元/克),元/克,Y,数据库总表·输出字段明细 第1640行,数据库总表·输出字段明细 第1640行
+sge_daily,change,涨跌点位(元/克),元/克,Y,数据库总表·输出字段明细 第1641行,数据库总表·输出字段明细 第1641行
+sge_daily,pct_change,涨跌幅,未注明,Y,数据库总表·输出字段明细 第1642行,未注明
+sge_daily,vol,成交量(千克),千克,Y,数据库总表·输出字段明细 第1643行,数据库总表·输出字段明细 第1643行
+sge_daily,amount,成交金额(元),元,Y,数据库总表·输出字段明细 第1644行,数据库总表·输出字段明细 第1644行
+sge_daily,oi,市场持仓,未注明,Y,数据库总表·输出字段明细 第1645行,未注明
+sge_daily,settle_vol,交收量,未注明,Y,数据库总表·输出字段明细 第1646行,未注明
+sge_daily,settle_dire,持仓方向,未注明,Y,数据库总表·输出字段明细 第1647行,未注明
+opt_undl,ts_code,期权品种,未注明,Y,数据库总表·输出字段明细 第1648行,未注明
+opt_undl,undl_code,标的代码,未注明,Y,数据库总表·输出字段明细 第1649行,未注明
+opt_undl,ulacode,原始品种码,未注明,Y,数据库总表·输出字段明细 第1650行,未注明
+opt_undl,undl_name,标的名称,未注明,Y,数据库总表·输出字段明细 第1651行,未注明
+opt_undl,opt_name,期权名称,未注明,Y,数据库总表·输出字段明细 第1652行,未注明
+opt_undl,effect_date,生效日期 YYYYMMDD,未注明,Y,数据库总表·输出字段明细 第1653行,未注明
+opt_undl,out_date,剔除日期 YYYYMMDD,未注明,Y,数据库总表·输出字段明细 第1654行,未注明
+opt_undl,exchange,交易所:SSE上交所;SZSE深交所;CZCE 郑州商品交易所;SHFE 上海期货交易所;DCE 大连商品交易所;CFFEX 中国金融期货交易所,未注明,Y,数据库总表·输出字段明细 第1655行,未注明
+opt_undl,call_put,合约类型：认购和认沽 认购 认沽,未注明,Y,数据库总表·输出字段明细 第1656行,未注明
+opt_undl,opt_type,品种类型：股票期权 ETF期权 商品期货期权 股指期权,未注明,Y,数据库总表·输出字段明细 第1657行,未注明
+opt_undl,contract_size,合约单位 (股指:元/点，ETF:份),股指:元/点，ETF:份,Y,数据库总表·输出字段明细 第1658行,数据库总表·输出字段明细 第1658行
+opt_undl,order_unit,申报单位 报价单位,未注明,Y,数据库总表·输出字段明细 第1659行,未注明
+opt_undl,expire_month_rule,到期月份规则,未注明,Y,数据库总表·输出字段明细 第1660行,未注明
+opt_undl,strike_rule,行权价规则,未注明,Y,数据库总表·输出字段明细 第1661行,未注明
+opt_undl,exercise_type,行权方式：欧式 美式 百慕大式,未注明,Y,数据库总表·输出字段明细 第1662行,未注明
+opt_undl,settle_type,交割方式：实物交割 现金结算,未注明,Y,数据库总表·输出字段明细 第1663行,未注明
+opt_undl,exercise_date_desc,行权日描述,未注明,Y,数据库总表·输出字段明细 第1664行,未注明
+opt_undl,trade_time_desc,交易时间描述,未注明,Y,数据库总表·输出字段明细 第1665行,未注明
+opt_undl,tick,最小报价单位,未注明,Y,数据库总表·输出字段明细 第1666行,未注明
+opt_undl,price_limit_rule,涨跌幅限制规则,未注明,Y,数据库总表·输出字段明细 第1667行,未注明
+opt_undl,opt_status,状态：L正常 P暂停 D终止,未注明,Y,数据库总表·输出字段明细 第1668行,未注明
+opt_undl,contract_size_unit,合约单位：千克 吨 份 桶 克,未注明,Y,数据库总表·输出字段明细 第1669行,未注明
+opt_basic,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第1670行,P2-1 T17
+opt_basic,symbol,交易代码,未注明,Y,数据库总表·输出字段明细 第1671行,未注明
+opt_basic,exchange,交易市场,未注明,Y,数据库总表·输出字段明细 第1672行,未注明
+opt_basic,name,合约名称,—,Y,数据库总表·输出字段明细 第1673行,P2-1 T17
+opt_basic,per_unit,合约单位,份/张,Y,数据库总表·输出字段明细 第1674行,P2-1 T17
+opt_basic,opt_code,标的合约代码,—,Y,数据库总表·输出字段明细 第1675行,P2-1 T17
+opt_basic,opt_type,合约类型,未注明,Y,数据库总表·输出字段明细 第1676行,未注明
+opt_basic,call_put,期权类型,未注明,Y,数据库总表·输出字段明细 第1677行,未注明
+opt_basic,exercise_type,行权方式,未注明,Y,数据库总表·输出字段明细 第1678行,未注明
+opt_basic,exercise_price,行权价格，经过除权除息调整,元,Y,数据库总表·输出字段明细 第1679行,P2-1 T17
+opt_basic,opt_multiplier,合约单位，经过除权除息调整,未注明,Y,数据库总表·输出字段明细 第1680行,未注明
+opt_basic,s_month,结算月,未注明,Y,数据库总表·输出字段明细 第1681行,未注明
+opt_basic,maturity_date,到期日,—,Y,数据库总表·输出字段明细 第1682行,P2-1 T17
+opt_basic,list_price,挂牌基准价,未注明,Y,数据库总表·输出字段明细 第1683行,未注明
+opt_basic,list_date,开始交易日期,—,Y,数据库总表·输出字段明细 第1684行,P2-1 T17
+opt_basic,delist_date,最后交易日期,—,Y,数据库总表·输出字段明细 第1685行,P2-1 T17
+opt_basic,last_edate,最后行权日期,—,Y,数据库总表·输出字段明细 第1686行,P2-1 T17
+opt_basic,last_ddate,最后交割日期,—,Y,数据库总表·输出字段明细 第1687行,P2-1 T17
+opt_basic,quote_unit,报价单位,未注明,Y,数据库总表·输出字段明细 第1688行,未注明
+opt_basic,min_price_chg,最小价格波幅,未注明,Y,数据库总表·输出字段明细 第1689行,未注明
+opt_daily,ts_code,TS代码,—,Y,数据库总表·输出字段明细 第1690行,P2-1 T18
+opt_daily,trade_date,交易日期,—,Y,数据库总表·输出字段明细 第1691行,P2-1 T18
+opt_daily,exchange,交易市场,未注明,Y,数据库总表·输出字段明细 第1692行,未注明
+opt_daily,pre_settle,昨结算价,元,Y,数据库总表·输出字段明细 第1693行,P2-1 T18
+opt_daily,pre_close,前收盘价,未注明,Y,数据库总表·输出字段明细 第1694行,未注明
+opt_daily,open,开盘价,未注明,Y,数据库总表·输出字段明细 第1695行,未注明
+opt_daily,high,最高价,未注明,Y,数据库总表·输出字段明细 第1696行,未注明
+opt_daily,low,最低价,未注明,Y,数据库总表·输出字段明细 第1697行,未注明
+opt_daily,close,收盘价,元,Y,数据库总表·输出字段明细 第1698行,P2-1 T18
+opt_daily,settle,结算价,元,Y,数据库总表·输出字段明细 第1699行,P2-1 T18
+opt_daily,vol,成交量(手),手（张）,Y,数据库总表·输出字段明细 第1700行,P2-1 T18
+opt_daily,amount,成交金额(万元),万元,Y,数据库总表·输出字段明细 第1701行,P2-1 T18
+opt_daily,oi,持仓量(手),手（张）,Y,数据库总表·输出字段明细 第1702行,P2-1 T18
+opt_factor,ts_code,合约代码,未注明,Y,数据库总表·输出字段明细 第1703行,未注明
+opt_factor,trade_date,交易日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1704行,未注明
+opt_factor,contract_name,合约简称,未注明,Y,数据库总表·输出字段明细 第1705行,未注明
+opt_factor,contract_id,交易所合约编码,未注明,Y,数据库总表·输出字段明细 第1706行,未注明
+opt_factor,symbol,交易代码,未注明,Y,数据库总表·输出字段明细 第1707行,未注明
+opt_factor,call_put,期权类型：认购/认沽,未注明,Y,数据库总表·输出字段明细 第1708行,未注明
+opt_factor,delta,Delta系数：标的价格变动对期权价格的影响,未注明,Y,数据库总表·输出字段明细 第1709行,未注明
+opt_factor,gamma,Gamma系数：标的价格变动对Delta的变化率,未注明,Y,数据库总表·输出字段明细 第1710行,未注明
+opt_factor,theta,Theta系数：时间流逝对期权价格的影响（通常为负）,未注明,Y,数据库总表·输出字段明细 第1711行,未注明
+opt_factor,vega,Vega系数：隐含波动率变动对期权价格的影响,未注明,Y,数据库总表·输出字段明细 第1712行,未注明
+opt_factor,rho,Rho系数：无风险利率变动对期权价格的影响,未注明,Y,数据库总表·输出字段明细 第1713行,未注明
+opt_mkt_d,ts_code,标的代码,未注明,Y,数据库总表·输出字段明细 第1714行,未注明
+opt_mkt_d,trade_date,交易日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1715行,未注明
+opt_mkt_d,underlying_name,标的名称,未注明,Y,数据库总表·输出字段明细 第1716行,未注明
+opt_mkt_d,exchange,交易所：SSE上交所 SZSE深交所,未注明,Y,数据库总表·输出字段明细 第1717行,未注明
+opt_mkt_d,contract_num,合约数量（仅上交所披露）,未注明,Y,数据库总表·输出字段明细 第1718行,未注明
+opt_mkt_d,total_amount,总成交额（万元）,万元,Y,数据库总表·输出字段明细 第1719行,数据库总表·输出字段明细 第1719行
+opt_mkt_d,total_vol,总成交量（张）,张,Y,数据库总表·输出字段明细 第1720行,数据库总表·输出字段明细 第1720行
+opt_mkt_d,call_vol,认购成交量（张）,张,Y,数据库总表·输出字段明细 第1721行,数据库总表·输出字段明细 第1721行
+opt_mkt_d,put_vol,认沽成交量（张）,张,Y,数据库总表·输出字段明细 第1722行,数据库总表·输出字段明细 第1722行
+opt_mkt_d,put_call_vol_ratio,认沽认购成交比（%），PCR量比,%,Y,数据库总表·输出字段明细 第1723行,数据库总表·输出字段明细 第1723行
+opt_mkt_d,oi_total,未平仓合约总数（持仓总量）,未注明,Y,数据库总表·输出字段明细 第1724行,未注明
+opt_mkt_d,oi_call,未平仓认购量,未注明,Y,数据库总表·输出字段明细 第1725行,未注明
+opt_mkt_d,oi_put,未平仓认沽量,未注明,Y,数据库总表·输出字段明细 第1726行,未注明
+opt_mkt_d,put_call_oi_ratio,认沽认购未平仓比（%），深交所披露，上交所自算,%,Y,数据库总表·输出字段明细 第1727行,数据库总表·输出字段明细 第1727行
+opt_mkt_m,ts_code,合约代码,未注明,Y,数据库总表·输出字段明细 第1728行,未注明
+opt_mkt_m,month,统计月份（格式：YYYYMM）,未注明,Y,数据库总表·输出字段明细 第1729行,未注明
+opt_mkt_m,underlying_name,标的名称,未注明,Y,数据库总表·输出字段明细 第1730行,未注明
+opt_mkt_m,exchange,交易所：SSE上交所;SZSE深交所,未注明,Y,数据库总表·输出字段明细 第1731行,未注明
+opt_mkt_m,contract_num,合约数量（仅上交所披露）,未注明,Y,数据库总表·输出字段明细 第1732行,未注明
+opt_mkt_m,total_amount,总成交额（万元）,万元,Y,数据库总表·输出字段明细 第1733行,数据库总表·输出字段明细 第1733行
+opt_mkt_m,total_vol,总成交量（张）,张,Y,数据库总表·输出字段明细 第1734行,数据库总表·输出字段明细 第1734行
+opt_mkt_m,call_vol,认购成交量（张）,张,Y,数据库总表·输出字段明细 第1735行,数据库总表·输出字段明细 第1735行
+opt_mkt_m,put_vol,认沽成交量（张）,张,Y,数据库总表·输出字段明细 第1736行,数据库总表·输出字段明细 第1736行
+opt_mkt_m,put_call_vol_ratio,认沽认购成交比（%），PCR量比,%,Y,数据库总表·输出字段明细 第1737行,数据库总表·输出字段明细 第1737行
+opt_mkt_m,oi_total,未平仓合约总数（持仓总量）,未注明,Y,数据库总表·输出字段明细 第1738行,未注明
+opt_mkt_m,oi_call,未平仓认购量,未注明,Y,数据库总表·输出字段明细 第1739行,未注明
+opt_mkt_m,oi_put,未平仓认沽量,未注明,Y,数据库总表·输出字段明细 第1740行,未注明
+opt_mkt_m,put_call_oi_ratio,认沽认购未平仓比（%），深交所披露，上交所自算,%,Y,数据库总表·输出字段明细 第1741行,数据库总表·输出字段明细 第1741行
+opt_vol_org,ts_code,标的代码,未注明,Y,数据库总表·输出字段明细 第1742行,未注明
+opt_vol_org,trade_date,交易日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1743行,未注明
+opt_vol_org,underlying_name,标的名称,未注明,Y,数据库总表·输出字段明细 第1744行,未注明
+opt_vol_org,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第1745行,未注明
+opt_vol_org,call_put,期权类型：认购/认沽,未注明,Y,数据库总表·输出字段明细 第1746行,未注明
+opt_vol_org,total_trade_vol,该标的该类型总成交量(张),张,Y,数据库总表·输出字段明细 第1747行,数据库总表·输出字段明细 第1747行
+opt_vol_org,rank_no,名次：1~5,未注明,Y,数据库总表·输出字段明细 第1748行,未注明
+opt_vol_org,org_name,期权经营机构名称,未注明,Y,数据库总表·输出字段明细 第1749行,未注明
+opt_vol_org,trade_vol,机构交易量(张),张,Y,数据库总表·输出字段明细 第1750行,数据库总表·输出字段明细 第1750行
+opt_vol_org,vol_ratio,成交量占比(%),%,Y,数据库总表·输出字段明细 第1751行,数据库总表·输出字段明细 第1751行
+opt_oi_org,ts_code,标的代码,未注明,Y,数据库总表·输出字段明细 第1752行,未注明
+opt_oi_org,trade_date,交易日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1753行,未注明
+opt_oi_org,underlying_name,标的名称,未注明,Y,数据库总表·输出字段明细 第1754行,未注明
+opt_oi_org,exchange,交易所,未注明,Y,数据库总表·输出字段明细 第1755行,未注明
+opt_oi_org,call_put,期权类型:认购/认沽,未注明,Y,数据库总表·输出字段明细 第1756行,未注明
+opt_oi_org,total_hold_vol,总持仓量(张),张,Y,数据库总表·输出字段明细 第1757行,数据库总表·输出字段明细 第1757行
+opt_oi_org,rank_no,名次1-5,未注明,Y,数据库总表·输出字段明细 第1758行,未注明
+opt_oi_org,org_name,期权经营机构名称,未注明,Y,数据库总表·输出字段明细 第1759行,未注明
+opt_oi_org,hold_vol,机构持仓量(张),张,Y,数据库总表·输出字段明细 第1760行,数据库总表·输出字段明细 第1760行
+opt_oi_org,vol_ratio,持仓占比(%),%,Y,数据库总表·输出字段明细 第1761行,数据库总表·输出字段明细 第1761行
+opt_rank_org,ts_code,期权合约代码,未注明,Y,数据库总表·输出字段明细 第1762行,未注明
+opt_rank_org,trade_date,交易日期（格式：YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第1763行,未注明
+opt_rank_org,exchange,交易所:CFFEX,未注明,Y,数据库总表·输出字段明细 第1764行,未注明
+opt_rank_org,stat_dim,统计维度:UNDERLYING/SERIES/CONTRACT,未注明,Y,数据库总表·输出字段明细 第1765行,未注明
+opt_rank_org,opt_code,合约代码,未注明,Y,数据库总表·输出字段明细 第1766行,未注明
+opt_rank_org,undl_code,品种代码,未注明,Y,数据库总表·输出字段明细 第1767行,未注明
+opt_rank_org,contract_type,合约类型:合计/认购/认沽,未注明,Y,数据库总表·输出字段明细 第1768行,未注明
+opt_rank_org,indicator_code,统计指标:成交量排名/持仓量排名/持买单量排名/持卖单量排名,未注明,Y,数据库总表·输出字段明细 第1769行,未注明
+opt_rank_org,rank_no,会员排名;合计行为0,未注明,Y,数据库总表·输出字段明细 第1770行,未注明
+opt_rank_org,member_name,会员简称,未注明,Y,数据库总表·输出字段明细 第1771行,未注明
+opt_rank_org,indicator_value,统计量(手/张),手/张,Y,数据库总表·输出字段明细 第1772行,数据库总表·输出字段明细 第1772行
+opt_rank_org,change_value,比上交易日增减,未注明,Y,数据库总表·输出字段明细 第1773行,未注明
+repo_daily,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第1774行,未注明
+repo_daily,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1775行,未注明
+repo_daily,repo_maturity,期限品种,未注明,Y,数据库总表·输出字段明细 第1776行,未注明
+repo_daily,pre_close,前收盘(%),%,Y,数据库总表·输出字段明细 第1777行,数据库总表·输出字段明细 第1777行
+repo_daily,open,开盘价(%),%,Y,数据库总表·输出字段明细 第1778行,数据库总表·输出字段明细 第1778行
+repo_daily,high,最高价(%),%,Y,数据库总表·输出字段明细 第1779行,数据库总表·输出字段明细 第1779行
+repo_daily,low,最低价(%),%,Y,数据库总表·输出字段明细 第1780行,数据库总表·输出字段明细 第1780行
+repo_daily,close,收盘价(%),%,Y,数据库总表·输出字段明细 第1781行,数据库总表·输出字段明细 第1781行
+repo_daily,weight,加权价(%),%,Y,数据库总表·输出字段明细 第1782行,数据库总表·输出字段明细 第1782行
+repo_daily,weight_r,加权价(利率债)(%),%,Y,数据库总表·输出字段明细 第1783行,数据库总表·输出字段明细 第1783行
+repo_daily,amount,成交金额(万元),万元,Y,数据库总表·输出字段明细 第1784行,数据库总表·输出字段明细 第1784行
+repo_daily,num,成交笔数(笔),笔,Y,数据库总表·输出字段明细 第1785行,数据库总表·输出字段明细 第1785行
+bc_otcqt,trade_date,报价日期,未注明,N,数据库总表·输出字段明细 第1786行,未注明
+bc_otcqt,qt_time,报价时间,未注明,N,数据库总表·输出字段明细 第1787行,未注明
+bc_otcqt,bank,报价机构,未注明,N,数据库总表·输出字段明细 第1788行,未注明
+bc_otcqt,ts_code,债券编码,未注明,N,数据库总表·输出字段明细 第1789行,未注明
+bc_otcqt,name,债券简称,未注明,N,数据库总表·输出字段明细 第1790行,未注明
+bc_otcqt,maturity,期限,未注明,N,数据库总表·输出字段明细 第1791行,未注明
+bc_otcqt,remain_maturity,剩余期限,未注明,N,数据库总表·输出字段明细 第1792行,未注明
+bc_otcqt,bond_type,债券类型,未注明,N,数据库总表·输出字段明细 第1793行,未注明
+bc_otcqt,coupon_rate,票面利率（%）,%,N,数据库总表·输出字段明细 第1794行,数据库总表·输出字段明细 第1794行
+bc_otcqt,buy_price,投资者买入全价,未注明,N,数据库总表·输出字段明细 第1795行,未注明
+bc_otcqt,sell_price,投资者卖出全价,未注明,N,数据库总表·输出字段明细 第1796行,未注明
+bc_otcqt,buy_yield,投资者买入到期收益率（%）,%,N,数据库总表·输出字段明细 第1797行,数据库总表·输出字段明细 第1797行
+bc_otcqt,sell_yield,投资者卖出到期收益率（%）,%,N,数据库总表·输出字段明细 第1798行,数据库总表·输出字段明细 第1798行
+bc_bestotcqt,trade_date,报价日期,未注明,N,数据库总表·输出字段明细 第1799行,未注明
+bc_bestotcqt,ts_code,债券编码,未注明,N,数据库总表·输出字段明细 第1800行,未注明
+bc_bestotcqt,name,债券简称,未注明,N,数据库总表·输出字段明细 第1801行,未注明
+bc_bestotcqt,remain_maturity,剩余期限,未注明,N,数据库总表·输出字段明细 第1802行,未注明
+bc_bestotcqt,bond_type,债券类型,未注明,N,数据库总表·输出字段明细 第1803行,未注明
+bc_bestotcqt,best_buy_bank,最优报买价方,未注明,N,数据库总表·输出字段明细 第1804行,未注明
+bc_bestotcqt,best_buy_yield,投资者最优买入价到期收益率（%）,%,N,数据库总表·输出字段明细 第1805行,数据库总表·输出字段明细 第1805行
+bc_bestotcqt,best_buy_price,投资者最优买入全价,未注明,Y,数据库总表·输出字段明细 第1806行,未注明
+bc_bestotcqt,best_sell_bank,最优卖报价方,未注明,N,数据库总表·输出字段明细 第1807行,未注明
+bc_bestotcqt,best_sell_yield,投资者最优卖出价到期收益率（%）,%,N,数据库总表·输出字段明细 第1808行,数据库总表·输出字段明细 第1808行
+bc_bestotcqt,best_sell_price,投资者最优卖出全价,未注明,Y,数据库总表·输出字段明细 第1809行,未注明
+bond_blk,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1810行,未注明
+bond_blk,ts_code,债券代码,未注明,Y,数据库总表·输出字段明细 第1811行,未注明
+bond_blk,name,债券名称,未注明,Y,数据库总表·输出字段明细 第1812行,未注明
+bond_blk,price,成交价（元）,元,Y,数据库总表·输出字段明细 第1813行,数据库总表·输出字段明细 第1813行
+bond_blk,vol,累计成交数量（万股/万份/万张/万手）,万股/万份/万张/万手,Y,数据库总表·输出字段明细 第1814行,数据库总表·输出字段明细 第1814行
+bond_blk,amount,累计成交金额（万元）,万元,Y,数据库总表·输出字段明细 第1815行,数据库总表·输出字段明细 第1815行
+bond_blk_detail,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1816行,未注明
+bond_blk_detail,ts_code,债券代码,未注明,Y,数据库总表·输出字段明细 第1817行,未注明
+bond_blk_detail,name,债券名称,未注明,Y,数据库总表·输出字段明细 第1818行,未注明
+bond_blk_detail,price,成交价（元）,元,Y,数据库总表·输出字段明细 第1819行,数据库总表·输出字段明细 第1819行
+bond_blk_detail,vol,成交数量（万股/万份/万张/万手）,万股/万份/万张/万手,Y,数据库总表·输出字段明细 第1820行,数据库总表·输出字段明细 第1820行
+bond_blk_detail,amount,成交金额（万元）,万元,Y,数据库总表·输出字段明细 第1821行,数据库总表·输出字段明细 第1821行
+bond_blk_detail,buy_dp,买方营业部,未注明,Y,数据库总表·输出字段明细 第1822行,未注明
+bond_blk_detail,sell_dp,卖方营业部,未注明,Y,数据库总表·输出字段明细 第1823行,未注明
+eco_cal,date,日期,未注明,Y,数据库总表·输出字段明细 第1824行,未注明
+eco_cal,time,时间,未注明,Y,数据库总表·输出字段明细 第1825行,未注明
+eco_cal,currency,货币代码,未注明,Y,数据库总表·输出字段明细 第1826行,未注明
+eco_cal,country,国家,未注明,Y,数据库总表·输出字段明细 第1827行,未注明
+eco_cal,event,经济事件,未注明,Y,数据库总表·输出字段明细 第1828行,未注明
+eco_cal,value,今值,未注明,Y,数据库总表·输出字段明细 第1829行,未注明
+eco_cal,pre_value,前值,未注明,Y,数据库总表·输出字段明细 第1830行,未注明
+eco_cal,fore_value,预测值,未注明,Y,数据库总表·输出字段明细 第1831行,未注明
+fx_midrate,trade_date,日期，YYYYMMDD，对应官网「日期」,未注明,Y,数据库总表·输出字段明细 第1832行,未注明
+fx_midrate,ts_code,币对：直接标价为外币+CNY（如USDCNY，单位：人民币/100外币）；间接标价为CNY+外币（如CNYMYR，单位：外币/100人民币）,未注明,Y,数据库总表·输出字段明细 第1833行,未注明
+fx_midrate,mid_rate,汇率中间价，官网原值；单位随TS_CODE标价规则,未注明,Y,数据库总表·输出字段明细 第1834行,未注明
+fx_obasic,ts_code,外汇代码,未注明,Y,数据库总表·输出字段明细 第1835行,未注明
+fx_obasic,name,名称,未注明,Y,数据库总表·输出字段明细 第1836行,未注明
+fx_obasic,classify,分类,未注明,Y,数据库总表·输出字段明细 第1837行,未注明
+fx_obasic,exchange,交易商,未注明,Y,数据库总表·输出字段明细 第1838行,未注明
+fx_obasic,min_unit,最小交易单位,未注明,Y,数据库总表·输出字段明细 第1839行,未注明
+fx_obasic,max_unit,最大交易单位,未注明,Y,数据库总表·输出字段明细 第1840行,未注明
+fx_obasic,pip,点,未注明,Y,数据库总表·输出字段明细 第1841行,未注明
+fx_obasic,pip_cost,点值,未注明,Y,数据库总表·输出字段明细 第1842行,未注明
+fx_obasic,traget_spread,目标差价,未注明,Y,数据库总表·输出字段明细 第1843行,未注明
+fx_obasic,min_stop_distance,最小止损距离（点子）,未注明,Y,数据库总表·输出字段明细 第1844行,未注明
+fx_obasic,trading_hours,交易时间,未注明,Y,数据库总表·输出字段明细 第1845行,未注明
+fx_obasic,break_time,休市时间,未注明,Y,数据库总表·输出字段明细 第1846行,未注明
+fx_daily,ts_code,外汇代码,未注明,Y,数据库总表·输出字段明细 第1847行,未注明
+fx_daily,trade_date,交易日期,未注明,Y,数据库总表·输出字段明细 第1848行,未注明
+fx_daily,bid_open,买入开盘价,未注明,Y,数据库总表·输出字段明细 第1849行,未注明
+fx_daily,bid_close,买入收盘价,未注明,Y,数据库总表·输出字段明细 第1850行,未注明
+fx_daily,bid_high,买入最高价,未注明,Y,数据库总表·输出字段明细 第1851行,未注明
+fx_daily,bid_low,买入最低价,未注明,Y,数据库总表·输出字段明细 第1852行,未注明
+fx_daily,ask_open,卖出开盘价,未注明,Y,数据库总表·输出字段明细 第1853行,未注明
+fx_daily,ask_close,卖出收盘价,未注明,Y,数据库总表·输出字段明细 第1854行,未注明
+fx_daily,ask_high,卖出最高价,未注明,Y,数据库总表·输出字段明细 第1855行,未注明
+fx_daily,ask_low,卖出最低价,未注明,Y,数据库总表·输出字段明细 第1856行,未注明
+fx_daily,tick_qty,报价笔数,未注明,Y,数据库总表·输出字段明细 第1857行,未注明
+fx_daily,exchange,交易商,未注明,N,数据库总表·输出字段明细 第1858行,未注明
+fx_reserves,month,统计月份，YYYYMM，如202601,未注明,Y,数据库总表·输出字段明细 第1859行,未注明
+fx_reserves,ann_date,公告/发布日期，YYYYMMDD,未注明,Y,数据库总表·输出字段明细 第1860行,未注明
+fx_reserves,fc_res_usd,外汇储备，单位：亿美元,亿美元,Y,数据库总表·输出字段明细 第1861行,数据库总表·输出字段明细 第1861行
+fx_reserves,fc_res_sdr,外汇储备，单位：亿SDR,亿SDR,Y,数据库总表·输出字段明细 第1862行,数据库总表·输出字段明细 第1862行
+fx_reserves,usd_sdr,当月USD/SDR折算汇率，来源IMF,未注明,Y,数据库总表·输出字段明细 第1863行,未注明
+gold_reserves,month,统计月份，YYYYMM，如202601,未注明,Y,数据库总表·输出字段明细 第1864行,未注明
+gold_reserves,ann_date,公告/发布日期，YYYYMMDD，取页面PubDate,未注明,Y,数据库总表·输出字段明细 第1865行,未注明
+gold_reserves,gold_usd,黄金储备市值，单位：亿美元,亿美元,Y,数据库总表·输出字段明细 第1866行,数据库总表·输出字段明细 第1866行
+gold_reserves,gold_sdr,黄金储备市值，单位：亿SDR,亿SDR,Y,数据库总表·输出字段明细 第1867行,数据库总表·输出字段明细 第1867行
+gold_reserves,usd_sdr,当月USD/SDR折算汇率，来源IMF,未注明,Y,数据库总表·输出字段明细 第1868行,未注明
+gold_reserves,gold_oz,黄金持有量，单位：万盎司,万盎司,Y,数据库总表·输出字段明细 第1869行,数据库总表·输出字段明细 第1869行
+sdr_reserves,month,统计月份，YYYYMM，如202601,未注明,Y,数据库总表·输出字段明细 第1870行,未注明
+sdr_reserves,ann_date,公告/发布日期，YYYYMMDD，取页面PubDate,未注明,Y,数据库总表·输出字段明细 第1871行,未注明
+sdr_reserves,sdr_usd,特别提款权，单位：亿美元,亿美元,Y,数据库总表·输出字段明细 第1872行,数据库总表·输出字段明细 第1872行
+sdr_reserves,sdr_sdr,特别提款权，单位：亿SDR,亿SDR,Y,数据库总表·输出字段明细 第1873行,数据库总表·输出字段明细 第1873行
+sdr_reserves,usd_sdr,当月USD/SDR折算汇率，来源IMF,未注明,Y,数据库总表·输出字段明细 第1874行,未注明
+hk_basic,ts_code,TS代码,未注明,Y,数据库总表·输出字段明细 第1875行,未注明
+hk_basic,name,股票简称,未注明,Y,数据库总表·输出字段明细 第1876行,未注明
+hk_basic,fullname,公司全称,未注明,Y,数据库总表·输出字段明细 第1877行,未注明
+hk_basic,enname,英文名称,未注明,Y,数据库总表·输出字段明细 第1878行,未注明
+hk_basic,cn_spell,拼音,未注明,Y,数据库总表·输出字段明细 第1879行,未注明
+hk_basic,market,市场类别,未注明,Y,数据库总表·输出字段明细 第1880行,未注明
+hk_basic,list_status,上市状态,未注明,Y,数据库总表·输出字段明细 第1881行,未注明
+hk_basic,list_date,上市日期,未注明,Y,数据库总表·输出字段明细 第1882行,未注明
+hk_basic,delist_date,退市日期,未注明,Y,数据库总表·输出字段明细 第1883行,未注明
+hk_basic,trade_unit,交易单位,未注明,Y,数据库总表·输出字段明细 第1884行,未注明
+hk_basic,isin,ISIN代码,未注明,Y,数据库总表·输出字段明细 第1885行,未注明
+hk_basic,curr_type,货币代码,未注明,Y,数据库总表·输出字段明细 第1886行,未注明
+hk_tradecal,cal_date,日历日期,未注明,Y,数据库总表·输出字段明细 第1887行,未注明
+hk_tradecal,is_open,是否交易 '0'休市 '1'交易,未注明,Y,数据库总表·输出字段明细 第1888行,未注明
+hk_tradecal,pretrade_date,上一个交易日,未注明,Y,数据库总表·输出字段明细 第1889行,未注明
+us_basic,ts_code,美股代码,未注明,Y,数据库总表·输出字段明细 第1890行,未注明
+us_basic,name,中文名称,未注明,Y,数据库总表·输出字段明细 第1891行,未注明
+us_basic,enname,英文名称,未注明,N,数据库总表·输出字段明细 第1892行,未注明
+us_basic,classify,分类:ADR-美国存托凭证；GDR-全球存托凭证；EQ-普通股；PF-优先股,未注明,Y,数据库总表·输出字段明细 第1893行,未注明
+us_basic,list_status,上市状态 L上市 D退市 G过会未交易 P暂停上市 UN未上市,未注明,N,数据库总表·输出字段明细 第1894行,未注明
+us_basic,list_date,上市日期,未注明,Y,数据库总表·输出字段明细 第1895行,未注明
+us_basic,delist_date,退市日期,未注明,Y,数据库总表·输出字段明细 第1896行,未注明
+us_basic,exchange,交易所,未注明,N,数据库总表·输出字段明细 第1897行,未注明
+us_tradecal,cal_date,日历日期,未注明,Y,数据库总表·输出字段明细 第1898行,未注明
+us_tradecal,is_open,是否交易 '0'休市 '1'交易,未注明,Y,数据库总表·输出字段明细 第1899行,未注明
+us_tradecal,pretrade_date,上一个交易日,未注明,Y,数据库总表·输出字段明细 第1900行,未注明
+us_etf_basic,ts_code,代码,未注明,Y,数据库总表·输出字段明细 第1901行,未注明
+us_etf_basic,name,中文名称,未注明,Y,数据库总表·输出字段明细 第1902行,未注明
+us_etf_basic,enname,英文名称,未注明,Y,数据库总表·输出字段明细 第1903行,未注明
+us_etf_basic,exchange,交易所 NASDAQ:纳斯达克交易所;NYSE:纽交所;NYSEARCA:纽交所(群岛);BZX:芝加哥期权;OTC。,未注明,Y,数据库总表·输出字段明细 第1904行,未注明
+us_etf_basic,list_date,上市日期,未注明,Y,数据库总表·输出字段明细 第1905行,未注明
+us_etf_basic,delist_date,退市日期,未注明,Y,数据库总表·输出字段明细 第1906行,未注明
+us_etf_basic,list_status,上市状态    L上市 D退市 P待上市,未注明,Y,数据库总表·输出字段明细 第1907行,未注明
+us_etf_basic,type,基金类型   ETF,未注明,Y,数据库总表·输出字段明细 第1908行,未注明
+us_etf_basic,setup_country,注册国家,未注明,Y,数据库总表·输出字段明细 第1909行,未注明
+us_etf_basic,mgr_name,基金管理人名称,未注明,Y,数据库总表·输出字段明细 第1910行,未注明
+us_etf_basic,custod_name,基金托管人名称,未注明,Y,数据库总表·输出字段明细 第1911行,未注明
+us_etf_basic,invest_goal,投资目标,未注明,Y,数据库总表·输出字段明细 第1912行,未注明
+us_etf_basic,fund_class_oper,基金运作模 一般开放式,未注明,Y,数据库总表·输出字段明细 第1913行,未注明
+us_etf_basic,fund_type,基金投资类型,未注明,Y,数据库总表·输出字段明细 第1914行,未注明
+us_etf_basic,invest_field,基金投资范围,未注明,Y,数据库总表·输出字段明细 第1915行,未注明
+us_etf_basic,invest_strat,投资策略,未注明,Y,数据库总表·输出字段明细 第1916行,未注明
+us_etf_basic,divi_type,基金分红方式 现金分红；红利再投资,未注明,Y,数据库总表·输出字段明细 第1917行,未注明
+us_etf_basic,divi_freq,基金分红频率,未注明,Y,数据库总表·输出字段明细 第1918行,未注明
+us_etf_basic,index_code,ETF基准指数代码,未注明,Y,数据库总表·输出字段明细 第1919行,未注明
+us_etf_basic,index_name,ETF基准指数中文全称,未注明,Y,数据库总表·输出字段明细 第1920行,未注明
+us_etf_basic,curr_type,交易货币,未注明,Y,数据库总表·输出字段明细 第1921行,未注明
+us_etf_basic,is_lever,是否日内杠杆,未注明,Y,数据库总表·输出字段明细 第1922行,未注明
+us_etf_basic,lever_mult,杠杆倍数,未注明,Y,数据库总表·输出字段明细 第1923行,未注明
+us_etf_basic,lever_adjust_freq,杠杆调整频率,未注明,Y,数据库总表·输出字段明细 第1924行,未注明
+us_etf_basic,min_pur_redem_unit,最小申赎单位 份,份,Y,数据库总表·输出字段明细 第1925行,数据库总表·输出字段明细 第1925行
+us_etf_basic,min_pur_redem_cost,最小申赎单位费用 元,元,Y,数据库总表·输出字段明细 第1926行,数据库总表·输出字段明细 第1926行
+us_etf_basic,fund_desc,基金简介,未注明,Y,数据库总表·输出字段明细 第1927行,未注明
+cn_schedule,month,月份YYYYMM,未注明,Y,数据库总表·输出字段明细 第1928行,未注明
+cn_schedule,publish_date,发布日期,未注明,Y,数据库总表·输出字段明细 第1929行,未注明
+cn_schedule,title,发布数据,未注明,Y,数据库总表·输出字段明细 第1930行,未注明
+cn_schedule,issuing_org,发布单位,未注明,Y,数据库总表·输出字段明细 第1931行,未注明
+cn_schedule,data_api,tushare对应接口,未注明,Y,数据库总表·输出字段明细 第1932行,未注明
+shibor,date,日期,—,Y,数据库总表·输出字段明细 第1933行,P2-1 T22
+shibor,on,隔夜,%,Y,数据库总表·输出字段明细 第1934行,P2-1 T22
+shibor,1w,1周,%,Y,数据库总表·输出字段明细 第1935行,P2-1 T22
+shibor,2w,2周,%,Y,数据库总表·输出字段明细 第1936行,P2-1 T22
+shibor,1m,1个月,%,Y,数据库总表·输出字段明细 第1937行,P2-1 T22
+shibor,3m,3个月,%,Y,数据库总表·输出字段明细 第1938行,P2-1 T22
+shibor,6m,6个月,%,Y,数据库总表·输出字段明细 第1939行,P2-1 T22
+shibor,9m,9个月,%,Y,数据库总表·输出字段明细 第1940行,P2-1 T22
+shibor,1y,1年,%,Y,数据库总表·输出字段明细 第1941行,P2-1 T22
+shibor_quote,date,日期,未注明,Y,数据库总表·输出字段明细 第1942行,未注明
+shibor_quote,bank,报价银行,未注明,Y,数据库总表·输出字段明细 第1943行,未注明
+shibor_quote,on_b,隔夜_Bid,未注明,Y,数据库总表·输出字段明细 第1944行,未注明
+shibor_quote,on_a,隔夜_Ask,未注明,Y,数据库总表·输出字段明细 第1945行,未注明
+shibor_quote,1w_b,1周_Bid,未注明,Y,数据库总表·输出字段明细 第1946行,未注明
+shibor_quote,1w_a,1周_Ask,未注明,Y,数据库总表·输出字段明细 第1947行,未注明
+shibor_quote,2w_b,2周_Bid,未注明,Y,数据库总表·输出字段明细 第1948行,未注明
+shibor_quote,2w_a,2周_Ask,未注明,Y,数据库总表·输出字段明细 第1949行,未注明
+shibor_quote,1m_b,1月_Bid,未注明,Y,数据库总表·输出字段明细 第1950行,未注明
+shibor_quote,1m_a,1月_Ask,未注明,Y,数据库总表·输出字段明细 第1951行,未注明
+shibor_quote,3m_b,3月_Bid,未注明,Y,数据库总表·输出字段明细 第1952行,未注明
+shibor_quote,3m_a,3月_Ask,未注明,Y,数据库总表·输出字段明细 第1953行,未注明
+shibor_quote,6m_b,6月_Bid,未注明,Y,数据库总表·输出字段明细 第1954行,未注明
+shibor_quote,6m_a,6月_Ask,未注明,Y,数据库总表·输出字段明细 第1955行,未注明
+shibor_quote,9m_b,9月_Bid,未注明,Y,数据库总表·输出字段明细 第1956行,未注明
+shibor_quote,9m_a,9月_Ask,未注明,Y,数据库总表·输出字段明细 第1957行,未注明
+shibor_quote,1y_b,1年_Bid,未注明,Y,数据库总表·输出字段明细 第1958行,未注明
+shibor_quote,1y_a,1年_Ask,未注明,Y,数据库总表·输出字段明细 第1959行,未注明
+shibor_lpr,date,日期,未注明,Y,数据库总表·输出字段明细 第1960行,未注明
+shibor_lpr,1y,1年贷款利率,未注明,Y,数据库总表·输出字段明细 第1961行,未注明
+shibor_lpr,5y,5年贷款利率,未注明,Y,数据库总表·输出字段明细 第1962行,未注明
+libor,date,日期,未注明,Y,数据库总表·输出字段明细 第1963行,未注明
+libor,curr_type,货币,未注明,Y,数据库总表·输出字段明细 第1964行,未注明
+libor,on,隔夜,未注明,Y,数据库总表·输出字段明细 第1965行,未注明
+libor,1w,1周,未注明,Y,数据库总表·输出字段明细 第1966行,未注明
+libor,1m,1个月,未注明,Y,数据库总表·输出字段明细 第1967行,未注明
+libor,2m,2个月,未注明,Y,数据库总表·输出字段明细 第1968行,未注明
+libor,3m,3个月,未注明,Y,数据库总表·输出字段明细 第1969行,未注明
+libor,6m,6个月,未注明,Y,数据库总表·输出字段明细 第1970行,未注明
+libor,12m,12个月,未注明,Y,数据库总表·输出字段明细 第1971行,未注明
+hibor,date,日期,未注明,Y,数据库总表·输出字段明细 第1972行,未注明
+hibor,on,隔夜,未注明,Y,数据库总表·输出字段明细 第1973行,未注明
+hibor,1w,1周,未注明,Y,数据库总表·输出字段明细 第1974行,未注明
+hibor,2w,2周,未注明,Y,数据库总表·输出字段明细 第1975行,未注明
+hibor,1m,1个月,未注明,Y,数据库总表·输出字段明细 第1976行,未注明
+hibor,2m,2个月,未注明,Y,数据库总表·输出字段明细 第1977行,未注明
+hibor,3m,3个月,未注明,Y,数据库总表·输出字段明细 第1978行,未注明
+hibor,6m,6个月,未注明,Y,数据库总表·输出字段明细 第1979行,未注明
+hibor,12m,12个月,未注明,Y,数据库总表·输出字段明细 第1980行,未注明
+wz_index,date,日期,未注明,Y,数据库总表·输出字段明细 第1981行,未注明
+wz_index,comp_rate,温州民间融资综合利率指数 (%，下同),%,Y,数据库总表·输出字段明细 第1982行,数据库总表·输出字段明细 第1982行
+wz_index,center_rate,民间借贷服务中心利率,未注明,Y,数据库总表·输出字段明细 第1983行,未注明
+wz_index,micro_rate,小额贷款公司放款利率,未注明,Y,数据库总表·输出字段明细 第1984行,未注明
+wz_index,cm_rate,民间资本管理公司融资价格,未注明,Y,数据库总表·输出字段明细 第1985行,未注明
+wz_index,sdb_rate,社会直接借贷利率,未注明,Y,数据库总表·输出字段明细 第1986行,未注明
+wz_index,om_rate,其他市场主体利率,未注明,Y,数据库总表·输出字段明细 第1987行,未注明
+wz_index,aa_rate,农村互助会互助金费率,未注明,Y,数据库总表·输出字段明细 第1988行,未注明
+wz_index,m1_rate,温州地区民间借贷分期限利率（一月期）,未注明,Y,数据库总表·输出字段明细 第1989行,未注明
+wz_index,m3_rate,温州地区民间借贷分期限利率（三月期）,未注明,Y,数据库总表·输出字段明细 第1990行,未注明
+wz_index,m6_rate,温州地区民间借贷分期限利率（六月期）,未注明,Y,数据库总表·输出字段明细 第1991行,未注明
+wz_index,m12_rate,温州地区民间借贷分期限利率（一年期）,未注明,Y,数据库总表·输出字段明细 第1992行,未注明
+wz_index,long_rate,温州地区民间借贷分期限利率（长期）,未注明,Y,数据库总表·输出字段明细 第1993行,未注明
+gz_index,date,日期,未注明,Y,数据库总表·输出字段明细 第1994行,未注明
+gz_index,d10_rate,小额贷市场平均利率（十天） （单位：%，下同）,%,Y,数据库总表·输出字段明细 第1995行,数据库总表·输出字段明细 第1995行
+gz_index,m1_rate,小额贷市场平均利率（一月期）,未注明,Y,数据库总表·输出字段明细 第1996行,未注明
+gz_index,m3_rate,小额贷市场平均利率（三月期）,未注明,Y,数据库总表·输出字段明细 第1997行,未注明
+gz_index,m6_rate,小额贷市场平均利率（六月期）,未注明,Y,数据库总表·输出字段明细 第1998行,未注明
+gz_index,m12_rate,小额贷市场平均利率（一年期）,未注明,Y,数据库总表·输出字段明细 第1999行,未注明
+gz_index,long_rate,小额贷市场平均利率（长期）,未注明,Y,数据库总表·输出字段明细 第2000行,未注明
+cn_gdp,quarter,季度,未注明,Y,数据库总表·输出字段明细 第2001行,未注明
+cn_gdp,gdp,GDP累计值（亿元）,亿元（当年累计）,Y,数据库总表·输出字段明细 第2002行,P2-1 T31
+cn_gdp,gdp_yoy,当季同比增速（%）,%,Y,数据库总表·输出字段明细 第2003行,P2-1 T31
+cn_gdp,pi,第一产业累计值（亿元）,亿元,Y,数据库总表·输出字段明细 第2004行,数据库总表·输出字段明细 第2004行
+cn_gdp,pi_yoy,第一产业同比增速（%）,%,Y,数据库总表·输出字段明细 第2005行,数据库总表·输出字段明细 第2005行
+cn_gdp,si,第二产业累计值（亿元）,亿元,Y,数据库总表·输出字段明细 第2006行,数据库总表·输出字段明细 第2006行
+cn_gdp,si_yoy,第二产业同比增速（%）,%,Y,数据库总表·输出字段明细 第2007行,数据库总表·输出字段明细 第2007行
+cn_gdp,ti,第三产业累计值（亿元）,亿元,Y,数据库总表·输出字段明细 第2008行,数据库总表·输出字段明细 第2008行
+cn_gdp,ti_yoy,第三产业同比增速（%）,%,Y,数据库总表·输出字段明细 第2009行,数据库总表·输出字段明细 第2009行
+cn_cpi,month,月份YYYYMM,未注明,Y,数据库总表·输出字段明细 第2010行,未注明
+cn_cpi,nt_val,全国当月值,未注明,Y,数据库总表·输出字段明细 第2011行,未注明
+cn_cpi,nt_yoy,全国同比（%）,%,Y,数据库总表·输出字段明细 第2012行,数据库总表·输出字段明细 第2012行
+cn_cpi,nt_mom,全国环比（%）,%,Y,数据库总表·输出字段明细 第2013行,数据库总表·输出字段明细 第2013行
+cn_cpi,nt_accu,全国累计值,未注明,Y,数据库总表·输出字段明细 第2014行,未注明
+cn_cpi,town_val,城市当月值,未注明,Y,数据库总表·输出字段明细 第2015行,未注明
+cn_cpi,town_yoy,城市同比（%）,%,Y,数据库总表·输出字段明细 第2016行,数据库总表·输出字段明细 第2016行
+cn_cpi,town_mom,城市环比（%）,%,Y,数据库总表·输出字段明细 第2017行,数据库总表·输出字段明细 第2017行
+cn_cpi,town_accu,城市累计值,未注明,Y,数据库总表·输出字段明细 第2018行,未注明
+cn_cpi,cnt_val,农村当月值,未注明,Y,数据库总表·输出字段明细 第2019行,未注明
+cn_cpi,cnt_yoy,农村同比（%）,%,Y,数据库总表·输出字段明细 第2020行,数据库总表·输出字段明细 第2020行
+cn_cpi,cnt_mom,农村环比（%）,%,Y,数据库总表·输出字段明细 第2021行,数据库总表·输出字段明细 第2021行
+cn_cpi,cnt_accu,农村累计值,未注明,Y,数据库总表·输出字段明细 第2022行,未注明
+cn_ppi,month,月份YYYYMM,未注明,Y,数据库总表·输出字段明细 第2023行,未注明
+cn_ppi,ppi_yoy,PPI：全部工业品：当月同比,未注明,Y,数据库总表·输出字段明细 第2024行,未注明
+cn_ppi,ppi_mp_yoy,PPI：生产资料：当月同比,未注明,Y,数据库总表·输出字段明细 第2025行,未注明
+cn_ppi,ppi_mp_qm_yoy,PPI：生产资料：采掘业：当月同比,未注明,Y,数据库总表·输出字段明细 第2026行,未注明
+cn_ppi,ppi_mp_rm_yoy,PPI：生产资料：原料业：当月同比,未注明,Y,数据库总表·输出字段明细 第2027行,未注明
+cn_ppi,ppi_mp_p_yoy,PPI：生产资料：加工业：当月同比,未注明,Y,数据库总表·输出字段明细 第2028行,未注明
+cn_ppi,ppi_cg_yoy,PPI：生活资料：当月同比,未注明,Y,数据库总表·输出字段明细 第2029行,未注明
+cn_ppi,ppi_cg_f_yoy,PPI：生活资料：食品类：当月同比,未注明,Y,数据库总表·输出字段明细 第2030行,未注明
+cn_ppi,ppi_cg_c_yoy,PPI：生活资料：衣着类：当月同比,未注明,Y,数据库总表·输出字段明细 第2031行,未注明
+cn_ppi,ppi_cg_adu_yoy,PPI：生活资料：一般日用品类：当月同比,未注明,Y,数据库总表·输出字段明细 第2032行,未注明
+cn_ppi,ppi_cg_dcg_yoy,PPI：生活资料：耐用消费品类：当月同比,未注明,Y,数据库总表·输出字段明细 第2033行,未注明
+cn_ppi,ppi_mom,PPI：全部工业品：环比,未注明,Y,数据库总表·输出字段明细 第2034行,未注明
+cn_ppi,ppi_mp_mom,PPI：生产资料：环比,未注明,Y,数据库总表·输出字段明细 第2035行,未注明
+cn_ppi,ppi_mp_qm_mom,PPI：生产资料：采掘业：环比,未注明,Y,数据库总表·输出字段明细 第2036行,未注明
+cn_ppi,ppi_mp_rm_mom,PPI：生产资料：原料业：环比,未注明,Y,数据库总表·输出字段明细 第2037行,未注明
+cn_ppi,ppi_mp_p_mom,PPI：生产资料：加工业：环比,未注明,Y,数据库总表·输出字段明细 第2038行,未注明
+cn_ppi,ppi_cg_mom,PPI：生活资料：环比,未注明,Y,数据库总表·输出字段明细 第2039行,未注明
+cn_ppi,ppi_cg_f_mom,PPI：生活资料：食品类：环比,未注明,Y,数据库总表·输出字段明细 第2040行,未注明
+cn_ppi,ppi_cg_c_mom,PPI：生活资料：衣着类：环比,未注明,Y,数据库总表·输出字段明细 第2041行,未注明
+cn_ppi,ppi_cg_adu_mom,PPI：生活资料：一般日用品类：环比,未注明,Y,数据库总表·输出字段明细 第2042行,未注明
+cn_ppi,ppi_cg_dcg_mom,PPI：生活资料：耐用消费品类：环比,未注明,Y,数据库总表·输出字段明细 第2043行,未注明
+cn_ppi,ppi_accu,PPI：全部工业品：累计同比,未注明,Y,数据库总表·输出字段明细 第2044行,未注明
+cn_ppi,ppi_mp_accu,PPI：生产资料：累计同比,未注明,Y,数据库总表·输出字段明细 第2045行,未注明
+cn_ppi,ppi_mp_qm_accu,PPI：生产资料：采掘业：累计同比,未注明,Y,数据库总表·输出字段明细 第2046行,未注明
+cn_ppi,ppi_mp_rm_accu,PPI：生产资料：原料业：累计同比,未注明,Y,数据库总表·输出字段明细 第2047行,未注明
+cn_ppi,ppi_mp_p_accu,PPI：生产资料：加工业：累计同比,未注明,Y,数据库总表·输出字段明细 第2048行,未注明
+cn_ppi,ppi_cg_accu,PPI：生活资料：累计同比,未注明,Y,数据库总表·输出字段明细 第2049行,未注明
+cn_ppi,ppi_cg_f_accu,PPI：生活资料：食品类：累计同比,未注明,Y,数据库总表·输出字段明细 第2050行,未注明
+cn_ppi,ppi_cg_c_accu,PPI：生活资料：衣着类：累计同比,未注明,Y,数据库总表·输出字段明细 第2051行,未注明
+cn_ppi,ppi_cg_adu_accu,PPI：生活资料：一般日用品类：累计同比,未注明,Y,数据库总表·输出字段明细 第2052行,未注明
+cn_ppi,ppi_cg_dcg_accu,PPI：生活资料：耐用消费品类：累计同比,未注明,Y,数据库总表·输出字段明细 第2053行,未注明
+cn_m,month,月份YYYYMM,未注明,Y,数据库总表·输出字段明细 第2054行,未注明
+cn_m,m0,M0（亿元）,亿元,Y,数据库总表·输出字段明细 第2055行,数据库总表·输出字段明细 第2055行
+cn_m,m0_yoy,M0同比（%）,%,Y,数据库总表·输出字段明细 第2056行,数据库总表·输出字段明细 第2056行
+cn_m,m0_mom,M0环比（%）,%,Y,数据库总表·输出字段明细 第2057行,数据库总表·输出字段明细 第2057行
+cn_m,m1,M1（亿元）,亿元,Y,数据库总表·输出字段明细 第2058行,数据库总表·输出字段明细 第2058行
+cn_m,m1_yoy,M1同比（%）,%,Y,数据库总表·输出字段明细 第2059行,数据库总表·输出字段明细 第2059行
+cn_m,m1_mom,M1环比（%）,%,Y,数据库总表·输出字段明细 第2060行,数据库总表·输出字段明细 第2060行
+cn_m,m2,M2（亿元）,亿元,Y,数据库总表·输出字段明细 第2061行,数据库总表·输出字段明细 第2061行
+cn_m,m2_yoy,M2同比（%）,%,Y,数据库总表·输出字段明细 第2062行,数据库总表·输出字段明细 第2062行
+cn_m,m2_mom,M2环比（%）,%,Y,数据库总表·输出字段明细 第2063行,数据库总表·输出字段明细 第2063行
+sf_month,month,月度,未注明,Y,数据库总表·输出字段明细 第2064行,未注明
+sf_month,inc_month,社融增量当月值（亿元）,亿元,Y,数据库总表·输出字段明细 第2065行,数据库总表·输出字段明细 第2065行
+sf_month,inc_cumval,社融增量累计值（亿元）,亿元,Y,数据库总表·输出字段明细 第2066行,数据库总表·输出字段明细 第2066行
+sf_month,stk_endval,社融存量期末值（万亿元）,万亿元,Y,数据库总表·输出字段明细 第2067行,数据库总表·输出字段明细 第2067行
+cn_pmi,month,月份YYYYMM,未注明,N,数据库总表·输出字段明细 第2068行,未注明
+cn_pmi,pmi010000,制造业PMI,未注明,N,数据库总表·输出字段明细 第2069行,未注明
+cn_pmi,pmi010100,制造业PMI:企业规模/大型企业,未注明,N,数据库总表·输出字段明细 第2070行,未注明
+cn_pmi,pmi010200,制造业PMI:企业规模/中型企业,未注明,N,数据库总表·输出字段明细 第2071行,未注明
+cn_pmi,pmi010300,制造业PMI:企业规模/小型企业,未注明,N,数据库总表·输出字段明细 第2072行,未注明
+cn_pmi,pmi010400,制造业PMI:构成指数/生产指数,未注明,N,数据库总表·输出字段明细 第2073行,未注明
+cn_pmi,pmi010401,制造业PMI:构成指数/生产指数:企业规模/大型企业,未注明,N,数据库总表·输出字段明细 第2074行,未注明
+cn_pmi,pmi010402,制造业PMI:构成指数/生产指数:企业规模/中型企业,未注明,N,数据库总表·输出字段明细 第2075行,未注明
+cn_pmi,pmi010403,制造业PMI:构成指数/生产指数:企业规模/小型企业,未注明,N,数据库总表·输出字段明细 第2076行,未注明
+cn_pmi,pmi010500,制造业PMI:构成指数/新订单指数,未注明,N,数据库总表·输出字段明细 第2077行,未注明
+cn_pmi,pmi010501,制造业PMI:构成指数/新订单指数:企业规模/大型企业,未注明,N,数据库总表·输出字段明细 第2078行,未注明
+cn_pmi,pmi010502,制造业PMI:构成指数/新订单指数:企业规模/中型企业,未注明,N,数据库总表·输出字段明细 第2079行,未注明
+cn_pmi,pmi010503,制造业PMI:构成指数/新订单指数:企业规模/小型企业,未注明,N,数据库总表·输出字段明细 第2080行,未注明
+cn_pmi,pmi010600,制造业PMI:构成指数/供应商配送时间指数,未注明,N,数据库总表·输出字段明细 第2081行,未注明
+cn_pmi,pmi010601,制造业PMI:构成指数/供应商配送时间指数:企业规模/大型企业,未注明,N,数据库总表·输出字段明细 第2082行,未注明
+cn_pmi,pmi010602,制造业PMI:构成指数/供应商配送时间指数:企业规模/中型企业,未注明,N,数据库总表·输出字段明细 第2083行,未注明
+cn_pmi,pmi010603,制造业PMI:构成指数/供应商配送时间指数:企业规模/小型企业,未注明,N,数据库总表·输出字段明细 第2084行,未注明
+cn_pmi,pmi010700,制造业PMI:构成指数/原材料库存指数,未注明,N,数据库总表·输出字段明细 第2085行,未注明
+cn_pmi,pmi010701,制造业PMI:构成指数/原材料库存指数:企业规模/大型企业,未注明,N,数据库总表·输出字段明细 第2086行,未注明
+cn_pmi,pmi010702,制造业PMI:构成指数/原材料库存指数:企业规模/中型企业,未注明,N,数据库总表·输出字段明细 第2087行,未注明
+cn_pmi,pmi010703,制造业PMI:构成指数/原材料库存指数:企业规模/小型企业,未注明,N,数据库总表·输出字段明细 第2088行,未注明
+cn_pmi,pmi010800,制造业PMI:构成指数/从业人员指数,未注明,N,数据库总表·输出字段明细 第2089行,未注明
+cn_pmi,pmi010801,制造业PMI:构成指数/从业人员指数:企业规模/大型企业,未注明,N,数据库总表·输出字段明细 第2090行,未注明
+cn_pmi,pmi010802,制造业PMI:构成指数/从业人员指数:企业规模/中型企业,未注明,N,数据库总表·输出字段明细 第2091行,未注明
+cn_pmi,pmi010803,制造业PMI:构成指数/从业人员指数:企业规模/小型企业,未注明,N,数据库总表·输出字段明细 第2092行,未注明
+cn_pmi,pmi010900,制造业PMI:其他/新出口订单,未注明,N,数据库总表·输出字段明细 第2093行,未注明
+cn_pmi,pmi011000,制造业PMI:其他/进口,未注明,N,数据库总表·输出字段明细 第2094行,未注明
+cn_pmi,pmi011100,制造业PMI:其他/采购量,未注明,N,数据库总表·输出字段明细 第2095行,未注明
+cn_pmi,pmi011200,制造业PMI:其他/主要原材料购进价格,未注明,N,数据库总表·输出字段明细 第2096行,未注明
+cn_pmi,pmi011300,制造业PMI:其他/出厂价格,未注明,N,数据库总表·输出字段明细 第2097行,未注明
+cn_pmi,pmi011400,制造业PMI:其他/产成品库存,未注明,N,数据库总表·输出字段明细 第2098行,未注明
+cn_pmi,pmi011500,制造业PMI:其他/在手订单,未注明,N,数据库总表·输出字段明细 第2099行,未注明
+cn_pmi,pmi011600,制造业PMI:其他/生产经营活动预期,未注明,N,数据库总表·输出字段明细 第2100行,未注明
+cn_pmi,pmi011700,制造业PMI:分行业/装备制造业,未注明,N,数据库总表·输出字段明细 第2101行,未注明
+cn_pmi,pmi011800,制造业PMI:分行业/高技术制造业,未注明,N,数据库总表·输出字段明细 第2102行,未注明
+cn_pmi,pmi011900,制造业PMI:分行业/基础原材料制造业,未注明,N,数据库总表·输出字段明细 第2103行,未注明
+cn_pmi,pmi012000,制造业PMI:分行业/消费品制造业,未注明,N,数据库总表·输出字段明细 第2104行,未注明
+cn_pmi,pmi020100,非制造业PMI:商务活动,未注明,N,数据库总表·输出字段明细 第2105行,未注明
+cn_pmi,pmi020101,非制造业PMI:商务活动:分行业/建筑业,未注明,N,数据库总表·输出字段明细 第2106行,未注明
+cn_pmi,pmi020102,非制造业PMI:商务活动:分行业/服务业业,未注明,N,数据库总表·输出字段明细 第2107行,未注明
+cn_pmi,pmi020200,非制造业PMI:新订单指数,未注明,N,数据库总表·输出字段明细 第2108行,未注明
+cn_pmi,pmi020201,非制造业PMI:新订单指数:分行业/建筑业,未注明,N,数据库总表·输出字段明细 第2109行,未注明
+cn_pmi,pmi020202,非制造业PMI:新订单指数:分行业/服务业,未注明,N,数据库总表·输出字段明细 第2110行,未注明
+cn_pmi,pmi020300,非制造业PMI:投入品价格指数,未注明,N,数据库总表·输出字段明细 第2111行,未注明
+cn_pmi,pmi020301,非制造业PMI:投入品价格指数:分行业/建筑业,未注明,N,数据库总表·输出字段明细 第2112行,未注明
+cn_pmi,pmi020302,非制造业PMI:投入品价格指数:分行业/服务业,未注明,N,数据库总表·输出字段明细 第2113行,未注明
+cn_pmi,pmi020400,非制造业PMI:销售价格指数,未注明,N,数据库总表·输出字段明细 第2114行,未注明
+cn_pmi,pmi020401,非制造业PMI:销售价格指数:分行业/建筑业,未注明,N,数据库总表·输出字段明细 第2115行,未注明
+cn_pmi,pmi020402,非制造业PMI:销售价格指数:分行业/服务业,未注明,N,数据库总表·输出字段明细 第2116行,未注明
+cn_pmi,pmi020500,非制造业PMI:从业人员指数,未注明,N,数据库总表·输出字段明细 第2117行,未注明
+cn_pmi,pmi020501,非制造业PMI:从业人员指数:分行业/建筑业,未注明,N,数据库总表·输出字段明细 第2118行,未注明
+cn_pmi,pmi020502,非制造业PMI:从业人员指数:分行业/服务业,未注明,N,数据库总表·输出字段明细 第2119行,未注明
+cn_pmi,pmi020600,非制造业PMI:业务活动预期指数,未注明,N,数据库总表·输出字段明细 第2120行,未注明
+cn_pmi,pmi020601,非制造业PMI:业务活动预期指数:分行业/建筑业,未注明,N,数据库总表·输出字段明细 第2121行,未注明
+cn_pmi,pmi020602,非制造业PMI:业务活动预期指数:分行业/服务业,未注明,N,数据库总表·输出字段明细 第2122行,未注明
+cn_pmi,pmi020700,非制造业PMI:新出口订单,未注明,N,数据库总表·输出字段明细 第2123行,未注明
+cn_pmi,pmi020800,非制造业PMI:在手订单,未注明,N,数据库总表·输出字段明细 第2124行,未注明
+cn_pmi,pmi020900,非制造业PMI:存货,未注明,N,数据库总表·输出字段明细 第2125行,未注明
+cn_pmi,pmi021000,非制造业PMI:供应商配送时间,未注明,N,数据库总表·输出字段明细 第2126行,未注明
+cn_pmi,pmi030000,中国综合PMI:产出指数,未注明,N,数据库总表·输出字段明细 第2127行,未注明
+us_tycr,date,日期,未注明,Y,数据库总表·输出字段明细 第2128行,未注明
+us_tycr,m1,1月期,未注明,Y,数据库总表·输出字段明细 第2129行,未注明
+us_tycr,m2,2月期,未注明,Y,数据库总表·输出字段明细 第2130行,未注明
+us_tycr,m3,3月期,未注明,Y,数据库总表·输出字段明细 第2131行,未注明
+us_tycr,m4,4月期（数据从20221019开始）,未注明,Y,数据库总表·输出字段明细 第2132行,未注明
+us_tycr,m6,6月期,未注明,Y,数据库总表·输出字段明细 第2133行,未注明
+us_tycr,y1,1年期,未注明,Y,数据库总表·输出字段明细 第2134行,未注明
+us_tycr,y2,2年期,未注明,Y,数据库总表·输出字段明细 第2135行,未注明
+us_tycr,y3,3年期,未注明,Y,数据库总表·输出字段明细 第2136行,未注明
+us_tycr,y5,5年期,未注明,Y,数据库总表·输出字段明细 第2137行,未注明
+us_tycr,y7,7年期,未注明,Y,数据库总表·输出字段明细 第2138行,未注明
+us_tycr,y10,10年期,未注明,Y,数据库总表·输出字段明细 第2139行,未注明
+us_tycr,y20,20年期,未注明,Y,数据库总表·输出字段明细 第2140行,未注明
+us_tycr,y30,30年期,未注明,Y,数据库总表·输出字段明细 第2141行,未注明
+us_trycr,date,日期,未注明,Y,数据库总表·输出字段明细 第2142行,未注明
+us_trycr,y5,5年期,未注明,Y,数据库总表·输出字段明细 第2143行,未注明
+us_trycr,y7,7年期,未注明,Y,数据库总表·输出字段明细 第2144行,未注明
+us_trycr,y10,10年期,未注明,Y,数据库总表·输出字段明细 第2145行,未注明
+us_trycr,y20,20年期,未注明,Y,数据库总表·输出字段明细 第2146行,未注明
+us_trycr,y30,30年期,未注明,Y,数据库总表·输出字段明细 第2147行,未注明
+us_tbr,date,日期,未注明,Y,数据库总表·输出字段明细 第2148行,未注明
+us_tbr,w4_bd,4周银行折现收益率,未注明,Y,数据库总表·输出字段明细 第2149行,未注明
+us_tbr,w4_ce,4周票面利率,未注明,Y,数据库总表·输出字段明细 第2150行,未注明
+us_tbr,w8_bd,8周银行折现收益率,未注明,Y,数据库总表·输出字段明细 第2151行,未注明
+us_tbr,w8_ce,8周票面利率,未注明,Y,数据库总表·输出字段明细 第2152行,未注明
+us_tbr,w13_bd,13周银行折现收益率,未注明,Y,数据库总表·输出字段明细 第2153行,未注明
+us_tbr,w13_ce,13周票面利率,未注明,Y,数据库总表·输出字段明细 第2154行,未注明
+us_tbr,w17_bd,17周银行折现收益率（数据从20221019开始）,未注明,Y,数据库总表·输出字段明细 第2155行,未注明
+us_tbr,w17_ce,17周票面利率（数据从20221019开始）,未注明,Y,数据库总表·输出字段明细 第2156行,未注明
+us_tbr,w26_bd,26周银行折现收益率,未注明,Y,数据库总表·输出字段明细 第2157行,未注明
+us_tbr,w26_ce,26周票面利率,未注明,Y,数据库总表·输出字段明细 第2158行,未注明
+us_tbr,w52_bd,52周银行折现收益率,未注明,Y,数据库总表·输出字段明细 第2159行,未注明
+us_tbr,w52_ce,52周票面利率,未注明,Y,数据库总表·输出字段明细 第2160行,未注明
+us_tltr,date,日期,未注明,Y,数据库总表·输出字段明细 第2161行,未注明
+us_tltr,ltc,收益率 LT COMPOSITE (>10 Yrs),未注明,Y,数据库总表·输出字段明细 第2162行,未注明
+us_tltr,cmt,20年期CMT利率(TREASURY 20-Yr CMT),未注明,Y,数据库总表·输出字段明细 第2163行,未注明
+us_tltr,e_factor,外推因子EXTRAPOLATION FACTOR,未注明,Y,数据库总表·输出字段明细 第2164行,未注明
+us_trltr,date,日期,未注明,Y,数据库总表·输出字段明细 第2165行,未注明
+us_trltr,ltr_avg,实际平均利率LT Real Average (10> Yrs),未注明,Y,数据库总表·输出字段明细 第2166行,未注明
+us_pmi,trade_date,日期（YYYYMMDD）,未注明,Y,数据库总表·输出字段明细 第2167行,未注明
+us_pmi,category,数据分类,未注明,Y,数据库总表·输出字段明细 第2168行,未注明
+us_pmi,unit,单位,未注明,Y,数据库总表·输出字段明细 第2169行,未注明
+us_pmi,value,值,未注明,Y,数据库总表·输出字段明细 第2170行,未注明
+us_unemployment,trade_date,日期,未注明,Y,数据库总表·输出字段明细 第2171行,未注明
+us_unemployment,category,数据分类,未注明,Y,数据库总表·输出字段明细 第2172行,未注明
+us_unemployment,frequency,更新频率,未注明,Y,数据库总表·输出字段明细 第2173行,未注明
+us_unemployment,unit,单位,未注明,Y,数据库总表·输出字段明细 第2174行,未注明
+us_unemployment,value,值,未注明,Y,数据库总表·输出字段明细 第2175行,未注明
+us_rs,trade_date,日期,未注明,Y,数据库总表·输出字段明细 第2176行,未注明
+us_rs,category,数据分类,未注明,Y,数据库总表·输出字段明细 第2177行,未注明
+us_rs,unit,单位,未注明,Y,数据库总表·输出字段明细 第2178行,未注明
+us_rs,value,值,未注明,Y,数据库总表·输出字段明细 第2179行,未注明
+us_hs,trade_date,日期,未注明,Y,数据库总表·输出字段明细 第2180行,未注明
+us_hs,category,数据分类,未注明,Y,数据库总表·输出字段明细 第2181行,未注明
+us_hs,unit,单位,未注明,Y,数据库总表·输出字段明细 第2182行,未注明
+us_hs,value,值,未注明,Y,数据库总表·输出字段明细 第2183行,未注明
+us_bp,trade_date,日期,未注明,Y,数据库总表·输出字段明细 第2184行,未注明
+us_bp,category,数据分类,未注明,Y,数据库总表·输出字段明细 第2185行,未注明
+us_bp,unit,单位,未注明,Y,数据库总表·输出字段明细 第2186行,未注明
+us_bp,value,值,未注明,Y,数据库总表·输出字段明细 第2187行,未注明
+us_job_offers,ts_date,日期,未注明,Y,数据库总表·输出字段明细 第2188行,未注明
+us_job_offers,category,数据分类,未注明,Y,数据库总表·输出字段明细 第2189行,未注明
+us_job_offers,unit,单位,未注明,Y,数据库总表·输出字段明细 第2190行,未注明
+us_job_offers,value,值,未注明,Y,数据库总表·输出字段明细 第2191行,未注明
+us_pce,trade_date,日期,未注明,Y,数据库总表·输出字段明细 第2192行,未注明
+us_pce,category,数据分类,未注明,Y,数据库总表·输出字段明细 第2193行,未注明
+us_pce,unit,单位,未注明,Y,数据库总表·输出字段明细 第2194行,未注明
+us_pce,value,值,未注明,Y,数据库总表·输出字段明细 第2195行,未注明
+us_ppi,trade_date,日期,未注明,Y,数据库总表·输出字段明细 第2196行,未注明
+us_ppi,category,数据分类,未注明,Y,数据库总表·输出字段明细 第2197行,未注明
+us_ppi,unit,单位,未注明,Y,数据库总表·输出字段明细 第2198行,未注明
+us_ppi,value,值,未注明,Y,数据库总表·输出字段明细 第2199行,未注明
+income_vip,ts_code,TS代码,—,未注明,权限总表·输出字段明细·income 第315行,P2-1 T29
+income_vip,ann_date,公告日期,—,未注明,权限总表·输出字段明细·income 第316行,P2-1 T29
+income_vip,f_ann_date,实际公告日期,—,未注明,权限总表·输出字段明细·income 第317行,P2-1 T29
+income_vip,end_date,报告期,—,未注明,权限总表·输出字段明细·income 第318行,P2-1 T29
+income_vip,report_type,报告类型 见底部表,未注明,未注明,权限总表·输出字段明细·income 第319行,未注明
+income_vip,comp_type,公司类型(1一般工商业2银行3保险4证券7多元金融),未注明,未注明,权限总表·输出字段明细·income 第320行,未注明
+income_vip,end_type,报告期类型,未注明,未注明,权限总表·输出字段明细·income 第321行,未注明
+income_vip,basic_eps,基本每股收益,未注明,未注明,权限总表·输出字段明细·income 第322行,未注明
+income_vip,diluted_eps,稀释每股收益,未注明,未注明,权限总表·输出字段明细·income 第323行,未注明
+income_vip,total_revenue,营业总收入,未注明,未注明,权限总表·输出字段明细·income 第324行,未注明
+income_vip,revenue,营业收入,未注明,未注明,权限总表·输出字段明细·income 第325行,未注明
+income_vip,int_income,利息收入,未注明,未注明,权限总表·输出字段明细·income 第326行,未注明
+income_vip,prem_earned,已赚保费,未注明,未注明,权限总表·输出字段明细·income 第327行,未注明
+income_vip,comm_income,手续费及佣金收入,未注明,未注明,权限总表·输出字段明细·income 第328行,未注明
+income_vip,n_commis_income,手续费及佣金净收入,未注明,未注明,权限总表·输出字段明细·income 第329行,未注明
+income_vip,n_oth_income,其他经营净收益,未注明,未注明,权限总表·输出字段明细·income 第330行,未注明
+income_vip,n_oth_b_income,加:其他业务净收益,未注明,未注明,权限总表·输出字段明细·income 第331行,未注明
+income_vip,prem_income,保险业务收入,未注明,未注明,权限总表·输出字段明细·income 第332行,未注明
+income_vip,out_prem,减:分出保费,未注明,未注明,权限总表·输出字段明细·income 第333行,未注明
+income_vip,une_prem_reser,提取未到期责任准备金,未注明,未注明,权限总表·输出字段明细·income 第334行,未注明
+income_vip,reins_income,其中:分保费收入,未注明,未注明,权限总表·输出字段明细·income 第335行,未注明
+income_vip,n_sec_tb_income,代理买卖证券业务净收入,未注明,未注明,权限总表·输出字段明细·income 第336行,未注明
+income_vip,n_sec_uw_income,证券承销业务净收入,未注明,未注明,权限总表·输出字段明细·income 第337行,未注明
+income_vip,n_asset_mg_income,受托客户资产管理业务净收入,未注明,未注明,权限总表·输出字段明细·income 第338行,未注明
+income_vip,oth_b_income,其他业务收入,未注明,未注明,权限总表·输出字段明细·income 第339行,未注明
+income_vip,fv_value_chg_gain,加:公允价值变动净收益,未注明,未注明,权限总表·输出字段明细·income 第340行,未注明
+income_vip,invest_income,加:投资净收益,未注明,未注明,权限总表·输出字段明细·income 第341行,未注明
+income_vip,ass_invest_income,其中:对联营企业和合营企业的投资收益,未注明,未注明,权限总表·输出字段明细·income 第342行,未注明
+income_vip,forex_gain,加:汇兑净收益,未注明,未注明,权限总表·输出字段明细·income 第343行,未注明
+income_vip,total_cogs,营业总成本,未注明,未注明,权限总表·输出字段明细·income 第344行,未注明
+income_vip,oper_cost,减:营业成本,未注明,未注明,权限总表·输出字段明细·income 第345行,未注明
+income_vip,int_exp,减:利息支出,未注明,未注明,权限总表·输出字段明细·income 第346行,未注明
+income_vip,comm_exp,减:手续费及佣金支出,未注明,未注明,权限总表·输出字段明细·income 第347行,未注明
+income_vip,biz_tax_surchg,减:营业税金及附加,未注明,未注明,权限总表·输出字段明细·income 第348行,未注明
+income_vip,sell_exp,减:销售费用,未注明,未注明,权限总表·输出字段明细·income 第349行,未注明
+income_vip,admin_exp,减:管理费用,未注明,未注明,权限总表·输出字段明细·income 第350行,未注明
+income_vip,fin_exp,减:财务费用,未注明,未注明,权限总表·输出字段明细·income 第351行,未注明
+income_vip,assets_impair_loss,减:资产减值损失,未注明,未注明,权限总表·输出字段明细·income 第352行,未注明
+income_vip,prem_refund,退保金,未注明,未注明,权限总表·输出字段明细·income 第353行,未注明
+income_vip,compens_payout,赔付总支出,未注明,未注明,权限总表·输出字段明细·income 第354行,未注明
+income_vip,reser_insur_liab,提取保险责任准备金,未注明,未注明,权限总表·输出字段明细·income 第355行,未注明
+income_vip,div_payt,保户红利支出,未注明,未注明,权限总表·输出字段明细·income 第356行,未注明
+income_vip,reins_exp,分保费用,未注明,未注明,权限总表·输出字段明细·income 第357行,未注明
+income_vip,oper_exp,营业支出,未注明,未注明,权限总表·输出字段明细·income 第358行,未注明
+income_vip,compens_payout_refu,减:摊回赔付支出,未注明,未注明,权限总表·输出字段明细·income 第359行,未注明
+income_vip,insur_reser_refu,减:摊回保险责任准备金,未注明,未注明,权限总表·输出字段明细·income 第360行,未注明
+income_vip,reins_cost_refund,减:摊回分保费用,未注明,未注明,权限总表·输出字段明细·income 第361行,未注明
+income_vip,other_bus_cost,其他业务成本,未注明,未注明,权限总表·输出字段明细·income 第362行,未注明
+income_vip,operate_profit,营业利润,未注明,未注明,权限总表·输出字段明细·income 第363行,未注明
+income_vip,non_oper_income,加:营业外收入,未注明,未注明,权限总表·输出字段明细·income 第364行,未注明
+income_vip,non_oper_exp,减:营业外支出,未注明,未注明,权限总表·输出字段明细·income 第365行,未注明
+income_vip,nca_disploss,其中:减:非流动资产处置净损失,未注明,未注明,权限总表·输出字段明细·income 第366行,未注明
+income_vip,total_profit,利润总额,未注明,未注明,权限总表·输出字段明细·income 第367行,未注明
+income_vip,income_tax,所得税费用,未注明,未注明,权限总表·输出字段明细·income 第368行,未注明
+income_vip,n_income,净利润(含少数股东损益),元,未注明,权限总表·输出字段明细·income 第369行,P2-1 T29
+income_vip,n_income_attr_p,净利润(不含少数股东损益),元,未注明,权限总表·输出字段明细·income 第370行,P2-1 T29
+income_vip,minority_gain,少数股东损益,未注明,未注明,权限总表·输出字段明细·income 第371行,未注明
+income_vip,oth_compr_income,其他综合收益,未注明,未注明,权限总表·输出字段明细·income 第372行,未注明
+income_vip,t_compr_income,综合收益总额,未注明,未注明,权限总表·输出字段明细·income 第373行,未注明
+income_vip,compr_inc_attr_p,归属于母公司(或股东)的综合收益总额,未注明,未注明,权限总表·输出字段明细·income 第374行,未注明
+income_vip,compr_inc_attr_m_s,归属于少数股东的综合收益总额,未注明,未注明,权限总表·输出字段明细·income 第375行,未注明
+income_vip,ebit,息税前利润,未注明,未注明,权限总表·输出字段明细·income 第376行,未注明
+income_vip,ebitda,息税折旧摊销前利润,未注明,未注明,权限总表·输出字段明细·income 第377行,未注明
+income_vip,insurance_exp,保险业务支出,未注明,未注明,权限总表·输出字段明细·income 第378行,未注明
+income_vip,undist_profit,年初未分配利润,未注明,未注明,权限总表·输出字段明细·income 第379行,未注明
+income_vip,distable_profit,可分配利润,未注明,未注明,权限总表·输出字段明细·income 第380行,未注明
+income_vip,rd_exp,研发费用,未注明,未注明,权限总表·输出字段明细·income 第381行,未注明
+income_vip,fin_exp_int_exp,财务费用:利息费用,未注明,未注明,权限总表·输出字段明细·income 第382行,未注明
+income_vip,fin_exp_int_inc,财务费用:利息收入,未注明,未注明,权限总表·输出字段明细·income 第383行,未注明
+income_vip,transfer_surplus_rese,盈余公积转入,未注明,未注明,权限总表·输出字段明细·income 第384行,未注明
+income_vip,transfer_housing_imprest,住房周转金转入,未注明,未注明,权限总表·输出字段明细·income 第385行,未注明
+income_vip,transfer_oth,其他转入,未注明,未注明,权限总表·输出字段明细·income 第386行,未注明
+income_vip,adj_lossgain,调整以前年度损益,未注明,未注明,权限总表·输出字段明细·income 第387行,未注明
+income_vip,withdra_legal_surplus,提取法定盈余公积,未注明,未注明,权限总表·输出字段明细·income 第388行,未注明
+income_vip,withdra_legal_pubfund,提取法定公益金,未注明,未注明,权限总表·输出字段明细·income 第389行,未注明
+income_vip,withdra_biz_devfund,提取企业发展基金,未注明,未注明,权限总表·输出字段明细·income 第390行,未注明
+income_vip,withdra_rese_fund,提取储备基金,未注明,未注明,权限总表·输出字段明细·income 第391行,未注明
+income_vip,withdra_oth_ersu,提取任意盈余公积金,未注明,未注明,权限总表·输出字段明细·income 第392行,未注明
+income_vip,workers_welfare,职工奖金福利,未注明,未注明,权限总表·输出字段明细·income 第393行,未注明
+income_vip,distr_profit_shrhder,可供股东分配的利润,未注明,未注明,权限总表·输出字段明细·income 第394行,未注明
+income_vip,prfshare_payable_dvd,应付优先股股利,未注明,未注明,权限总表·输出字段明细·income 第395行,未注明
+income_vip,comshare_payable_dvd,应付普通股股利,未注明,未注明,权限总表·输出字段明细·income 第396行,未注明
+income_vip,capit_comstock_div,转作股本的普通股股利,未注明,未注明,权限总表·输出字段明细·income 第397行,未注明
+income_vip,net_after_nr_lp_correct,扣除非经常性损益后的净利润（更正前）,未注明,未注明,权限总表·输出字段明细·income 第398行,未注明
+income_vip,credit_impa_loss,信用减值损失,未注明,未注明,权限总表·输出字段明细·income 第399行,未注明
+income_vip,net_expo_hedging_benefits,净敞口套期收益,未注明,未注明,权限总表·输出字段明细·income 第400行,未注明
+income_vip,oth_impair_loss_assets,其他资产减值损失,未注明,未注明,权限总表·输出字段明细·income 第401行,未注明
+income_vip,total_opcost,营业总成本（二）数据口径不包括“信用减值损失”及“资产减值损失”,未注明,未注明,权限总表·输出字段明细·income 第402行,未注明
+income_vip,amodcost_fin_assets,以摊余成本计量的金融资产终止确认收益,未注明,未注明,权限总表·输出字段明细·income 第403行,未注明
+income_vip,oth_income,其他收益,未注明,未注明,权限总表·输出字段明细·income 第404行,未注明
+income_vip,asset_disp_income,资产处置收益,未注明,未注明,权限总表·输出字段明细·income 第405行,未注明
+income_vip,continued_net_profit,持续经营净利润,未注明,未注明,权限总表·输出字段明细·income 第406行,未注明
+income_vip,end_net_profit,终止经营净利润,未注明,未注明,权限总表·输出字段明细·income 第407行,未注明
+income_vip,update_flag,更新标识,未注明,未注明,权限总表·输出字段明细·income 第408行,未注明
+balancesheet_vip,ts_code,TS股票代码,—,未注明,权限总表·输出字段明细·balancesheet 第409行,P2-1 T30
+balancesheet_vip,ann_date,公告日期,—,未注明,权限总表·输出字段明细·balancesheet 第410行,P2-1 T30
+balancesheet_vip,f_ann_date,实际公告日期,—,未注明,权限总表·输出字段明细·balancesheet 第411行,P2-1 T30
+balancesheet_vip,end_date,报告期,—,未注明,权限总表·输出字段明细·balancesheet 第412行,P2-1 T30
+balancesheet_vip,report_type,报表类型,未注明,未注明,权限总表·输出字段明细·balancesheet 第413行,未注明
+balancesheet_vip,comp_type,公司类型(1一般工商业2银行3保险4证券7多元金融),未注明,未注明,权限总表·输出字段明细·balancesheet 第414行,未注明
+balancesheet_vip,end_type,报告期类型,未注明,未注明,权限总表·输出字段明细·balancesheet 第415行,未注明
+balancesheet_vip,total_share,期末总股本（股）,股,未注明,权限总表·输出字段明细·balancesheet 第416行,权限总表·输出字段明细·balancesheet 第416行
+balancesheet_vip,cap_rese,资本公积金,未注明,未注明,权限总表·输出字段明细·balancesheet 第417行,未注明
+balancesheet_vip,undistr_porfit,未分配利润,未注明,未注明,权限总表·输出字段明细·balancesheet 第418行,未注明
+balancesheet_vip,surplus_rese,盈余公积金,未注明,未注明,权限总表·输出字段明细·balancesheet 第419行,未注明
+balancesheet_vip,special_rese,专项储备,未注明,未注明,权限总表·输出字段明细·balancesheet 第420行,未注明
+balancesheet_vip,money_cap,货币资金,未注明,未注明,权限总表·输出字段明细·balancesheet 第421行,未注明
+balancesheet_vip,trad_asset,交易性金融资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第422行,未注明
+balancesheet_vip,notes_receiv,应收票据,未注明,未注明,权限总表·输出字段明细·balancesheet 第423行,未注明
+balancesheet_vip,accounts_receiv,应收账款,未注明,未注明,权限总表·输出字段明细·balancesheet 第424行,未注明
+balancesheet_vip,oth_receiv,其他应收款,未注明,未注明,权限总表·输出字段明细·balancesheet 第425行,未注明
+balancesheet_vip,prepayment,预付款项,未注明,未注明,权限总表·输出字段明细·balancesheet 第426行,未注明
+balancesheet_vip,div_receiv,应收股利,未注明,未注明,权限总表·输出字段明细·balancesheet 第427行,未注明
+balancesheet_vip,int_receiv,应收利息,未注明,未注明,权限总表·输出字段明细·balancesheet 第428行,未注明
+balancesheet_vip,inventories,存货,未注明,未注明,权限总表·输出字段明细·balancesheet 第429行,未注明
+balancesheet_vip,amor_exp,待摊费用,未注明,未注明,权限总表·输出字段明细·balancesheet 第430行,未注明
+balancesheet_vip,nca_within_1y,一年内到期的非流动资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第431行,未注明
+balancesheet_vip,sett_rsrv,结算备付金,未注明,未注明,权限总表·输出字段明细·balancesheet 第432行,未注明
+balancesheet_vip,loanto_oth_bank_fi,拆出资金,未注明,未注明,权限总表·输出字段明细·balancesheet 第433行,未注明
+balancesheet_vip,premium_receiv,应收保费,未注明,未注明,权限总表·输出字段明细·balancesheet 第434行,未注明
+balancesheet_vip,reinsur_receiv,应收分保账款,未注明,未注明,权限总表·输出字段明细·balancesheet 第435行,未注明
+balancesheet_vip,reinsur_res_receiv,应收分保合同准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第436行,未注明
+balancesheet_vip,pur_resale_fa,买入返售金融资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第437行,未注明
+balancesheet_vip,oth_cur_assets,其他流动资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第438行,未注明
+balancesheet_vip,total_cur_assets,流动资产合计,未注明,未注明,权限总表·输出字段明细·balancesheet 第439行,未注明
+balancesheet_vip,fa_avail_for_sale,可供出售金融资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第440行,未注明
+balancesheet_vip,htm_invest,持有至到期投资,未注明,未注明,权限总表·输出字段明细·balancesheet 第441行,未注明
+balancesheet_vip,lt_eqt_invest,长期股权投资,未注明,未注明,权限总表·输出字段明细·balancesheet 第442行,未注明
+balancesheet_vip,invest_real_estate,投资性房地产,未注明,未注明,权限总表·输出字段明细·balancesheet 第443行,未注明
+balancesheet_vip,time_deposits,定期存款,未注明,未注明,权限总表·输出字段明细·balancesheet 第444行,未注明
+balancesheet_vip,oth_assets,其他资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第445行,未注明
+balancesheet_vip,lt_rec,长期应收款,未注明,未注明,权限总表·输出字段明细·balancesheet 第446行,未注明
+balancesheet_vip,fix_assets,固定资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第447行,未注明
+balancesheet_vip,cip,在建工程,未注明,未注明,权限总表·输出字段明细·balancesheet 第448行,未注明
+balancesheet_vip,const_materials,工程物资,未注明,未注明,权限总表·输出字段明细·balancesheet 第449行,未注明
+balancesheet_vip,fixed_assets_disp,固定资产清理,未注明,未注明,权限总表·输出字段明细·balancesheet 第450行,未注明
+balancesheet_vip,produc_bio_assets,生产性生物资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第451行,未注明
+balancesheet_vip,oil_and_gas_assets,油气资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第452行,未注明
+balancesheet_vip,intan_assets,无形资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第453行,未注明
+balancesheet_vip,r_and_d,研发支出,未注明,未注明,权限总表·输出字段明细·balancesheet 第454行,未注明
+balancesheet_vip,goodwill,商誉,未注明,未注明,权限总表·输出字段明细·balancesheet 第455行,未注明
+balancesheet_vip,lt_amor_exp,长期待摊费用,未注明,未注明,权限总表·输出字段明细·balancesheet 第456行,未注明
+balancesheet_vip,defer_tax_assets,递延所得税资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第457行,未注明
+balancesheet_vip,decr_in_disbur,发放贷款及垫款,未注明,未注明,权限总表·输出字段明细·balancesheet 第458行,未注明
+balancesheet_vip,oth_nca,其他非流动资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第459行,未注明
+balancesheet_vip,total_nca,非流动资产合计,未注明,未注明,权限总表·输出字段明细·balancesheet 第460行,未注明
+balancesheet_vip,cash_reser_cb,现金及存放中央银行款项,未注明,未注明,权限总表·输出字段明细·balancesheet 第461行,未注明
+balancesheet_vip,depos_in_oth_bfi,存放同业和其它金融机构款项,未注明,未注明,权限总表·输出字段明细·balancesheet 第462行,未注明
+balancesheet_vip,prec_metals,贵金属,未注明,未注明,权限总表·输出字段明细·balancesheet 第463行,未注明
+balancesheet_vip,deriv_assets,衍生金融资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第464行,未注明
+balancesheet_vip,rr_reins_une_prem,应收分保未到期责任准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第465行,未注明
+balancesheet_vip,rr_reins_outstd_cla,应收分保未决赔款准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第466行,未注明
+balancesheet_vip,rr_reins_lins_liab,应收分保寿险责任准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第467行,未注明
+balancesheet_vip,rr_reins_lthins_liab,应收分保长期健康险责任准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第468行,未注明
+balancesheet_vip,refund_depos,存出保证金,未注明,未注明,权限总表·输出字段明细·balancesheet 第469行,未注明
+balancesheet_vip,ph_pledge_loans,保户质押贷款,未注明,未注明,权限总表·输出字段明细·balancesheet 第470行,未注明
+balancesheet_vip,refund_cap_depos,存出资本保证金,未注明,未注明,权限总表·输出字段明细·balancesheet 第471行,未注明
+balancesheet_vip,indep_acct_assets,独立账户资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第472行,未注明
+balancesheet_vip,client_depos,其中：客户资金存款,未注明,未注明,权限总表·输出字段明细·balancesheet 第473行,未注明
+balancesheet_vip,client_prov,其中：客户备付金,未注明,未注明,权限总表·输出字段明细·balancesheet 第474行,未注明
+balancesheet_vip,transac_seat_fee,其中:交易席位费,未注明,未注明,权限总表·输出字段明细·balancesheet 第475行,未注明
+balancesheet_vip,invest_as_receiv,应收款项类投资,未注明,未注明,权限总表·输出字段明细·balancesheet 第476行,未注明
+balancesheet_vip,total_assets,资产总计,未注明,未注明,权限总表·输出字段明细·balancesheet 第477行,未注明
+balancesheet_vip,lt_borr,长期借款,未注明,未注明,权限总表·输出字段明细·balancesheet 第478行,未注明
+balancesheet_vip,st_borr,短期借款,未注明,未注明,权限总表·输出字段明细·balancesheet 第479行,未注明
+balancesheet_vip,cb_borr,向中央银行借款,未注明,未注明,权限总表·输出字段明细·balancesheet 第480行,未注明
+balancesheet_vip,depos_ib_deposits,吸收存款及同业存放,未注明,未注明,权限总表·输出字段明细·balancesheet 第481行,未注明
+balancesheet_vip,loan_oth_bank,拆入资金,未注明,未注明,权限总表·输出字段明细·balancesheet 第482行,未注明
+balancesheet_vip,trading_fl,交易性金融负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第483行,未注明
+balancesheet_vip,notes_payable,应付票据,未注明,未注明,权限总表·输出字段明细·balancesheet 第484行,未注明
+balancesheet_vip,acct_payable,应付账款,未注明,未注明,权限总表·输出字段明细·balancesheet 第485行,未注明
+balancesheet_vip,adv_receipts,预收款项,未注明,未注明,权限总表·输出字段明细·balancesheet 第486行,未注明
+balancesheet_vip,sold_for_repur_fa,卖出回购金融资产款,未注明,未注明,权限总表·输出字段明细·balancesheet 第487行,未注明
+balancesheet_vip,comm_payable,应付手续费及佣金,未注明,未注明,权限总表·输出字段明细·balancesheet 第488行,未注明
+balancesheet_vip,payroll_payable,应付职工薪酬,未注明,未注明,权限总表·输出字段明细·balancesheet 第489行,未注明
+balancesheet_vip,taxes_payable,应交税费,未注明,未注明,权限总表·输出字段明细·balancesheet 第490行,未注明
+balancesheet_vip,int_payable,应付利息,未注明,未注明,权限总表·输出字段明细·balancesheet 第491行,未注明
+balancesheet_vip,div_payable,应付股利,未注明,未注明,权限总表·输出字段明细·balancesheet 第492行,未注明
+balancesheet_vip,oth_payable,其他应付款,未注明,未注明,权限总表·输出字段明细·balancesheet 第493行,未注明
+balancesheet_vip,acc_exp,预提费用,未注明,未注明,权限总表·输出字段明细·balancesheet 第494行,未注明
+balancesheet_vip,deferred_inc,递延收益,未注明,未注明,权限总表·输出字段明细·balancesheet 第495行,未注明
+balancesheet_vip,st_bonds_payable,应付短期债券,未注明,未注明,权限总表·输出字段明细·balancesheet 第496行,未注明
+balancesheet_vip,payable_to_reinsurer,应付分保账款,未注明,未注明,权限总表·输出字段明细·balancesheet 第497行,未注明
+balancesheet_vip,rsrv_insur_cont,保险合同准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第498行,未注明
+balancesheet_vip,acting_trading_sec,代理买卖证券款,未注明,未注明,权限总表·输出字段明细·balancesheet 第499行,未注明
+balancesheet_vip,acting_uw_sec,代理承销证券款,未注明,未注明,权限总表·输出字段明细·balancesheet 第500行,未注明
+balancesheet_vip,non_cur_liab_due_1y,一年内到期的非流动负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第501行,未注明
+balancesheet_vip,oth_cur_liab,其他流动负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第502行,未注明
+balancesheet_vip,total_cur_liab,流动负债合计,未注明,未注明,权限总表·输出字段明细·balancesheet 第503行,未注明
+balancesheet_vip,bond_payable,应付债券,未注明,未注明,权限总表·输出字段明细·balancesheet 第504行,未注明
+balancesheet_vip,lt_payable,长期应付款,未注明,未注明,权限总表·输出字段明细·balancesheet 第505行,未注明
+balancesheet_vip,specific_payables,专项应付款,未注明,未注明,权限总表·输出字段明细·balancesheet 第506行,未注明
+balancesheet_vip,estimated_liab,预计负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第507行,未注明
+balancesheet_vip,defer_tax_liab,递延所得税负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第508行,未注明
+balancesheet_vip,defer_inc_non_cur_liab,递延收益-非流动负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第509行,未注明
+balancesheet_vip,oth_ncl,其他非流动负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第510行,未注明
+balancesheet_vip,total_ncl,非流动负债合计,未注明,未注明,权限总表·输出字段明细·balancesheet 第511行,未注明
+balancesheet_vip,depos_oth_bfi,同业和其它金融机构存放款项,未注明,未注明,权限总表·输出字段明细·balancesheet 第512行,未注明
+balancesheet_vip,deriv_liab,衍生金融负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第513行,未注明
+balancesheet_vip,depos,吸收存款,未注明,未注明,权限总表·输出字段明细·balancesheet 第514行,未注明
+balancesheet_vip,agency_bus_liab,代理业务负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第515行,未注明
+balancesheet_vip,oth_liab,其他负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第516行,未注明
+balancesheet_vip,prem_receiv_adva,预收保费,未注明,未注明,权限总表·输出字段明细·balancesheet 第517行,未注明
+balancesheet_vip,depos_received,存入保证金,未注明,未注明,权限总表·输出字段明细·balancesheet 第518行,未注明
+balancesheet_vip,ph_invest,保户储金及投资款,未注明,未注明,权限总表·输出字段明细·balancesheet 第519行,未注明
+balancesheet_vip,reser_une_prem,未到期责任准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第520行,未注明
+balancesheet_vip,reser_outstd_claims,未决赔款准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第521行,未注明
+balancesheet_vip,reser_lins_liab,寿险责任准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第522行,未注明
+balancesheet_vip,reser_lthins_liab,长期健康险责任准备金,未注明,未注明,权限总表·输出字段明细·balancesheet 第523行,未注明
+balancesheet_vip,indept_acc_liab,独立账户负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第524行,未注明
+balancesheet_vip,pledge_borr,其中:质押借款,未注明,未注明,权限总表·输出字段明细·balancesheet 第525行,未注明
+balancesheet_vip,indem_payable,应付赔付款,未注明,未注明,权限总表·输出字段明细·balancesheet 第526行,未注明
+balancesheet_vip,policy_div_payable,应付保单红利,未注明,未注明,权限总表·输出字段明细·balancesheet 第527行,未注明
+balancesheet_vip,total_liab,负债合计,未注明,未注明,权限总表·输出字段明细·balancesheet 第528行,未注明
+balancesheet_vip,treasury_share,减:库存股,未注明,未注明,权限总表·输出字段明细·balancesheet 第529行,未注明
+balancesheet_vip,ordin_risk_reser,一般风险准备,未注明,未注明,权限总表·输出字段明细·balancesheet 第530行,未注明
+balancesheet_vip,forex_differ,外币报表折算差额,未注明,未注明,权限总表·输出字段明细·balancesheet 第531行,未注明
+balancesheet_vip,invest_loss_unconf,未确认的投资损失,未注明,未注明,权限总表·输出字段明细·balancesheet 第532行,未注明
+balancesheet_vip,minority_int,少数股东权益,未注明,未注明,权限总表·输出字段明细·balancesheet 第533行,未注明
+balancesheet_vip,total_hldr_eqy_exc_min_int,股东权益合计(不含少数股东权益),元,未注明,权限总表·输出字段明细·balancesheet 第534行,P2-1 T30
+balancesheet_vip,total_hldr_eqy_inc_min_int,股东权益合计(含少数股东权益),元,未注明,权限总表·输出字段明细·balancesheet 第535行,P2-1 T30
+balancesheet_vip,total_liab_hldr_eqy,负债及股东权益总计,未注明,未注明,权限总表·输出字段明细·balancesheet 第536行,未注明
+balancesheet_vip,lt_payroll_payable,长期应付职工薪酬,未注明,未注明,权限总表·输出字段明细·balancesheet 第537行,未注明
+balancesheet_vip,oth_comp_income,其他综合收益,未注明,未注明,权限总表·输出字段明细·balancesheet 第538行,未注明
+balancesheet_vip,oth_eqt_tools,其他权益工具,未注明,未注明,权限总表·输出字段明细·balancesheet 第539行,未注明
+balancesheet_vip,oth_eqt_tools_p_shr,其他权益工具(优先股),未注明,未注明,权限总表·输出字段明细·balancesheet 第540行,未注明
+balancesheet_vip,lending_funds,融出资金,未注明,未注明,权限总表·输出字段明细·balancesheet 第541行,未注明
+balancesheet_vip,acc_receivable,应收款项,未注明,未注明,权限总表·输出字段明细·balancesheet 第542行,未注明
+balancesheet_vip,st_fin_payable,应付短期融资款,未注明,未注明,权限总表·输出字段明细·balancesheet 第543行,未注明
+balancesheet_vip,payables,应付款项,未注明,未注明,权限总表·输出字段明细·balancesheet 第544行,未注明
+balancesheet_vip,hfs_assets,持有待售的资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第545行,未注明
+balancesheet_vip,hfs_sales,持有待售的负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第546行,未注明
+balancesheet_vip,cost_fin_assets,以摊余成本计量的金融资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第547行,未注明
+balancesheet_vip,fair_value_fin_assets,以公允价值计量且其变动计入其他综合收益的金融资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第548行,未注明
+balancesheet_vip,cip_total,在建工程(合计)(元),元,未注明,权限总表·输出字段明细·balancesheet 第549行,权限总表·输出字段明细·balancesheet 第549行
+balancesheet_vip,oth_pay_total,其他应付款(合计)(元),元,未注明,权限总表·输出字段明细·balancesheet 第550行,权限总表·输出字段明细·balancesheet 第550行
+balancesheet_vip,long_pay_total,长期应付款(合计)(元),元,未注明,权限总表·输出字段明细·balancesheet 第551行,权限总表·输出字段明细·balancesheet 第551行
+balancesheet_vip,debt_invest,债权投资(元),元,未注明,权限总表·输出字段明细·balancesheet 第552行,权限总表·输出字段明细·balancesheet 第552行
+balancesheet_vip,oth_debt_invest,其他债权投资(元),元,未注明,权限总表·输出字段明细·balancesheet 第553行,权限总表·输出字段明细·balancesheet 第553行
+balancesheet_vip,oth_eq_invest,其他权益工具投资(元),元,未注明,权限总表·输出字段明细·balancesheet 第554行,权限总表·输出字段明细·balancesheet 第554行
+balancesheet_vip,oth_illiq_fin_assets,其他非流动金融资产(元),元,未注明,权限总表·输出字段明细·balancesheet 第555行,权限总表·输出字段明细·balancesheet 第555行
+balancesheet_vip,oth_eq_ppbond,其他权益工具:永续债(元),元,未注明,权限总表·输出字段明细·balancesheet 第556行,权限总表·输出字段明细·balancesheet 第556行
+balancesheet_vip,receiv_financing,应收款项融资,未注明,未注明,权限总表·输出字段明细·balancesheet 第557行,未注明
+balancesheet_vip,use_right_assets,使用权资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第558行,未注明
+balancesheet_vip,lease_liab,租赁负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第559行,未注明
+balancesheet_vip,contract_assets,合同资产,未注明,未注明,权限总表·输出字段明细·balancesheet 第560行,未注明
+balancesheet_vip,contract_liab,合同负债,未注明,未注明,权限总表·输出字段明细·balancesheet 第561行,未注明
+balancesheet_vip,accounts_receiv_bill,应收票据及应收账款,未注明,未注明,权限总表·输出字段明细·balancesheet 第562行,未注明
+balancesheet_vip,accounts_pay,应付票据及应付账款,未注明,未注明,权限总表·输出字段明细·balancesheet 第563行,未注明
+balancesheet_vip,oth_rcv_total,其他应收款(合计)（元）,元,未注明,权限总表·输出字段明细·balancesheet 第564行,权限总表·输出字段明细·balancesheet 第564行
+balancesheet_vip,fix_assets_total,固定资产(合计)(元),元,未注明,权限总表·输出字段明细·balancesheet 第565行,权限总表·输出字段明细·balancesheet 第565行
+balancesheet_vip,update_flag,更新标识,未注明,未注明,权限总表·输出字段明细·balancesheet 第566行,未注明
+cashflow_vip,ts_code,TS股票代码,未注明,未注明,权限总表·输出字段明细·cashflow 第567行,未注明
+cashflow_vip,ann_date,公告日期,未注明,未注明,权限总表·输出字段明细·cashflow 第568行,未注明
+cashflow_vip,f_ann_date,实际公告日期,未注明,未注明,权限总表·输出字段明细·cashflow 第569行,未注明
+cashflow_vip,end_date,报告期,未注明,未注明,权限总表·输出字段明细·cashflow 第570行,未注明
+cashflow_vip,comp_type,公司类型(1一般工商业2银行3保险4证券7多元金融),未注明,未注明,权限总表·输出字段明细·cashflow 第571行,未注明
+cashflow_vip,report_type,报表类型,未注明,未注明,权限总表·输出字段明细·cashflow 第572行,未注明
+cashflow_vip,end_type,报告期类型,未注明,未注明,权限总表·输出字段明细·cashflow 第573行,未注明
+cashflow_vip,net_profit,净利润,未注明,未注明,权限总表·输出字段明细·cashflow 第574行,未注明
+cashflow_vip,finan_exp,财务费用,未注明,未注明,权限总表·输出字段明细·cashflow 第575行,未注明
+cashflow_vip,c_fr_sale_sg,销售商品、提供劳务收到的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第576行,未注明
+cashflow_vip,recp_tax_rends,收到的税费返还,未注明,未注明,权限总表·输出字段明细·cashflow 第577行,未注明
+cashflow_vip,n_depos_incr_fi,客户存款和同业存放款项净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第578行,未注明
+cashflow_vip,n_incr_loans_cb,向中央银行借款净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第579行,未注明
+cashflow_vip,n_inc_borr_oth_fi,向其他金融机构拆入资金净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第580行,未注明
+cashflow_vip,prem_fr_orig_contr,收到原保险合同保费取得的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第581行,未注明
+cashflow_vip,n_incr_insured_dep,保户储金净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第582行,未注明
+cashflow_vip,n_reinsur_prem,收到再保业务现金净额,未注明,未注明,权限总表·输出字段明细·cashflow 第583行,未注明
+cashflow_vip,n_incr_disp_tfa,处置交易性金融资产净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第584行,未注明
+cashflow_vip,ifc_cash_incr,收取利息和手续费净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第585行,未注明
+cashflow_vip,n_incr_disp_faas,处置可供出售金融资产净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第586行,未注明
+cashflow_vip,n_incr_loans_oth_bank,拆入资金净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第587行,未注明
+cashflow_vip,n_cap_incr_repur,回购业务资金净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第588行,未注明
+cashflow_vip,c_fr_oth_operate_a,收到其他与经营活动有关的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第589行,未注明
+cashflow_vip,c_inf_fr_operate_a,经营活动现金流入小计,未注明,未注明,权限总表·输出字段明细·cashflow 第590行,未注明
+cashflow_vip,c_paid_goods_s,购买商品、接受劳务支付的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第591行,未注明
+cashflow_vip,c_paid_to_for_empl,支付给职工以及为职工支付的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第592行,未注明
+cashflow_vip,c_paid_for_taxes,支付的各项税费,未注明,未注明,权限总表·输出字段明细·cashflow 第593行,未注明
+cashflow_vip,n_incr_clt_loan_adv,客户贷款及垫款净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第594行,未注明
+cashflow_vip,n_incr_dep_cbob,存放央行和同业款项净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第595行,未注明
+cashflow_vip,c_pay_claims_orig_inco,支付原保险合同赔付款项的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第596行,未注明
+cashflow_vip,pay_handling_chrg,支付手续费的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第597行,未注明
+cashflow_vip,pay_comm_insur_plcy,支付保单红利的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第598行,未注明
+cashflow_vip,oth_cash_pay_oper_act,支付其他与经营活动有关的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第599行,未注明
+cashflow_vip,st_cash_out_act,经营活动现金流出小计,未注明,未注明,权限总表·输出字段明细·cashflow 第600行,未注明
+cashflow_vip,n_cashflow_act,经营活动产生的现金流量净额,未注明,未注明,权限总表·输出字段明细·cashflow 第601行,未注明
+cashflow_vip,oth_recp_ral_inv_act,收到其他与投资活动有关的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第602行,未注明
+cashflow_vip,c_disp_withdrwl_invest,收回投资收到的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第603行,未注明
+cashflow_vip,c_recp_return_invest,取得投资收益收到的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第604行,未注明
+cashflow_vip,n_recp_disp_fiolta,处置固定资产、无形资产和其他长期资产收回的现金净额,未注明,未注明,权限总表·输出字段明细·cashflow 第605行,未注明
+cashflow_vip,n_recp_disp_sobu,处置子公司及其他营业单位收到的现金净额,未注明,未注明,权限总表·输出字段明细·cashflow 第606行,未注明
+cashflow_vip,stot_inflows_inv_act,投资活动现金流入小计,未注明,未注明,权限总表·输出字段明细·cashflow 第607行,未注明
+cashflow_vip,c_pay_acq_const_fiolta,购建固定资产、无形资产和其他长期资产支付的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第608行,未注明
+cashflow_vip,c_paid_invest,投资支付的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第609行,未注明
+cashflow_vip,n_disp_subs_oth_biz,取得子公司及其他营业单位支付的现金净额,未注明,未注明,权限总表·输出字段明细·cashflow 第610行,未注明
+cashflow_vip,oth_pay_ral_inv_act,支付其他与投资活动有关的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第611行,未注明
+cashflow_vip,n_incr_pledge_loan,质押贷款净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第612行,未注明
+cashflow_vip,stot_out_inv_act,投资活动现金流出小计,未注明,未注明,权限总表·输出字段明细·cashflow 第613行,未注明
+cashflow_vip,n_cashflow_inv_act,投资活动产生的现金流量净额,未注明,未注明,权限总表·输出字段明细·cashflow 第614行,未注明
+cashflow_vip,c_recp_borrow,取得借款收到的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第615行,未注明
+cashflow_vip,proc_issue_bonds,发行债券收到的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第616行,未注明
+cashflow_vip,oth_cash_recp_ral_fnc_act,收到其他与筹资活动有关的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第617行,未注明
+cashflow_vip,stot_cash_in_fnc_act,筹资活动现金流入小计,未注明,未注明,权限总表·输出字段明细·cashflow 第618行,未注明
+cashflow_vip,free_cashflow,企业自由现金流量,未注明,未注明,权限总表·输出字段明细·cashflow 第619行,未注明
+cashflow_vip,c_prepay_amt_borr,偿还债务支付的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第620行,未注明
+cashflow_vip,c_pay_dist_dpcp_int_exp,分配股利、利润或偿付利息支付的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第621行,未注明
+cashflow_vip,incl_dvd_profit_paid_sc_ms,其中:子公司支付给少数股东的股利、利润,未注明,未注明,权限总表·输出字段明细·cashflow 第622行,未注明
+cashflow_vip,oth_cashpay_ral_fnc_act,支付其他与筹资活动有关的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第623行,未注明
+cashflow_vip,stot_cashout_fnc_act,筹资活动现金流出小计,未注明,未注明,权限总表·输出字段明细·cashflow 第624行,未注明
+cashflow_vip,n_cash_flows_fnc_act,筹资活动产生的现金流量净额,未注明,未注明,权限总表·输出字段明细·cashflow 第625行,未注明
+cashflow_vip,eff_fx_flu_cash,汇率变动对现金的影响,未注明,未注明,权限总表·输出字段明细·cashflow 第626行,未注明
+cashflow_vip,n_incr_cash_cash_equ,现金及现金等价物净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第627行,未注明
+cashflow_vip,c_cash_equ_beg_period,期初现金及现金等价物余额,未注明,未注明,权限总表·输出字段明细·cashflow 第628行,未注明
+cashflow_vip,c_cash_equ_end_period,期末现金及现金等价物余额,未注明,未注明,权限总表·输出字段明细·cashflow 第629行,未注明
+cashflow_vip,c_recp_cap_contrib,吸收投资收到的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第630行,未注明
+cashflow_vip,incl_cash_rec_saims,其中:子公司吸收少数股东投资收到的现金,未注明,未注明,权限总表·输出字段明细·cashflow 第631行,未注明
+cashflow_vip,uncon_invest_loss,未确认投资损失,未注明,未注明,权限总表·输出字段明细·cashflow 第632行,未注明
+cashflow_vip,prov_depr_assets,加:资产减值准备,未注明,未注明,权限总表·输出字段明细·cashflow 第633行,未注明
+cashflow_vip,depr_fa_coga_dpba,固定资产折旧、油气资产折耗、生产性生物资产折旧,未注明,未注明,权限总表·输出字段明细·cashflow 第634行,未注明
+cashflow_vip,amort_intang_assets,无形资产摊销,未注明,未注明,权限总表·输出字段明细·cashflow 第635行,未注明
+cashflow_vip,lt_amort_deferred_exp,长期待摊费用摊销,未注明,未注明,权限总表·输出字段明细·cashflow 第636行,未注明
+cashflow_vip,decr_deferred_exp,待摊费用减少,未注明,未注明,权限总表·输出字段明细·cashflow 第637行,未注明
+cashflow_vip,incr_acc_exp,预提费用增加,未注明,未注明,权限总表·输出字段明细·cashflow 第638行,未注明
+cashflow_vip,loss_disp_fiolta,处置固定、无形资产和其他长期资产的损失,未注明,未注明,权限总表·输出字段明细·cashflow 第639行,未注明
+cashflow_vip,loss_scr_fa,固定资产报废损失,未注明,未注明,权限总表·输出字段明细·cashflow 第640行,未注明
+cashflow_vip,loss_fv_chg,公允价值变动损失,未注明,未注明,权限总表·输出字段明细·cashflow 第641行,未注明
+cashflow_vip,invest_loss,投资损失,未注明,未注明,权限总表·输出字段明细·cashflow 第642行,未注明
+cashflow_vip,decr_def_inc_tax_assets,递延所得税资产减少,未注明,未注明,权限总表·输出字段明细·cashflow 第643行,未注明
+cashflow_vip,incr_def_inc_tax_liab,递延所得税负债增加,未注明,未注明,权限总表·输出字段明细·cashflow 第644行,未注明
+cashflow_vip,decr_inventories,存货的减少,未注明,未注明,权限总表·输出字段明细·cashflow 第645行,未注明
+cashflow_vip,decr_oper_payable,经营性应收项目的减少,未注明,未注明,权限总表·输出字段明细·cashflow 第646行,未注明
+cashflow_vip,incr_oper_payable,经营性应付项目的增加,未注明,未注明,权限总表·输出字段明细·cashflow 第647行,未注明
+cashflow_vip,others,其他,未注明,未注明,权限总表·输出字段明细·cashflow 第648行,未注明
+cashflow_vip,im_net_cashflow_oper_act,经营活动产生的现金流量净额(间接法),未注明,未注明,权限总表·输出字段明细·cashflow 第649行,未注明
+cashflow_vip,conv_debt_into_cap,债务转为资本,未注明,未注明,权限总表·输出字段明细·cashflow 第650行,未注明
+cashflow_vip,conv_copbonds_due_within_1y,一年内到期的可转换公司债券,未注明,未注明,权限总表·输出字段明细·cashflow 第651行,未注明
+cashflow_vip,fa_fnc_leases,融资租入固定资产,未注明,未注明,权限总表·输出字段明细·cashflow 第652行,未注明
+cashflow_vip,im_n_incr_cash_equ,现金及现金等价物净增加额(间接法),未注明,未注明,权限总表·输出字段明细·cashflow 第653行,未注明
+cashflow_vip,net_dism_capital_add,拆出资金净增加额,未注明,未注明,权限总表·输出字段明细·cashflow 第654行,未注明
+cashflow_vip,net_cash_rece_sec,代理买卖证券收到的现金净额(元),元,未注明,权限总表·输出字段明细·cashflow 第655行,权限总表·输出字段明细·cashflow 第655行
+cashflow_vip,credit_impa_loss,信用减值损失,未注明,未注明,权限总表·输出字段明细·cashflow 第656行,未注明
+cashflow_vip,use_right_asset_dep,使用权资产折旧,未注明,未注明,权限总表·输出字段明细·cashflow 第657行,未注明
+cashflow_vip,oth_loss_asset,其他资产减值损失,未注明,未注明,权限总表·输出字段明细·cashflow 第658行,未注明
+cashflow_vip,end_bal_cash,现金的期末余额,未注明,未注明,权限总表·输出字段明细·cashflow 第659行,未注明
+cashflow_vip,beg_bal_cash,减:现金的期初余额,未注明,未注明,权限总表·输出字段明细·cashflow 第660行,未注明
+cashflow_vip,end_bal_cash_equ,加:现金等价物的期末余额,未注明,未注明,权限总表·输出字段明细·cashflow 第661行,未注明
+cashflow_vip,beg_bal_cash_equ,减:现金等价物的期初余额,未注明,未注明,权限总表·输出字段明细·cashflow 第662行,未注明
+cashflow_vip,update_flag,更新标志(1最新）,未注明,未注明,权限总表·输出字段明细·cashflow 第663行,未注明
+forecast_vip,ts_code,TS股票代码,未注明,未注明,权限总表·输出字段明细·forecast 第664行,未注明
+forecast_vip,ann_date,公告日期,未注明,未注明,权限总表·输出字段明细·forecast 第665行,未注明
+forecast_vip,end_date,报告期,未注明,未注明,权限总表·输出字段明细·forecast 第666行,未注明
+forecast_vip,type,业绩预告类型(预增/预减/扭亏/首亏/续亏/续盈/略增/略减),未注明,未注明,权限总表·输出字段明细·forecast 第667行,未注明
+forecast_vip,p_change_min,预告净利润变动幅度下限（%）,%,未注明,权限总表·输出字段明细·forecast 第668行,权限总表·输出字段明细·forecast 第668行
+forecast_vip,p_change_max,预告净利润变动幅度上限（%）,%,未注明,权限总表·输出字段明细·forecast 第669行,权限总表·输出字段明细·forecast 第669行
+forecast_vip,net_profit_min,预告净利润下限（万元）,万元,未注明,权限总表·输出字段明细·forecast 第670行,权限总表·输出字段明细·forecast 第670行
+forecast_vip,net_profit_max,预告净利润上限（万元）,万元,未注明,权限总表·输出字段明细·forecast 第671行,权限总表·输出字段明细·forecast 第671行
+forecast_vip,last_parent_net,上年同期归属母公司净利润,未注明,未注明,权限总表·输出字段明细·forecast 第672行,未注明
+forecast_vip,first_ann_date,首次公告日,未注明,未注明,权限总表·输出字段明细·forecast 第673行,未注明
+forecast_vip,summary,业绩预告摘要,未注明,未注明,权限总表·输出字段明细·forecast 第674行,未注明
+forecast_vip,change_reason,业绩变动原因,未注明,未注明,权限总表·输出字段明细·forecast 第675行,未注明
+forecast_vip,update_flag,更新标识,未注明,未注明,数据库总表·输出字段明细 第2545行，中文名按 DB-1b 标识释义,未注明
+express_vip,ts_code,TS股票代码,未注明,未注明,权限总表·输出字段明细·express 第676行,未注明
+express_vip,ann_date,公告日期,未注明,未注明,权限总表·输出字段明细·express 第677行,未注明
+express_vip,end_date,报告期,未注明,未注明,权限总表·输出字段明细·express 第678行,未注明
+express_vip,revenue,营业收入(元),元,未注明,权限总表·输出字段明细·express 第679行,权限总表·输出字段明细·express 第679行
+express_vip,operate_profit,营业利润(元),元,未注明,权限总表·输出字段明细·express 第680行,权限总表·输出字段明细·express 第680行
+express_vip,total_profit,利润总额(元),元,未注明,权限总表·输出字段明细·express 第681行,权限总表·输出字段明细·express 第681行
+express_vip,n_income,净利润(元),元,未注明,权限总表·输出字段明细·express 第682行,权限总表·输出字段明细·express 第682行
+express_vip,total_assets,总资产(元),元,未注明,权限总表·输出字段明细·express 第683行,权限总表·输出字段明细·express 第683行
+express_vip,total_hldr_eqy_exc_min_int,股东权益合计(不含少数股东权益)(元),元,未注明,权限总表·输出字段明细·express 第684行,权限总表·输出字段明细·express 第684行
+express_vip,diluted_eps,每股收益(摊薄)(元),元,未注明,权限总表·输出字段明细·express 第685行,权限总表·输出字段明细·express 第685行
+express_vip,diluted_roe,净资产收益率(摊薄)(%),%,未注明,权限总表·输出字段明细·express 第686行,权限总表·输出字段明细·express 第686行
+express_vip,yoy_net_profit,去年同期修正后净利润,未注明,未注明,权限总表·输出字段明细·express 第687行,未注明
+express_vip,bps,每股净资产,未注明,未注明,权限总表·输出字段明细·express 第688行,未注明
+express_vip,yoy_sales,同比增长率:营业收入,未注明,未注明,权限总表·输出字段明细·express 第689行,未注明
+express_vip,yoy_op,同比增长率:营业利润,未注明,未注明,权限总表·输出字段明细·express 第690行,未注明
+express_vip,yoy_tp,同比增长率:利润总额,未注明,未注明,权限总表·输出字段明细·express 第691行,未注明
+express_vip,yoy_dedu_np,同比增长率:归属母公司股东的净利润,未注明,未注明,权限总表·输出字段明细·express 第692行,未注明
+express_vip,yoy_eps,同比增长率:基本每股收益,未注明,未注明,权限总表·输出字段明细·express 第693行,未注明
+express_vip,yoy_roe,同比增减:加权平均净资产收益率,未注明,未注明,权限总表·输出字段明细·express 第694行,未注明
+express_vip,growth_assets,比年初增长率:总资产,未注明,未注明,权限总表·输出字段明细·express 第695行,未注明
+express_vip,yoy_equity,比年初增长率:归属母公司的股东权益,未注明,未注明,权限总表·输出字段明细·express 第696行,未注明
+express_vip,growth_bps,比年初增长率:归属于母公司股东的每股净资产,未注明,未注明,权限总表·输出字段明细·express 第697行,未注明
+express_vip,or_last_year,去年同期营业收入,未注明,未注明,权限总表·输出字段明细·express 第698行,未注明
+express_vip,op_last_year,去年同期营业利润,未注明,未注明,权限总表·输出字段明细·express 第699行,未注明
+express_vip,tp_last_year,去年同期利润总额,未注明,未注明,权限总表·输出字段明细·express 第700行,未注明
+express_vip,np_last_year,去年同期净利润,未注明,未注明,权限总表·输出字段明细·express 第701行,未注明
+express_vip,eps_last_year,去年同期每股收益,未注明,未注明,权限总表·输出字段明细·express 第702行,未注明
+express_vip,open_net_assets,期初净资产,未注明,未注明,权限总表·输出字段明细·express 第703行,未注明
+express_vip,open_bps,期初每股净资产,未注明,未注明,权限总表·输出字段明细·express 第704行,未注明
+express_vip,perf_summary,业绩简要说明,未注明,未注明,权限总表·输出字段明细·express 第705行,未注明
+express_vip,is_audit,是否审计： 1是 0否,未注明,未注明,权限总表·输出字段明细·express 第706行,未注明
+express_vip,remark,备注,未注明,未注明,权限总表·输出字段明细·express 第707行,未注明
+express_vip,update_flag,更新标识,未注明,未注明,数据库总表·输出字段明细 第2562行，中文名按 DB-1b 标识释义,未注明
+fina_indicator_vip,ts_code,TS代码,未注明,未注明,权限总表·输出字段明细·fina_indicator 第724行,未注明
+fina_indicator_vip,ann_date,公告日期,未注明,未注明,权限总表·输出字段明细·fina_indicator 第725行,未注明
+fina_indicator_vip,end_date,报告期,未注明,未注明,权限总表·输出字段明细·fina_indicator 第726行,未注明
+fina_indicator_vip,eps,基本每股收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第727行,未注明
+fina_indicator_vip,dt_eps,稀释每股收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第728行,未注明
+fina_indicator_vip,total_revenue_ps,每股营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第729行,未注明
+fina_indicator_vip,revenue_ps,每股营业收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第730行,未注明
+fina_indicator_vip,capital_rese_ps,每股资本公积,未注明,未注明,权限总表·输出字段明细·fina_indicator 第731行,未注明
+fina_indicator_vip,surplus_rese_ps,每股盈余公积,未注明,未注明,权限总表·输出字段明细·fina_indicator 第732行,未注明
+fina_indicator_vip,undist_profit_ps,每股未分配利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第733行,未注明
+fina_indicator_vip,extra_item,非经常性损益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第734行,未注明
+fina_indicator_vip,profit_dedt,扣除非经常性损益后的净利润（扣非净利润）,未注明,未注明,权限总表·输出字段明细·fina_indicator 第735行,未注明
+fina_indicator_vip,gross_margin,毛利,未注明,未注明,权限总表·输出字段明细·fina_indicator 第736行,未注明
+fina_indicator_vip,current_ratio,流动比率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第737行,未注明
+fina_indicator_vip,quick_ratio,速动比率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第738行,未注明
+fina_indicator_vip,cash_ratio,保守速动比率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第739行,未注明
+fina_indicator_vip,invturn_days,存货周转天数,未注明,未注明,权限总表·输出字段明细·fina_indicator 第740行,未注明
+fina_indicator_vip,arturn_days,应收账款周转天数,未注明,未注明,权限总表·输出字段明细·fina_indicator 第741行,未注明
+fina_indicator_vip,inv_turn,存货周转率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第742行,未注明
+fina_indicator_vip,ar_turn,应收账款周转率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第743行,未注明
+fina_indicator_vip,ca_turn,流动资产周转率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第744行,未注明
+fina_indicator_vip,fa_turn,固定资产周转率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第745行,未注明
+fina_indicator_vip,assets_turn,总资产周转率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第746行,未注明
+fina_indicator_vip,op_income,经营活动净收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第747行,未注明
+fina_indicator_vip,valuechange_income,价值变动净收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第748行,未注明
+fina_indicator_vip,interst_income,利息费用,未注明,未注明,权限总表·输出字段明细·fina_indicator 第749行,未注明
+fina_indicator_vip,daa,折旧与摊销,未注明,未注明,权限总表·输出字段明细·fina_indicator 第750行,未注明
+fina_indicator_vip,ebit,息税前利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第751行,未注明
+fina_indicator_vip,ebitda,息税折旧摊销前利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第752行,未注明
+fina_indicator_vip,fcff,企业自由现金流量,未注明,未注明,权限总表·输出字段明细·fina_indicator 第753行,未注明
+fina_indicator_vip,fcfe,股权自由现金流量,未注明,未注明,权限总表·输出字段明细·fina_indicator 第754行,未注明
+fina_indicator_vip,current_exint,无息流动负债,未注明,未注明,权限总表·输出字段明细·fina_indicator 第755行,未注明
+fina_indicator_vip,noncurrent_exint,无息非流动负债,未注明,未注明,权限总表·输出字段明细·fina_indicator 第756行,未注明
+fina_indicator_vip,interestdebt,带息债务,未注明,未注明,权限总表·输出字段明细·fina_indicator 第757行,未注明
+fina_indicator_vip,netdebt,净债务,未注明,未注明,权限总表·输出字段明细·fina_indicator 第758行,未注明
+fina_indicator_vip,tangible_asset,有形资产,未注明,未注明,权限总表·输出字段明细·fina_indicator 第759行,未注明
+fina_indicator_vip,working_capital,营运资金,未注明,未注明,权限总表·输出字段明细·fina_indicator 第760行,未注明
+fina_indicator_vip,networking_capital,营运流动资本,未注明,未注明,权限总表·输出字段明细·fina_indicator 第761行,未注明
+fina_indicator_vip,invest_capital,全部投入资本,未注明,未注明,权限总表·输出字段明细·fina_indicator 第762行,未注明
+fina_indicator_vip,retained_earnings,留存收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第763行,未注明
+fina_indicator_vip,diluted2_eps,期末摊薄每股收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第764行,未注明
+fina_indicator_vip,bps,每股净资产,未注明,未注明,权限总表·输出字段明细·fina_indicator 第765行,未注明
+fina_indicator_vip,ocfps,每股经营活动产生的现金流量净额,未注明,未注明,权限总表·输出字段明细·fina_indicator 第766行,未注明
+fina_indicator_vip,retainedps,每股留存收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第767行,未注明
+fina_indicator_vip,cfps,每股现金流量净额,未注明,未注明,权限总表·输出字段明细·fina_indicator 第768行,未注明
+fina_indicator_vip,ebit_ps,每股息税前利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第769行,未注明
+fina_indicator_vip,fcff_ps,每股企业自由现金流量,未注明,未注明,权限总表·输出字段明细·fina_indicator 第770行,未注明
+fina_indicator_vip,fcfe_ps,每股股东自由现金流量,未注明,未注明,权限总表·输出字段明细·fina_indicator 第771行,未注明
+fina_indicator_vip,netprofit_margin,销售净利率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第772行,未注明
+fina_indicator_vip,grossprofit_margin,销售毛利率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第773行,未注明
+fina_indicator_vip,cogs_of_sales,销售成本率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第774行,未注明
+fina_indicator_vip,expense_of_sales,销售期间费用率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第775行,未注明
+fina_indicator_vip,profit_to_gr,净利润/营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第776行,未注明
+fina_indicator_vip,saleexp_to_gr,销售费用/营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第777行,未注明
+fina_indicator_vip,adminexp_of_gr,管理费用/营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第778行,未注明
+fina_indicator_vip,finaexp_of_gr,财务费用/营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第779行,未注明
+fina_indicator_vip,impai_ttm,资产减值损失/营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第780行,未注明
+fina_indicator_vip,gc_of_gr,营业总成本/营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第781行,未注明
+fina_indicator_vip,op_of_gr,营业利润/营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第782行,未注明
+fina_indicator_vip,ebit_of_gr,息税前利润/营业总收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第783行,未注明
+fina_indicator_vip,roe,净资产收益率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第784行,未注明
+fina_indicator_vip,roe_waa,加权平均净资产收益率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第785行,未注明
+fina_indicator_vip,roe_dt,净资产收益率(扣除非经常损益),未注明,未注明,权限总表·输出字段明细·fina_indicator 第786行,未注明
+fina_indicator_vip,roa,总资产报酬率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第787行,未注明
+fina_indicator_vip,npta,总资产净利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第788行,未注明
+fina_indicator_vip,roic,投入资本回报率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第789行,未注明
+fina_indicator_vip,roe_yearly,年化净资产收益率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第790行,未注明
+fina_indicator_vip,roa2_yearly,年化总资产报酬率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第791行,未注明
+fina_indicator_vip,roe_avg,平均净资产收益率(增发条件),未注明,未注明,权限总表·输出字段明细·fina_indicator 第792行,未注明
+fina_indicator_vip,opincome_of_ebt,经营活动净收益/利润总额,未注明,未注明,权限总表·输出字段明细·fina_indicator 第793行,未注明
+fina_indicator_vip,investincome_of_ebt,价值变动净收益/利润总额,未注明,未注明,权限总表·输出字段明细·fina_indicator 第794行,未注明
+fina_indicator_vip,n_op_profit_of_ebt,营业外收支净额/利润总额,未注明,未注明,权限总表·输出字段明细·fina_indicator 第795行,未注明
+fina_indicator_vip,tax_to_ebt,所得税/利润总额,未注明,未注明,权限总表·输出字段明细·fina_indicator 第796行,未注明
+fina_indicator_vip,dtprofit_to_profit,扣除非经常损益后的净利润/净利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第797行,未注明
+fina_indicator_vip,salescash_to_or,销售商品提供劳务收到的现金/营业收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第798行,未注明
+fina_indicator_vip,ocf_to_or,经营活动产生的现金流量净额/营业收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第799行,未注明
+fina_indicator_vip,ocf_to_opincome,经营活动产生的现金流量净额/经营活动净收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第800行,未注明
+fina_indicator_vip,capitalized_to_da,资本支出/折旧和摊销,未注明,未注明,权限总表·输出字段明细·fina_indicator 第801行,未注明
+fina_indicator_vip,debt_to_assets,资产负债率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第802行,未注明
+fina_indicator_vip,assets_to_eqt,权益乘数,未注明,未注明,权限总表·输出字段明细·fina_indicator 第803行,未注明
+fina_indicator_vip,dp_assets_to_eqt,权益乘数(杜邦分析),未注明,未注明,权限总表·输出字段明细·fina_indicator 第804行,未注明
+fina_indicator_vip,ca_to_assets,流动资产/总资产,未注明,未注明,权限总表·输出字段明细·fina_indicator 第805行,未注明
+fina_indicator_vip,nca_to_assets,非流动资产/总资产,未注明,未注明,权限总表·输出字段明细·fina_indicator 第806行,未注明
+fina_indicator_vip,tbassets_to_totalassets,有形资产/总资产,未注明,未注明,权限总表·输出字段明细·fina_indicator 第807行,未注明
+fina_indicator_vip,int_to_talcap,带息债务/全部投入资本,未注明,未注明,权限总表·输出字段明细·fina_indicator 第808行,未注明
+fina_indicator_vip,eqt_to_talcapital,归属于母公司的股东权益/全部投入资本,未注明,未注明,权限总表·输出字段明细·fina_indicator 第809行,未注明
+fina_indicator_vip,currentdebt_to_debt,流动负债/负债合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第810行,未注明
+fina_indicator_vip,longdeb_to_debt,非流动负债/负债合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第811行,未注明
+fina_indicator_vip,ocf_to_shortdebt,经营活动产生的现金流量净额/流动负债,未注明,未注明,权限总表·输出字段明细·fina_indicator 第812行,未注明
+fina_indicator_vip,debt_to_eqt,产权比率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第813行,未注明
+fina_indicator_vip,eqt_to_debt,归属于母公司的股东权益/负债合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第814行,未注明
+fina_indicator_vip,eqt_to_interestdebt,归属于母公司的股东权益/带息债务,未注明,未注明,权限总表·输出字段明细·fina_indicator 第815行,未注明
+fina_indicator_vip,tangibleasset_to_debt,有形资产/负债合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第816行,未注明
+fina_indicator_vip,tangasset_to_intdebt,有形资产/带息债务,未注明,未注明,权限总表·输出字段明细·fina_indicator 第817行,未注明
+fina_indicator_vip,tangibleasset_to_netdebt,有形资产/净债务,未注明,未注明,权限总表·输出字段明细·fina_indicator 第818行,未注明
+fina_indicator_vip,ocf_to_debt,经营活动产生的现金流量净额/负债合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第819行,未注明
+fina_indicator_vip,ocf_to_interestdebt,经营活动产生的现金流量净额/带息债务,未注明,未注明,权限总表·输出字段明细·fina_indicator 第820行,未注明
+fina_indicator_vip,ocf_to_netdebt,经营活动产生的现金流量净额/净债务,未注明,未注明,权限总表·输出字段明细·fina_indicator 第821行,未注明
+fina_indicator_vip,ebit_to_interest,已获利息倍数(EBIT/利息费用),未注明,未注明,权限总表·输出字段明细·fina_indicator 第822行,未注明
+fina_indicator_vip,longdebt_to_workingcapital,长期债务与营运资金比率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第823行,未注明
+fina_indicator_vip,ebitda_to_debt,息税折旧摊销前利润/负债合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第824行,未注明
+fina_indicator_vip,turn_days,营业周期,未注明,未注明,权限总表·输出字段明细·fina_indicator 第825行,未注明
+fina_indicator_vip,roa_yearly,年化总资产净利率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第826行,未注明
+fina_indicator_vip,roa_dp,总资产净利率(杜邦分析),未注明,未注明,权限总表·输出字段明细·fina_indicator 第827行,未注明
+fina_indicator_vip,fixed_assets,固定资产合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第828行,未注明
+fina_indicator_vip,profit_prefin_exp,扣除财务费用前营业利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第829行,未注明
+fina_indicator_vip,non_op_profit,非营业利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第830行,未注明
+fina_indicator_vip,op_to_ebt,营业利润／利润总额,未注明,未注明,权限总表·输出字段明细·fina_indicator 第831行,未注明
+fina_indicator_vip,nop_to_ebt,非营业利润／利润总额,未注明,未注明,权限总表·输出字段明细·fina_indicator 第832行,未注明
+fina_indicator_vip,ocf_to_profit,经营活动产生的现金流量净额／营业利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第833行,未注明
+fina_indicator_vip,cash_to_liqdebt,货币资金／流动负债,未注明,未注明,权限总表·输出字段明细·fina_indicator 第834行,未注明
+fina_indicator_vip,cash_to_liqdebt_withinterest,货币资金／带息流动负债,未注明,未注明,权限总表·输出字段明细·fina_indicator 第835行,未注明
+fina_indicator_vip,op_to_liqdebt,营业利润／流动负债,未注明,未注明,权限总表·输出字段明细·fina_indicator 第836行,未注明
+fina_indicator_vip,op_to_debt,营业利润／负债合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第837行,未注明
+fina_indicator_vip,roic_yearly,年化投入资本回报率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第838行,未注明
+fina_indicator_vip,total_fa_trun,固定资产合计周转率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第839行,未注明
+fina_indicator_vip,profit_to_op,利润总额／营业收入,未注明,未注明,权限总表·输出字段明细·fina_indicator 第840行,未注明
+fina_indicator_vip,q_opincome,经营活动单季度净收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第841行,未注明
+fina_indicator_vip,q_investincome,价值变动单季度净收益,未注明,未注明,权限总表·输出字段明细·fina_indicator 第842行,未注明
+fina_indicator_vip,q_dtprofit,扣除非经常损益后的单季度净利润,未注明,未注明,权限总表·输出字段明细·fina_indicator 第843行,未注明
+fina_indicator_vip,q_eps,每股收益(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第844行,未注明
+fina_indicator_vip,q_netprofit_margin,销售净利率(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第845行,未注明
+fina_indicator_vip,q_gsprofit_margin,销售毛利率(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第846行,未注明
+fina_indicator_vip,q_exp_to_sales,销售期间费用率(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第847行,未注明
+fina_indicator_vip,q_profit_to_gr,净利润／营业总收入(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第848行,未注明
+fina_indicator_vip,q_saleexp_to_gr,销售费用／营业总收入 (单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第849行,未注明
+fina_indicator_vip,q_adminexp_to_gr,管理费用／营业总收入 (单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第850行,未注明
+fina_indicator_vip,q_finaexp_to_gr,财务费用／营业总收入 (单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第851行,未注明
+fina_indicator_vip,q_impair_to_gr_ttm,资产减值损失／营业总收入(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第852行,未注明
+fina_indicator_vip,q_gc_to_gr,营业总成本／营业总收入 (单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第853行,未注明
+fina_indicator_vip,q_op_to_gr,营业利润／营业总收入(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第854行,未注明
+fina_indicator_vip,q_roe,净资产收益率(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第855行,未注明
+fina_indicator_vip,q_dt_roe,净资产单季度收益率(扣除非经常损益),未注明,未注明,权限总表·输出字段明细·fina_indicator 第856行,未注明
+fina_indicator_vip,q_npta,总资产净利润(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第857行,未注明
+fina_indicator_vip,q_opincome_to_ebt,经营活动净收益／利润总额(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第858行,未注明
+fina_indicator_vip,q_investincome_to_ebt,价值变动净收益／利润总额(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第859行,未注明
+fina_indicator_vip,q_dtprofit_to_profit,扣除非经常损益后的净利润／净利润(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第860行,未注明
+fina_indicator_vip,q_salescash_to_or,销售商品提供劳务收到的现金／营业收入(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第861行,未注明
+fina_indicator_vip,q_ocf_to_sales,经营活动产生的现金流量净额／营业收入(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第862行,未注明
+fina_indicator_vip,q_ocf_to_or,经营活动产生的现金流量净额／经营活动净收益(单季度),未注明,未注明,权限总表·输出字段明细·fina_indicator 第863行,未注明
+fina_indicator_vip,basic_eps_yoy,基本每股收益同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第864行,权限总表·输出字段明细·fina_indicator 第864行
+fina_indicator_vip,dt_eps_yoy,稀释每股收益同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第865行,权限总表·输出字段明细·fina_indicator 第865行
+fina_indicator_vip,cfps_yoy,每股经营活动产生的现金流量净额同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第866行,权限总表·输出字段明细·fina_indicator 第866行
+fina_indicator_vip,op_yoy,营业利润同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第867行,权限总表·输出字段明细·fina_indicator 第867行
+fina_indicator_vip,ebt_yoy,利润总额同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第868行,权限总表·输出字段明细·fina_indicator 第868行
+fina_indicator_vip,netprofit_yoy,归属母公司股东的净利润同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第869行,权限总表·输出字段明细·fina_indicator 第869行
+fina_indicator_vip,dt_netprofit_yoy,归属母公司股东的净利润-扣除非经常损益同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第870行,权限总表·输出字段明细·fina_indicator 第870行
+fina_indicator_vip,ocf_yoy,经营活动产生的现金流量净额同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第871行,权限总表·输出字段明细·fina_indicator 第871行
+fina_indicator_vip,roe_yoy,净资产收益率(摊薄)同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第872行,权限总表·输出字段明细·fina_indicator 第872行
+fina_indicator_vip,bps_yoy,每股净资产相对年初增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第873行,权限总表·输出字段明细·fina_indicator 第873行
+fina_indicator_vip,assets_yoy,资产总计相对年初增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第874行,权限总表·输出字段明细·fina_indicator 第874行
+fina_indicator_vip,eqt_yoy,归属母公司的股东权益相对年初增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第875行,权限总表·输出字段明细·fina_indicator 第875行
+fina_indicator_vip,tr_yoy,营业总收入同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第876行,权限总表·输出字段明细·fina_indicator 第876行
+fina_indicator_vip,or_yoy,营业收入同比增长率(%),%,未注明,权限总表·输出字段明细·fina_indicator 第877行,权限总表·输出字段明细·fina_indicator 第877行
+fina_indicator_vip,q_gr_yoy,营业总收入同比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第878行,权限总表·输出字段明细·fina_indicator 第878行
+fina_indicator_vip,q_gr_qoq,营业总收入环比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第879行,权限总表·输出字段明细·fina_indicator 第879行
+fina_indicator_vip,q_sales_yoy,营业收入同比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第880行,权限总表·输出字段明细·fina_indicator 第880行
+fina_indicator_vip,q_sales_qoq,营业收入环比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第881行,权限总表·输出字段明细·fina_indicator 第881行
+fina_indicator_vip,q_op_yoy,营业利润同比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第882行,权限总表·输出字段明细·fina_indicator 第882行
+fina_indicator_vip,q_op_qoq,营业利润环比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第883行,权限总表·输出字段明细·fina_indicator 第883行
+fina_indicator_vip,q_profit_yoy,净利润同比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第884行,权限总表·输出字段明细·fina_indicator 第884行
+fina_indicator_vip,q_profit_qoq,净利润环比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第885行,权限总表·输出字段明细·fina_indicator 第885行
+fina_indicator_vip,q_netprofit_yoy,归属母公司股东的净利润同比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第886行,权限总表·输出字段明细·fina_indicator 第886行
+fina_indicator_vip,q_netprofit_qoq,归属母公司股东的净利润环比增长率(%)(单季度),%,未注明,权限总表·输出字段明细·fina_indicator 第887行,权限总表·输出字段明细·fina_indicator 第887行
+fina_indicator_vip,equity_yoy,净资产同比增长率,未注明,未注明,权限总表·输出字段明细·fina_indicator 第888行,未注明
+fina_indicator_vip,rd_exp,研发投入合计,未注明,未注明,权限总表·输出字段明细·fina_indicator 第889行,未注明
+fina_indicator_vip,update_flag,更新标识,未注明,未注明,权限总表·输出字段明细·fina_indicator 第890行,未注明
+fina_mainbz_vip,ts_code,TS代码,未注明,未注明,权限总表·输出字段明细·fina_mainbz 第898行,未注明
+fina_mainbz_vip,end_date,报告期,未注明,未注明,权限总表·输出字段明细·fina_mainbz 第899行,未注明
+fina_mainbz_vip,bz_item,主营业务来源,未注明,未注明,权限总表·输出字段明细·fina_mainbz 第900行,未注明
+fina_mainbz_vip,bz_code,主营业务来源类型（P-按产品 D-按地区 I-按行业）,未注明,未注明,权限总表·输出字段明细·fina_mainbz 第901行,未注明
+fina_mainbz_vip,bz_sales,主营业务收入(元),元,未注明,权限总表·输出字段明细·fina_mainbz 第902行,权限总表·输出字段明细·fina_mainbz 第902行
+fina_mainbz_vip,bz_profit,主营业务利润(元),元,未注明,权限总表·输出字段明细·fina_mainbz 第903行,权限总表·输出字段明细·fina_mainbz 第903行
+fina_mainbz_vip,bz_cost,主营业务成本(元),元,未注明,权限总表·输出字段明细·fina_mainbz 第904行,权限总表·输出字段明细·fina_mainbz 第904行
+fina_mainbz_vip,curr_type,货币代码（CNY）,未注明,未注明,权限总表·输出字段明细·fina_mainbz 第905行,未注明
+fina_mainbz_vip,update_flag,是否更新,未注明,未注明,权限总表·输出字段明细·fina_mainbz 第906行,未注明

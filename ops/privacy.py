@@ -219,7 +219,9 @@ def main(argv):
     names = [n for n in package_files(paths.HOME) if n not in SELF]
     for name in names:
         # 自带一周库 data/ 里的来源数据（和站点样例）按来源数据扫（见模块说明）
-        source = name.startswith("data/") and is_source(name[len("data/"):])
+        # norm/data/ 里规范层、应用层的 Parquet 是从来源数据转来的，也照来源数据扫
+        rel = next((name[len(d):] for d in ("data/", "norm/data/") if name.startswith(d)), None)
+        source = rel is not None and (is_source(rel) or name.startswith(("norm/data/norm/", "norm/data/app/", "norm/data/by_code/")) and rel.endswith(".parquet"))
         scanner.scan_file(paths.HOME / name, name, source=source)
     s = scanner.summary()
     line("通过" if not s["hits"] else "失败",

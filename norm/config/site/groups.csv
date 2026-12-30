@@ -1,0 +1,17 @@
+table,whole,each,measure,names,tag,tag_name,first,first_name,sort,middle
+AIndexEODPrices,全部指数,个指数,S_DQ_CLOSE:收盘点位,AIndexDescription.S_INFO_WINDCODE.S_INFO_NAME,AIndexDescription.S_INFO_WINDCODE.S_INFO_INDEXTYPE,类别,AIndexValuation.S_INFO_WINDCODE 规模指数 综合指数,主要指数,desc,none
+AIndexValuation,全部指数,个指数,,AIndexDescription.S_INFO_WINDCODE.S_INFO_NAME,AIndexDescription.S_INFO_WINDCODE.S_INFO_INDEXTYPE,类别,,,asc,none
+EA_GlobalIndexEODPrices,全部海外指数,个指数,S_DQ_CLOSE:收盘点位,.S_INFO_NAME,,,,,desc,none
+ASWSIndexEOD,全部申万指数,个指数,,AShareIndustriesCode.INDUSTRIESCODE.INDUSTRIESNAME,AShareIndustriesCode.INDUSTRIESCODE.LEVELNUM,级别,一级行业,,desc S_VAL_PE:asc S_VAL_PB:asc,mid S_DQ_AMOUNT:top
+APP_SWIndexReturn,全部申万指数,个指数,,AShareIndustriesCode.INDUSTRIESCODE.INDUSTRIESNAME,AShareIndustriesCode.INDUSTRIESCODE.LEVELNUM,级别,一级行业,,desc,top
+moneyflow_ind_dc,全部板块,个板块,,.name,.content_type,类别,dc_index.level=东财一级行业,一级行业,desc,top
+ChinaClosedFundEODPrice,全部场内基金,只基金,,ChinaMutualFundDescription.F_INFO_WINDCODE.F_INFO_NAME,ChinaMutualFundDescription.F_INFO_WINDCODE.F_INFO_FIRSTINVESTTYPE,类型,EA_ETFShareSize.S_INFO_WINDCODE,ETF,desc,none S_DQ_AMOUNT:sum
+EA_ETFShareSize,全部 ETF,只 ETF,,.S_INFO_NAME,ChinaMutualFundDescription.F_INFO_WINDCODE.F_INFO_FIRSTINVESTTYPE,类型,,,desc,sum
+ChinaMutualFundNAV,全部基金,只基金,,ChinaMutualFundDescription.F_INFO_WINDCODE.F_INFO_NAME,ChinaMutualFundDescription.F_INFO_WINDCODE.F_INFO_FIRSTINVESTTYPE,类型,混合型,,desc,none
+CBondEODPrices,全部回购品种,个品种,S_DQ_CLOSE:收盘利率,CBondPRepoDescription.S_INFO_WINDCODE.S_INFO_NAME,,,,,desc,none
+FXRMBMidRate,全部币种,种货币,CRNCY_MIDRATE:中间价,,,,,,desc,none
+FXEODPrices,全部外汇品种,个品种,S_DQ_CLOSE:买入价收盘,,,,,,desc,none
+CGoldSpotEODPrices,全部上金所合约,个合约,S_DQ_CLOSE:收盘价,CGoldSpotDescription.S_INFO_WINDCODE.S_INFO_NAME,,,CGoldSpotDescription.S_INFO_WINDCODE,常见合约,desc,none
+CCommodityFuturesEODPrices,全部商品期货合约,个合约,S_DQ_CLOSE:收盘价,CFuturesDescription.S_INFO_WINDCODE.S_INFO_NAME,CFuturesDescription.S_INFO_WINDCODE.S_INFO_EXCHMARKET,交易所,CfuturesContractMapping.S_INFO_WINDCODE !连续|当月|次月|当季|下季|隔季,主力合约,desc,none S_DQ_OI:top
+CIndexFuturesEODPrices,全部股指期货合约,个合约,S_DQ_CLOSE:收盘点位,CFuturesDescription.S_INFO_WINDCODE.S_INFO_NAME,,,,,desc,none
+CFutureIndexEODPrices,全部期货指数,个指数,S_DQ_CLOSE:收盘点位,CFutureIndexDescription.S_INFO_WINDCODE.S_INFO_NAME,,,,,desc,none
